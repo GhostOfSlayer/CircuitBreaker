@@ -1747,5 +1747,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
  </script>
+  <script id="cb-v13-3-polish">
+(() => {
+  const clampBar = () => {
+    const fill = document.getElementById('timerFill');
+    const bar = document.getElementById('timerBar');
+    if (!fill || !bar || bar.classList.contains('hidden')) return;
+    const pct = parseFloat(fill.style.width) || 0;
+    fill.style.filter = pct <= 25 ? 'brightness(1.35) saturate(1.4)' : '';
+  };
+
+  let lastTick = 0;
+  const tickClock = () => {
+    const fill = document.getElementById('timerFill');
+    const bar = document.getElementById('timerBar');
+    if (!fill || !bar || bar.classList.contains('hidden')) return;
+    const pct = parseFloat(fill.style.width) || 0;
+    const now = performance.now();
+    if (pct > 0 && pct <= 30 && now - lastTick > 420) {
+      lastTick = now;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!window.__cbTickCtx) window.__cbTickCtx = new AC();
+        const ctx = window.__cbTickCtx;
+        if (ctx.state === 'running') {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'square';
+          o.frequency.setValueAtTime(980, ctx.currentTime);
+          g.gain.setValueAtTime(0.05, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.07);
+        }
+      } catch {}
+    }
+  };
+
+  setInterval(() => { clampBar(); tickClock(); }, 180);
+
+  // Sync page title & subtle v13.3 polish badge if present
+  if (document.title.includes('v13.2')) {
+    document.title = document.title.replace('v13.2', 'v13.3');
+  }
+  const badge = document.querySelector('#homeScreen .badge');
+  if (badge && badge.textContent.includes('v13.2')) {
+    badge.textContent = badge.textContent.replace('v13.2', 'v13.3');
+  }
+})();
+</script>
+
 </body>
 </html>
