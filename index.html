@@ -1645,5 +1645,57 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
 });
 </script>
+<script id="cb-v13-2-guard">
+(() => {
+  const STORAGE_KEY = 'circuit_breaker_save_v13_2';
+  window.CBStorage = {
+    read(fallback = null) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.version === 13.2) ? (parsed.data ?? fallback) : fallback;
+      } catch { return fallback; }
+    },
+    write(data) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 13.2, data })); return true; }
+      catch { return false; }
+    }
+  };
+  window.CBTime = {
+    scale: 1,
+    setSpeed(m) { this.scale = m === 1.5 ? 1.5 : 1; },
+    ms(b) { return Math.max(40, Math.round(b / this.scale)); }
+  };
+  let activePointerId = null, lastTriggerTs = 0;
+  document.addEventListener('pointerdown', (e) => {
+    const trig = e.target.closest('.trig');
+    if (!trig) return;
+    const now = performance.now();
+    if (activePointerId !== null || now - lastTriggerTs < 180) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
+    activePointerId = e.pointerId;
+    lastTriggerTs = now;
+  }, true);
+  const release = (e) => { if (activePointerId === e.pointerId) activePointerId = null; };
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
+  const clampCanvases = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    document.querySelectorAll('canvas').forEach((c) => {
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    });
+  };
+  window.addEventListener('resize', clampCanvases, { passive: true });
+  requestAnimationFrame(clampCanvases);
+})();
+</script>
+
 </body>
 </html>
