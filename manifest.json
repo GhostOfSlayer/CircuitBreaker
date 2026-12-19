@@ -1,0 +1,20 @@
+{
+  "name": "CIRCUIT BREAKER",
+  "short_name": "CircuitBreaker",
+  "description": "A neo-noir turn-based shotgun roulette duel inspired by Buckshot Roulette.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0914",
+  "theme_color": "#0f0b18",
+  "categories": ["games", "strategy"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
