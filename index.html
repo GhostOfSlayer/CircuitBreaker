@@ -4,8 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0f0b18" />
-<link rel="manifest" href="./manifest.json" />
-<title>CIRCUIT BREAKER v13.0 — True 10/10 Masterpiece Cut</title>
+<meta name="description" content="CIRCUIT BREAKER — A neo-noir turn-based shotgun roulette duel inspired by Buckshot Roulette. Solo ladder, Ironman, Daily contracts, and local 1v1." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" id="cbManifestLink" href="./manifest.json" />
+<link rel="icon" id="cbFavicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0914'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2354c6ff' stroke-width='4'/%3E%3Cpath d='M32 14v36M14 32h36' stroke='%23f5c35e' stroke-width='3'/%3E%3C/svg%3E" />
+<title>CIRCUIT BREAKER v13.2 — True 10/10 Masterpiece Cut</title>
 <style>
   :root {
     --bg0: #0c0914;
@@ -146,6 +150,10 @@
   .btn-main.cyan { border-color: var(--cyan); background: rgba(84,198,255,0.18); color: var(--cyan-hi); }
   .btn-main.rose { border-color: var(--rose); background: rgba(255,84,112,0.18); color: #ffc6d0; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .credit-note {
+    font-size: 8px; color: var(--muted); text-align: center; line-height: 1.35;
+    padding: 4px 6px; border-top: 1px solid rgba(102,185,255,0.14);
+  }
 
   /* GAME SCREEN — TABLE POV */
   #gameScreen { background: #0c0914; }
@@ -378,7 +386,7 @@
     <div class="home-scroll">
       <div class="brand">
         <div class="brand-row">
-          <span class="badge">v13.0 · 10/10 CUT</span>
+          <span class="badge">v13.2 · 10/10 CUT</span>
           <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
         </div>
         <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -457,6 +465,7 @@
         <button class="btn-main" type="button" id="btnLore">LORE LOGS (<span id="loreCnt">1/8</span>)</button>
         <button class="btn-main" type="button" id="btnHomeSet">SETTINGS</button>
       </div>
+      <div class="credit-note">Original indie project inspired by Buckshot Roulette. Not affiliated with or endorsed by its creators.</div>
     </div>
   </section>
 
@@ -619,21 +628,96 @@
   </div>
 </div>
 
+<script id="cb-v13-2-guard">
+(() => {
+  const STORAGE_KEY = 'circuit_breaker_save_v13_2';
+  window.CBStorage = {
+    read(fallback = null) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.version === 13.2) ? (parsed.data ?? fallback) : fallback;
+      } catch { return fallback; }
+    },
+    write(data) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 13.2, data })); return true; }
+      catch { return false; }
+    }
+  };
+  window.CBTime = {
+    scale: 1,
+    setSpeed(m) { this.scale = m === 1.5 ? 1.5 : 1; },
+    ms(b) { return Math.max(40, Math.round(b / this.scale)); }
+  };
+
+  // Safe inline manifest fallback for single-file / iframe hosts (e.g., itch.io)
+  try {
+    const link = document.getElementById('cbManifestLink');
+    if (link && window.location.protocol !== 'file:' && typeof Blob !== 'undefined' && URL.createObjectURL) {
+      const iconSvg = encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='#0c0914'/><circle cx='96' cy='96' r='54' fill='none' stroke='#54c6ff' stroke-width='10'/><path d='M96 42v108M42 96h108' stroke='#f5c35e' stroke-width='8'/></svg>");
+      const manifest = {
+        name: 'CIRCUIT BREAKER',
+        short_name: 'CircuitBreaker',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0c0914',
+        theme_color: '#0f0b18',
+        icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: '192x192', type: 'image/svg+xml' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      link.href = URL.createObjectURL(blob);
+    }
+  } catch {}
+
+  let activePointerId = null, lastTriggerTs = 0;
+  document.addEventListener('pointerdown', (e) => {
+    const trig = e.target.closest('.trig');
+    if (!trig) return;
+    const now = performance.now();
+    if (activePointerId !== null || now - lastTriggerTs < 180) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
+    activePointerId = e.pointerId;
+    lastTriggerTs = now;
+  }, true);
+  const release = (e) => { if (activePointerId === e.pointerId) activePointerId = null; };
+  document.addEventListener('pointerup', release, true);
+  document.addEventListener('pointercancel', release, true);
+})();
+</script>
+
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
-  const SCHEMA_VER = 3;
+  const SCHEMA_VER = 13.2;
   const $ = (id) => document.getElementById(id);
-  const safeLoad = (k, fb) => {
+
+  function readStore(key, fallback) {
     try {
-      const raw = localStorage.getItem(k);
-      if (!raw) return Object.assign({}, fb);
+      const guardData = window.CBStorage && window.CBStorage.read(null);
+      if (guardData && guardData[key] && typeof guardData[key] === 'object') {
+        return Object.assign({}, fallback, guardData[key]);
+      }
+      const raw = localStorage.getItem(key);
+      if (!raw) return Object.assign({}, fallback);
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return Object.assign({}, fb);
-      return Object.assign({}, fb, parsed);
-    } catch (e) { return Object.assign({}, fb); }
-  };
-  const safeSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+      if (!parsed || typeof parsed !== 'object') return Object.assign({}, fallback);
+      return Object.assign({}, fallback, parsed);
+    } catch (e) { return Object.assign({}, fallback); }
+  }
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    try {
+      if (window.CBStorage) {
+        const cur = window.CBStorage.read({}) || {};
+        cur[key] = value;
+        window.CBStorage.write(cur);
+      }
+    } catch (e) {}
+  }
   const vibrate = (p) => { try { if (prefs.haptics && navigator && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
 
   const ITEMS = ['SCANNER', 'EJECT', 'INVERT', 'JAMMER', 'OVERCLOCK', 'PATCH', 'SCRAMBLE', 'HIJACK', 'DECOY'];
@@ -687,13 +771,14 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 8, title: 'LOG 08 · DAILY SEED', req: 'FINISH DAILY', text: 'Same doomed seed on every terminal in the district.' }
   ];
 
-  let prefs = safeLoad('cb13_prefs', { ver: SCHEMA_VER, master: 0.85, music: 0.65, sfx: 0.85, amb: 0.25, mute: false, fast: false, haptics: true, reducedMotion: false, hand: 'R', trigger: 'hold' });
-  let stats = safeLoad('cb13_stats', { ver: SCHEMA_VER, bank: 0, wins: 0, iron: 0, bluffs: 0, lore: [1], mem: {}, habits: { selfBlank: 0, oppShot: 0 } });
+  let prefs = readStore('cb13_prefs', { ver: SCHEMA_VER, master: 0.85, music: 0.65, sfx: 0.85, amb: 0.25, mute: false, fast: false, haptics: true, reducedMotion: false, hand: 'R', trigger: 'hold' });
+  let stats = readStore('cb13_stats', { ver: SCHEMA_VER, bank: 0, wins: 0, iron: 0, bluffs: 0, lore: [1], mem: {}, habits: { selfBlank: 0, oppShot: 0 } });
   if (!Array.isArray(stats.lore) || !stats.lore.length) stats.lore = [1];
   if (!stats.habits || typeof stats.habits !== 'object') stats.habits = { selfBlank: 0, oppShot: 0 };
-  const savePrefs = () => safeSave('cb13_prefs', prefs);
-  const saveStats = () => safeSave('cb13_stats', stats);
+  const savePrefs = () => { prefs.ver = SCHEMA_VER; writeStore('cb13_prefs', prefs); };
+  const saveStats = () => { stats.ver = SCHEMA_VER; writeStore('cb13_stats', stats); };
   const unlockLore = (id) => { if (!stats.lore.includes(id)) { stats.lore.push(id); saveStats(); } };
+  if (window.CBTime) window.CBTime.setSpeed(prefs.fast ? 1.5 : 1);
 
   function hashSeed(str) {
     let h = 2166136261 >>> 0;
@@ -792,7 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const ms = Math.max(95, Math.round(60000 / meta.bpm / 2));
       this.step = 0;
       this.timer = setInterval(() => {
-        if (!this.ctx || prefs.mute || document.hidden) return;
+        if (!this.ctx || prefs.mute || document.hidden || this.ctx.state !== 'running') return;
         const i = this.step++ % 8, t = this.ctx.currentTime;
         const note = i % 2 === 0 ? meta.bass : meta.bass * (i === 5 ? 1.2 : 1.5);
         this.tone(note, 0.14, 'triangle', 0.34, this.musicG, t);
@@ -850,7 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  /* CANVASES — FIRST-PERSON TABLE POV */
+  /* CANVASES — SINGLE SOURCE OF TRUTH FOR DPR RESIZING */
   const homeCv = $('homeCanvas'), hCtx = homeCv.getContext('2d');
   const arenaCv = $('arenaCanvas'), aCtx = arenaCv.getContext('2d');
   let aW = 360, aH = 380, dpr = 1;
@@ -861,11 +946,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function resizeAll() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const hr = homeCv.getBoundingClientRect();
-    if (hr.width > 10) { homeCv.width = Math.floor(hr.width * dpr); homeCv.height = Math.floor(hr.height * dpr); }
+    if (hr.width > 10 && hr.height > 10) {
+      const hw = Math.round(hr.width * dpr), hh = Math.round(hr.height * dpr);
+      if (homeCv.width !== hw || homeCv.height !== hh) { homeCv.width = hw; homeCv.height = hh; }
+    }
     const ar = $('arenaBox').getBoundingClientRect();
-    if (ar.width > 10) { aW = Math.floor(ar.width); aH = Math.floor(ar.height); arenaCv.width = Math.floor(aW * dpr); arenaCv.height = Math.floor(aH * dpr); }
+    if (ar.width > 10 && ar.height > 10) {
+      aW = Math.round(ar.width); aH = Math.round(ar.height);
+      const aw = Math.round(aW * dpr), ah = Math.round(aH * dpr);
+      if (arenaCv.width !== aw || arenaCv.height !== ah) { arenaCv.width = aw; arenaCv.height = ah; }
+    }
   }
-  window.addEventListener('resize', resizeAll);
+  window.addEventListener('resize', resizeAll, { passive: true });
 
   function addCasing(live, invertedGlint = false) {
     if (casings.length >= 8) casings.shift();
@@ -904,7 +996,6 @@ document.addEventListener('DOMContentLoaded', () => {
     wall.addColorStop(0, '#120d22'); wall.addColorStop(1, '#231738');
     aCtx.fillStyle = wall; aCtx.fillRect(0, 0, aW, tableY);
 
-    // Neon city window + rain
     const wx = aW * 0.16, wy = aH * 0.20, ww = aW * 0.68, wh = aH * 0.31;
     const sky = aCtx.createLinearGradient(wx, wy, wx, wy + wh);
     sky.addColorStop(0, '#1d1438'); sky.addColorStop(0.55, st.win1 + '55'); sky.addColorStop(1, st.win2 + '66');
@@ -933,7 +1024,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     aCtx.strokeStyle = '#33254d'; aCtx.lineWidth = 4; aCtx.strokeRect(wx, wy, ww, wh);
 
-    // Overhead lamp cone (diegetic amber flicker when DECOY armed)
     const cone = aCtx.createRadialGradient(aW / 2, aH * 0.14, 6, aW / 2, tableY + 28, aW * 0.56);
     const lampColor = decoyArmed ? `rgba(245, 195, 94, ${0.34 * lampFlicker})` : 'rgba(207, 79, 181, 0.35)';
     cone.addColorStop(0, lampColor); cone.addColorStop(0.5, 'rgba(84, 198, 255, 0.10)'); cone.addColorStop(1, 'transparent');
@@ -943,7 +1033,6 @@ document.addEventListener('DOMContentLoaded', () => {
     aCtx.lineTo(aW / 2 + 16, aH * 0.08); aCtx.lineTo(aW / 2 - 16, aH * 0.08); aCtx.closePath(); aCtx.fill();
     aCtx.fillStyle = decoyArmed ? '#f5c35e' : '#f8d2ff'; aCtx.fillRect(aW / 2 - 34, aH * 0.13, 68, 3);
 
-    // Dealer figure
     const dx = aW / 2, dy = tableY - 46 + breath;
     const eyeCol = dealerMood === 'corrupt' ? '#f5c35e' : (dealerMood === 'panic' || dealerMood === 'hit' ? '#ff5470' : '#54c6ff');
     aCtx.fillStyle = '#1b1429'; aCtx.strokeStyle = st.win1; aCtx.lineWidth = 2;
@@ -967,7 +1056,6 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (dealerMood === 'dead') { aCtx.moveTo(dx - 10, dy - 26); aCtx.lineTo(dx + 10, dy - 26); aCtx.stroke(); }
     else { aCtx.fillStyle = '#ffffff'; aCtx.moveTo(dx - 13, dy - 30); aCtx.quadraticCurveTo(dx, dy - 18, dx + 13, dy - 30); aCtx.closePath(); aCtx.fill(); aCtx.stroke(); }
 
-    // Table plane
     const deskGrad = aCtx.createLinearGradient(0, tableY, 0, aH);
     deskGrad.addColorStop(0, st.desk); deskGrad.addColorStop(1, '#120d1d');
     aCtx.fillStyle = deskGrad;
@@ -977,11 +1065,9 @@ document.addEventListener('DOMContentLoaded', () => {
     aCtx.strokeStyle = st.win2 + '66'; aCtx.lineWidth = 2;
     aCtx.beginPath(); aCtx.moveTo(0, tableY + 26); aCtx.lineTo(aW * 0.10, tableY); aCtx.lineTo(aW * 0.90, tableY); aCtx.lineTo(aW, tableY + 26); aCtx.stroke();
 
-    // Dealer shell tray centerpiece
     aCtx.fillStyle = '#a4b0cc'; aCtx.strokeStyle = '#151022'; aCtx.lineWidth = 1.5;
     aCtx.beginPath(); aCtx.roundRect(dx - 24, tableY - 6, 48, 13, 5); aCtx.fill(); aCtx.stroke();
 
-    // Physical left shell box + diegetic white glint on INVERT
     const sx = aW * 0.08, sy = tableY + 20;
     const invGlint = G && G.invertedTop;
     aCtx.fillStyle = '#2d1e2b';
@@ -1000,7 +1086,6 @@ document.addEventListener('DOMContentLoaded', () => {
       aCtx.fillRect(cx + 8, cy, 3, 6);
     });
 
-    // Shotgun with aim tracking, recoil, overclock crimson/amber glow & muzzle flash
     gun.aim += (gun.targetAim - gun.aim) * Math.min(1, dt * 10);
     gun.recoil *= Math.pow(0.001, dt);
     gun.flash = Math.max(0, gun.flash - dt * 5);
@@ -1408,10 +1493,10 @@ document.addEventListener('DOMContentLoaded', () => {
             G.turn = next;
             if (G.is2P) {
               phase = 'CURTAIN';
-              const lbl = next === 'P1' ? 'PLAYER 1' : 'PLAYER 2';
-              $('curtainTitle').textContent = `PASS TO ${lbl}`;
+              const displaySeat = next === 'P1' ? (swapped1v1 ? 'PLAYER 2' : 'PLAYER 1') : (swapped1v1 ? 'PLAYER 1' : 'PLAYER 2');
+              $('curtainTitle').textContent = `PASS TO ${displaySeat}`;
               $('curtainLastAct').textContent = G.lastAction;
-              $('btnCurtainReveal').textContent = `${lbl} — TAP TO REVEAL`;
+              $('btnCurtainReveal').textContent = `${displaySeat} — TAP TO REVEAL`;
               Audio.sfx('shutter'); $('curtainOverlay').classList.add('open'); return;
             }
           }
@@ -1427,8 +1512,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (G.is2P) {
       const winnerSeat = p1Win ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
       if (winnerSeat === 'P1') series.p1++; else series.p2++;
-      $('recStamp').textContent = p1Win ? 'PLAYER 1 WINS' : 'PLAYER 2 WINS';
-      $('recStamp').className = 'stamp' + (p1Win ? '' : ' lost');
+      $('recStamp').textContent = winnerSeat === 'P1' ? 'PLAYER 1 WINS' : 'PLAYER 2 WINS';
+      $('recStamp').className = 'stamp' + (winnerSeat === 'P1' ? '' : ' lost');
       $('recRank').textContent = '1v1';
       $('recMeta').textContent = `STAGE: ${STAGES[G.stage].label} · TOTAL P1 ${series.p1} – ${series.p2} P2${swapped1v1 ? ' (SEATS SWAPPED)' : ''}`;
       $('recRows').innerHTML = `<div class="rec-row"><span>Total Score</span><b>P1 ${series.p1} – ${series.p2} P2</b></div><div class="rec-row"><span>Rounds Played</span><b>${G.rounds}</b></div><div class="rec-row"><span>Decoy Baits</span><b>${G.bluffs}</b></div>`;
@@ -1460,7 +1545,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const liveCnt = G.chamber.filter(x => x === 'LIVE').length;
     const blankCnt = G.chamber.length - liveCnt;
 
-    $('oppName').textContent = G.is2P ? (isP2Act ? 'PLAYER 1' : 'PLAYER 2') : G.oppDef.name;
+    const seatMe = isP2Act ? (swapped1v1 ? 'PLAYER 1' : 'PLAYER 2') : (swapped1v1 ? 'PLAYER 2' : 'PLAYER 1');
+    const seatThem = isP2Act ? (swapped1v1 ? 'PLAYER 2' : 'PLAYER 1') : (swapped1v1 ? 'PLAYER 1' : 'PLAYER 2');
+
+    $('oppName').textContent = G.is2P ? seatThem : G.oppDef.name;
     $('oppBark').textContent = G.is2P ? `${them.items.length} item(s) hidden on bench.` : G.bark;
     $('tallyTop').textContent = `R${G.rounds} · T${Math.max(1, G.turns)}${G.sectorTag ? ' · ' + G.sectorTag : ''}`;
     if ((G.stage === 'MIRAGE' || G.twist === 'BLIND_MANIFEST') && G.chamber.length > 0) {
@@ -1472,12 +1560,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (G.twist) $('mutatorPill').textContent = G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x SAW';
 
     $('oppPips').innerHTML = Array.from({ length: them.maxHp }, (_, i) => `<span class="bat ${i < them.hp ? 'opp-on' : ''}">${i < them.hp ? '⚡' : ''}</span>`).join('');
-    $('p1Label').textContent = G.is2P ? (isP2Act ? 'PLAYER 2' : 'PLAYER 1') : 'PLAYER';
+    $('p1Label').textContent = G.is2P ? seatMe : 'PLAYER';
     $('p1Pips').innerHTML = Array.from({ length: me.maxHp }, (_, i) => `<span class="bat ${i < me.hp ? (me.hp <= 1 ? 'p1-low' : 'p1-on') : ''}">${i < me.hp ? '⚡' : ''}</span>`).join('');
     $('crBadge').textContent = G.is2P ? `P1 ${series.p1}–${series.p2} P2${crown}` : `${stats.bank + G.runCr} CR`;
     $('chamberInd').textContent = G.chamber.length === 1 ? '[LAST]' : `[${G.chamber.length}?]`;
 
-    $('turnBadge').textContent = G.is2P ? (isP2Act ? '⚠ P2 TURN ⚠' : '⚠ P1 TURN ⚠') : (G.turn === 'P1' ? '⚠ YOUR TURN ⚠' : `${G.oppDef.name} TURN`);
+    $('turnBadge').textContent = G.is2P ? `⚠ ${seatMe} TURN ⚠` : (G.turn === 'P1' ? '⚠ YOUR TURN ⚠' : `${G.oppDef.name} TURN`);
     $('turnBadge').className = 'turn-banner' + ((G.turn === 'P2' && !G.is2P) || isP2Act ? ' opp' : '');
     $('timerBar').classList.toggle('hidden', !(turnMax > 0 && phase === 'TURN'));
 
@@ -1497,7 +1585,7 @@ document.addEventListener('DOMContentLoaded', () => {
       row.appendChild(b);
     }
     const hot = G.overclock || G.forcedOverclock;
-    $('txtOpp').textContent = `SHOOT ${G.is2P ? (isP2Act ? 'P1' : 'P2') : G.oppDef.name}`;
+    $('txtOpp').textContent = `SHOOT ${G.is2P ? seatThem : G.oppDef.name}`;
     $('subOpp').textContent = hot ? 'LIVE = 2 DMG!' : 'LIVE = 1 DMG';
     $('subSelf').textContent = hot ? 'LIVE = 2 DMG!' : 'BLANK = KEEP TURN';
   }
@@ -1545,6 +1633,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncPrefs() {
     $('btnMute').classList.toggle('muted', prefs.mute);
     $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
+    if (window.CBTime) window.CBTime.setSpeed(prefs.fast ? 1.5 : 1);
     $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
     $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
     $('btnHand').textContent = prefs.hand === 'R' ? 'Right-Handed' : 'Left-Handed';
@@ -1599,9 +1688,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('btnRecHome').addEventListener('click', goHome);
   $('btnCopyRec').addEventListener('click', () => {
-    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v13.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
-    try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch (e) {}
-    $('btnCopyRec').textContent = 'COPIED ✓'; setTimeout(() => $('btnCopyRec').textContent = 'COPY CASE FILE', 1400);
+    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v13.2'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+    const done = () => { $('btnCopyRec').textContent = 'COPIED ✓'; setTimeout(() => $('btnCopyRec').textContent = 'COPY CASE FILE', 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => {
+        try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) {}
+      });
+    } else {
+      try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e) {}
+    }
   });
 
   $('rngMaster').addEventListener('input', (e) => { prefs.master = parseFloat(e.target.value); savePrefs(); Audio.applyVol(); });
@@ -1645,57 +1740,5 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
 });
 </script>
-<script id="cb-v13-2-guard">
-(() => {
-  const STORAGE_KEY = 'circuit_breaker_save_v13_2';
-  window.CBStorage = {
-    read(fallback = null) {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return (parsed && parsed.version === 13.2) ? (parsed.data ?? fallback) : fallback;
-      } catch { return fallback; }
-    },
-    write(data) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 13.2, data })); return true; }
-      catch { return false; }
-    }
-  };
-  window.CBTime = {
-    scale: 1,
-    setSpeed(m) { this.scale = m === 1.5 ? 1.5 : 1; },
-    ms(b) { return Math.max(40, Math.round(b / this.scale)); }
-  };
-  let activePointerId = null, lastTriggerTs = 0;
-  document.addEventListener('pointerdown', (e) => {
-    const trig = e.target.closest('.trig');
-    if (!trig) return;
-    const now = performance.now();
-    if (activePointerId !== null || now - lastTriggerTs < 180) {
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      return;
-    }
-    activePointerId = e.pointerId;
-    lastTriggerTs = now;
-  }, true);
-  const release = (e) => { if (activePointerId === e.pointerId) activePointerId = null; };
-  document.addEventListener('pointerup', release, true);
-  document.addEventListener('pointercancel', release, true);
-  const clampCanvases = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    document.querySelectorAll('canvas').forEach((c) => {
-      const r = c.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
-      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    });
-  };
-  window.addEventListener('resize', clampCanvases, { passive: true });
-  requestAnimationFrame(clampCanvases);
-})();
-</script>
-
 </body>
 </html>
