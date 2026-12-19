@@ -1,14 +1,14 @@
 {
-  "id": "./",
+  "id": "./index.html",
   "name": "CIRCUIT BREAKER",
   "short_name": "CircuitBreaker",
-  "description": "A neo-noir turn-based shotgun roulette duel inspired by Buckshot Roulette.",
+  "description": "A neo-noir turn-based tactical chamber duel featuring Solo ladder, Ironman, Daily seeded contracts, and local 1v1 pass-and-play.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0c0914",
-  "theme_color": "#0f0b18",
+  "theme_color": "#0c0914",
   "categories": [
     "games",
     "strategy"
