@@ -10,23 +10,10 @@
   "theme_color": "#0f0b18",
   "icons": [
     {
-  "name": "Circuit Breaker",
-  "short_name": "Circuit Breaker",
-  "id": "/CircuitBreaker/",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0c0914",
-  "theme_color": "#0f0b18",
-  "icons": [
-    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
-}
-
 }
