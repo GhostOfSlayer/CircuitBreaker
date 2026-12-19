@@ -1,4 +1,4 @@
-const CACHE_NAME = 'circuit-breaker-v14-0';
+const CACHE_NAME = 'circuit-breaker-v14-1';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
