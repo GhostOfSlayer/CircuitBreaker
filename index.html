@@ -1740,5 +1740,12 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
 });
 </script>
+  <script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+ </script>
 </body>
 </html>
