@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0f0b18" />
 <meta name="description" content="CIRCUIT BREAKER — A neo-noir turn-based shotgun roulette duel inspired by Buckshot Roulette. Solo ladder, Ironman, Daily contracts, and local 1v1." />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
-<title>CIRCUIT BREAKER v14.1 — Director's Cut</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<title>CIRCUIT BREAKER v14.2 — Director's Cut</title>
 <style>
   :root {
     --bg0: #0c0914;
@@ -206,7 +208,8 @@
   .dealer-card {
     display: flex; align-items: center; gap: 7px; padding: 5px 8px 5px 5px;
     background: rgba(14, 10, 26, 0.90); border: 1.5px solid var(--opp-accent, var(--magenta));
-    border-radius: 8px; box-shadow: 0 0 14px rgba(207,79,181,0.28); max-width: 61%; min-width: 0;
+    border-radius: 8px; box-shadow: 0 0 14px rgba(207,79,181,0.28);
+    flex: 1 1 auto; max-width: calc(100% - 165px); min-width: 0;
   }
   .portrait-box {
     width: 46px; height: 46px; flex-shrink: 0; border-radius: 6px;
@@ -227,9 +230,9 @@
     100% { transform: translateY(0) scale(1); }
   }
   .dealer-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .dealer-name { font-family: var(--font-ui); font-size: 10.5px; font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dealer-name { font-family: var(--font-ui); font-size: 11px; font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dealer-bark {
-    font-size: 9px; line-height: 1.25; color: var(--muted); max-width: 100%;
+    font-size: 10px; line-height: 1.25; color: var(--muted); max-width: 100%;
     display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
     overflow: hidden; overflow-wrap: anywhere;
   }
@@ -244,23 +247,24 @@
     content: ''; position: absolute; top: -3px; left: 3px; right: 3px; height: 2px;
     background: rgba(155, 180, 232, 0.45); border-radius: 1px 1px 0 0;
   }
-  .bat.opp-on { background: linear-gradient(180deg, #ff5f7a, #b81d43); border-color: #ffb8c5; color: #fff; box-shadow: 0 0 8px rgba(255, 84, 112, 0.55); }
-  .bat.p1-on { background: linear-gradient(180deg, #4df0a4, #1b8c59); border-color: #b8ffdc; color: #0b1c14; box-shadow: 0 0 8px rgba(66, 230, 149, 0.45); }
-  .bat.p1-low { background: linear-gradient(180deg, #ff5f7a, #b81d43); border-color: #ffb8c5; color: #fff; box-shadow: 0 0 10px rgba(255, 84, 112, 0.8); }
+  .bat.opp-on { background: linear-gradient(180deg, #c92447, #8a1230); border-color: #ffb8c5; color: #fff; box-shadow: 0 0 8px rgba(255, 84, 112, 0.55); }
+  .bat.p1-on { background: linear-gradient(180deg, #6af7b6, #2cc87f); border-color: #b8ffdc; color: #0b1c14; box-shadow: 0 0 8px rgba(66, 230, 149, 0.45); }
+  .bat.p1-low { background: linear-gradient(180deg, #c92447, #8a1230); border-color: #ffb8c5; color: #fff; box-shadow: 0 0 10px rgba(255, 84, 112, 0.8); }
 
   .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
   .ico-row { display: flex; gap: 4px; }
   .ico-btn {
-    width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid var(--border-hi);
-    background: rgba(18, 12, 32, 0.92); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: var(--cyan-hi);
+    width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 6px; border: 1.5px solid var(--border-hi);
+    background: rgba(18, 12, 32, 0.92); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--cyan-hi);
   }
+  .m-head .ico-btn { width: 38px; height: 38px; }
   .ico-btn.muted { border-color: var(--rose); color: var(--rose); }
   .tally-box {
     background: rgba(14, 10, 26, 0.92); border: 1.5px solid var(--cyan);
     border-radius: 6px; padding: 4px 8px; text-align: right; box-shadow: 0 0 12px rgba(84,198,255,0.28);
   }
-  .tally-top { font-size: 9px; font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; }
-  .tally-shells { font-size: 9px; font-weight: 900; margin-top: 2px; display: flex; gap: 6px; justify-content: flex-end; }
+  .tally-top { font-size: 10px; font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; }
+  .tally-shells { font-size: 10px; font-weight: 900; margin-top: 2px; display: flex; gap: 6px; justify-content: flex-end; }
   .t-live { color: var(--rose); }
   .t-blank { color: var(--cyan); }
   .t-unk { color: var(--amber); }
@@ -388,8 +392,8 @@
   }
   .trig.self.charging .trig-fill { border-right-color: rgba(181,232,255,0.92); }
   .trig.opp.charging .trig-fill { border-right-color: rgba(245,195,94,0.95); }
-  .trig-t { position: relative; z-index: 1; font-family: var(--font-ui); font-size: 11px; font-weight: 900; letter-spacing: 0.05em; color: #fff; }
-  .trig-s { position: relative; z-index: 1; font-size: 9px; font-weight: 700; color: rgba(243,239,250,0.92); }
+  .trig-t { position: relative; z-index: 1; font-family: var(--font-ui); font-size: 12px; font-weight: 900; letter-spacing: 0.05em; color: #fff; }
+  .trig-s { position: relative; z-index: 1; font-size: 10px; font-weight: 700; color: rgba(243,239,250,0.92); }
   .key-hint { display: none; font-size: 8.5px; color: var(--amber); margin-left: 3px; }
   @media (hover: hover) and (pointer: fine) { .key-hint { display: inline; } }
 
@@ -415,15 +419,15 @@
   .it-slot.empty { border-style: dashed; border-color: var(--border); background: rgba(14,10,24,0.55); color: var(--muted); font-size: 10px; }
   .it-slot.locked { border-color: var(--amber); background: rgba(245,195,94,0.14); }
   .it-slot svg { width: 20px; height: 20px; flex-shrink: 0; }
-  .it-nm { font-size: 9px; font-weight: 900; color: #fff; line-height: 1; letter-spacing: 0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .it-sub { font-size: 8px; color: var(--muted); line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it-nm { font-size: 10px; font-weight: 900; color: #fff; line-height: 1; letter-spacing: 0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it-sub { font-size: 9px; color: var(--muted); line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .it-lock { position: absolute; top: 1px; right: 2px; font-size: 8.5px; }
-  .it-key { position: absolute; top: 1px; left: 3px; font-size: 8px; color: var(--muted); display: none; }
+  .it-key { position: absolute; top: 1px; left: 3px; font-size: 9px; color: var(--muted); display: none; }
   @media (hover: hover) and (pointer: fine) { .it-key { display: block; } }
 
   .player-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 1px; }
   .p-left { display: flex; flex-direction: column; gap: 2px; }
-  .p-lbl { font-family: var(--font-ui); font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; color: var(--cyan-hi); }
+  .p-lbl { font-family: var(--font-ui); font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em; color: var(--cyan-hi); }
   .chamber-ind {
     display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 5px;
     border: 1.5px solid var(--rose); background: rgba(255,84,112,0.12); font-size: 9.5px; font-weight: 900; color: #fff;
@@ -436,7 +440,7 @@
   @media (max-height: 680px) {
     .console { gap: 4px; padding: 4px 6px max(5px, var(--safe-b)) 6px; }
     .triggers { height: 42px; }
-    .it-slot { height: 52px; }
+    .it-slot { height: 56px; }
     .it-sub { display: none; }
   }
 
@@ -517,7 +521,7 @@
         </button>
 
         <button class="mode-card" type="button" id="btnIron">
-          <div><div class="mode-title">IRONMAN</div><div class="mode-desc">4 Stages · Forced 2x Saw Finale · Mercy +1 (3/4) &amp; +2 (4/4)</div></div>
+          <div><div class="mode-title">IRONMAN</div><div class="mode-desc">4 Stages · Forced 2x Saw Finale · Mercy +1 (2/4, 3/4) &amp; +2 (4/4)</div></div>
           <span class="mode-pill rose">ENDURANCE</span>
         </button>
 
@@ -743,8 +747,8 @@
   <div class="modal">
     <div class="m-head"><span class="m-title">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose">✕</button></div>
     <div id="helpBody" style="font-size:9.5px;line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
-    <div style="font-size:9px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
-      Tells: <b>DECOY</b> flickers lamp amber · <b>FLIP</b> glints casing tray · <b>SAW</b> glows crimson/amber · Risk CR pays only on unscanned self-blanks.
+    <div style="font-size:10px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
+      Tells: <b>DECOY</b> flickers dealer lamp amber in solo (hidden in 1v1) · <b>FLIP</b> glints casing tray (counts masked in 1v1) · <b>SAW</b> glows crimson/amber · Risk CR pays only on unscanned self-blanks.
     </div>
     <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
   </div>
@@ -781,9 +785,12 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'circuit_breaker_save_v14_1';
-  const LEGACY_KEYS = ['circuit_breaker_save_v14_0', 'circuit_breaker_save_v13_2'];
-  const SCHEMA_VER = 14.1;
+  const STORAGE_KEY = 'circuit_breaker_save_v14_2';
+  const LEGACY_KEYS = ['circuit_breaker_save_v14_1', 'circuit_breaker_save_v14_0', 'circuit_breaker_save_v13_2'];
+  const SCHEMA_VER = 14.2;
+  let persistedStorage = false;
+  let userApprovedUpdate = false;
+  let updateBtnTimer = null;
   const DEFAULT_TOAST = 'Tap item to use · Hold (or right-click) to inspect.';
   const AIM_UP = -Math.PI / 2;
   const AIM_DOWN = Math.PI / 2;
@@ -797,7 +804,7 @@
           const raw = localStorage.getItem(key);
           if (!raw) continue;
           const parsed = JSON.parse(raw);
-          if (parsed && (parsed.version === 14.1 || parsed.version === 14.0 || parsed.version === 13.3 || parsed.version === 13.2)) {
+          if (parsed && [14.2, 14.1, 14.0, 13.3, 13.2].includes(parsed.version)) {
             return parsed.data ?? fallback;
           }
         }
@@ -812,22 +819,38 @@
     }
   };
 
+  (function migrateStorageOnce() {
+    try {
+      const cur = window.CBStorage.read({}) || {};
+      let dirty = !localStorage.getItem(STORAGE_KEY);
+      for (const k of ['cb13_prefs', 'cb13_stats']) {
+        if (!cur[k]) {
+          const raw = localStorage.getItem(k);
+          if (raw) { cur[k] = JSON.parse(raw); dirty = true; }
+        }
+      }
+      if (!dirty || window.CBStorage.write(cur)) {
+        ['cb13_prefs', 'cb13_stats', ...LEGACY_KEYS].forEach(k => localStorage.removeItem(k));
+      }
+    } catch {}
+  })();
+
+  function requestPersistOnce() {
+    if (persistedStorage) return;
+    persistedStorage = true;
+    try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+  }
+
   function readStore(key, fallback) {
     try {
       const bundle = window.CBStorage.read(null);
       if (bundle && bundle[key] && typeof bundle[key] === 'object') {
         return Object.assign({}, fallback, bundle[key]);
       }
-      const raw = localStorage.getItem(key);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return Object.assign({}, fallback, parsed);
-      }
     } catch {}
     return Object.assign({}, fallback);
   }
   function writeStore(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
     const cur = window.CBStorage.read({}) || {};
     cur[key] = value;
     window.CBStorage.write(cur);
@@ -848,12 +871,28 @@
   }
 
   let swReg = null;
+  function markUpdateReady() {
+    const b = $('btnUpdateSW');
+    if (b) { b.textContent = 'APPLY UPDATE'; b.classList.add('amber', 'on'); }
+    if (phase === 'HOME') toast('Update ready — tap Settings → APPLY UPDATE.', 'good');
+  }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').then((reg) => { swReg = reg; }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        swReg = reg;
+        if (reg.waiting && hadController) markUpdateReady();
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) markUpdateReady();
+          });
+        });
+      }).catch(() => {});
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (window.__cbReloading) return;
+      if (!hadController || !userApprovedUpdate || window.__cbReloading) return;
       window.__cbReloading = true;
       location.reload();
     });
@@ -913,8 +952,11 @@
     { sector: 2, stage: 'FREQ',   oppId: 'VEX_GAMBLER',  hp: 4, label: 'SEC 2/3', twist: null },
     { sector: 3, stage: 'CLUB',   oppId: 'VEX_CALC',     hp: 5, label: 'SEC 3/3', twist: 'BLIND_MANIFEST' }
   ];
+  ITEM_SUB.SCRAMBLE = 'Re-rack';
+  ITEM_DESC.SCRAMBLE = 'MIX — Fresh random rack (same count) & clears enemy DECOY.';
+
   const IRON_STAGES = [
-    { idx: 0, stage: 'ROBOT',  oppId: 'VEX_CALC', hp: 5, label: 'IRON 1/4', twist: null, mercyNext: 0 },
+    { idx: 0, stage: 'ROBOT',  oppId: 'VEX_CALC', hp: 5, label: 'IRON 1/4', twist: null, mercyNext: 1 },
     { idx: 1, stage: 'FREQ',   oppId: 'MIRA',     hp: 5, label: 'IRON 2/4', twist: null, mercyNext: 1 },
     { idx: 2, stage: 'CLUB',   oppId: 'KNOX',     hp: 5, label: 'IRON 3/4', twist: null, mercyNext: 2 },
     { idx: 3, stage: 'MIRAGE', oppId: 'ECHO',     hp: 5, label: 'IRON 4/4', twist: 'FORCED_OVERCLOCK', mercyNext: 0 }
@@ -1287,7 +1329,7 @@
     const t = performance.now() / 1000;
     const breath = prefs.reducedMotion ? 0 : Math.sin(t * 2.1) * 2.5;
     const tableY = aH * 0.59;
-    const decoyArmed = G && (G.decoyForP1 || G.decoyForP2);
+    const decoyArmed = G && !G.is2P && G.decoyForP2;
     const lampFlicker = (!prefs.reducedMotion && decoyArmed) ? (0.68 + Math.sin(t * 29) * 0.32) : 1;
 
     const wall = aCtx.createLinearGradient(0, 0, 0, tableY);
@@ -1446,7 +1488,17 @@
   let p2Stage = 'MIRAGE', p2Clock = 0, freeStage = 'MIRAGE', freeOpp = 'VEX_CAUTIOUS';
   let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1v1 = false;
   let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
-  let toastTimer = null, scanHoloTimer = null, bannerTimer = null, hitStop = 0;
+  let toastTimer = null, scanHoloTimer = null, bannerTimer = null, flashHitTimer = null, copyBtnTimer = null, hitStop = 0;
+
+  function clearFlashFx() {
+    if (flashHitTimer) { clearTimeout(flashHitTimer); flashHitTimer = null; }
+    const fx = $('flashFx');
+    if (fx) fx.classList.remove('telegraph', 'hit');
+  }
+  function openModal(id) {
+    cancelHold(); clearInspectTimer(); clearFlashFx();
+    $(id).classList.add('open');
+  }
   const matchLog = [];
 
   const schedule = (sec, fn) => tasks.push({ left: sec, ep: runEpoch, fn });
@@ -1493,7 +1545,7 @@
     runEpoch++; tasks.length = 0; cancelHold(null, true); clearInspectTimer();
     document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
     $('cardOverlay').classList.remove('open');
-    clearScanHolo(); clearBanner(); resetToast();
+    clearScanHolo(); clearBanner(); resetToast(); clearFlashFx();
     Audio.applyVol(false);
     casings.length = 0; particles.length = 0; hitStop = 0; turnTimer = 0; turnMax = 0;
     gun.angle = AIM_REST; gun.targetAngle = AIM_REST; gun.recoil = 0; gun.flash = 0;
@@ -1503,13 +1555,13 @@
 
   function dailyInfo() {
     const now = new Date();
-    const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const ymd = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
     const mmdd = ymd.slice(5, 7) + ymd.slice(8, 10);
     const seed = hashSeed(ymd);
     const rng = makeRng(seed);
     const pool = ['ROBOT', 'FREQ', 'CLUB', 'MIRAGE'];
     const stage = pool[Math.floor(rng() * pool.length)];
-    return { code: `CASE #${mmdd} // ${STAGES[stage].label}`, stage, seed };
+    return { code: `CASE #${mmdd} · UTC // ${STAGES[stage].label}`, stage, seed };
   }
 
   function toast(msg, kind = '') {
@@ -1539,6 +1591,7 @@
   }
 
   function startMatch(cfg, keepSeries = false, carry = null) {
+    requestPersistOnce();
     resetMatchState();
     if (!carry) {
       runRootConfig = Object.assign({}, cfg);
@@ -1566,6 +1619,7 @@
       // Strictly isolated PRNG streams for Daily Contract determinism
       chamberRng: cfg.seed ? makeRng((cfg.seed + (cfg.sectorIndex || 0) * 997) >>> 0) : Math.random,
       itemRng: cfg.seed ? makeRng(((cfg.seed ^ 0x9e3779b9) + (cfg.sectorIndex || 0) * 1013) >>> 0) : Math.random,
+      aiRng: cfg.seed ? makeRng(((cfg.seed ^ 0x85ebca6b) + (cfg.sectorIndex || 0) * 1021) >>> 0) : Math.random,
       fxRng: Math.random,
       p1: { hp: p1Hp, maxHp, items: carriedItems, jammed: false, lastJammed: false },
       p2: { hp: maxHp, maxHp, items: [], jammed: false, lastJammed: false },
@@ -1653,31 +1707,62 @@
     const list = cards || Array.from($('cardRow').children);
     list.forEach(c => c.classList.add('facedown')); Audio.sfx('flip');
     schedule(pace(0.28), () => { list.forEach(c => c.classList.add('absorb')); Audio.sfx('rack'); });
-    schedule(pace(0.54), () => { $('cardOverlay').classList.remove('open'); beginTurn(); });
+    schedule(pace(0.54), () => { $('cardOverlay').classList.remove('open'); beginTurn(false); });
   }
 
-  function applyRobotLock(side) {
-    side.items.forEach(x => x.locked = false);
-    if (G.stage === 'ROBOT' && side.items.length > 0) {
-      side.items[Math.floor(G.itemRng() * side.items.length)].locked = true;
+  function rerollChamber(count) {
+    const cRng = (G && G.chamberRng) || Math.random;
+    if (count <= 1) return [cRng() < 0.5 ? 'LIVE' : 'BLANK'];
+    const arr = ['LIVE', 'BLANK'];
+    while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(cRng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function updateBark(ev) {
+    if (!G || G.is2P) return;
+    const pool = {
+      hit_opp: G.p2.hp <= 1 ? ['One click left.', "Circuit's frying."] : ['Live wire. Noted.', 'Still on the bench.'],
+      hit_p1: ['Bold mistake.', "Should've checked.", 'House keeps score.'],
+      blank_self_p1: ['Cold nerves.', 'One more heartbeat.'],
+      blank_opp_p1: ['Wasted lead.', 'Clicking on air.'],
+      baited: ['Dirty static!', 'Signal scrambled.'],
+      deal_low: ['Down to the wire.']
+    }[ev];
+    if (pool) G.bark = pool[Math.floor(G.fxRng() * pool.length)];
+  }
+
+  function applyRobotLock(activeSide, inactiveSide, reroll = true) {
+    inactiveSide.items.forEach(x => x.locked = false);
+    if (!reroll) return;
+    activeSide.items.forEach(x => x.locked = false);
+    if (G.stage === 'ROBOT' && activeSide.items.length > 0) {
+      activeSide.items[Math.floor(G.itemRng() * activeSide.items.length)].locked = true;
     }
   }
 
-  function beginTurn() {
+  function beginTurn(keptTurn = false) {
     if (!G) return;
     clearInspectTimer();
     G.turns++; G.scannedThisTurn = false;
     const me = G.turn === 'P1' ? G.p1 : G.p2;
+    let effectiveKept = keptTurn;
     if (me.jammed) {
       me.jammed = false; me.lastJammed = true;
       const whoName = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : G.oppDef.name);
       toast(`${whoName} CUFFED — SKIPPED`, 'good');
       pushLog(`${whoName} skipped turn (CUFFS).`, 'good');
       G.turn = G.turn === 'P1' ? 'P2' : 'P1';
+      effectiveKept = false;
     } else {
       me.lastJammed = false;
     }
-    applyRobotLock(G.turn === 'P1' ? G.p1 : G.p2);
+    const act = G.turn === 'P1' ? G.p1 : G.p2;
+    const inact = G.turn === 'P1' ? G.p2 : G.p1;
+    applyRobotLock(act, inact, !effectiveKept);
     gun.targetAngle = AIM_REST;
     turnMax = G.stage === 'CLUB' ? 5 : (G.is2P ? G.houseClock : 0);
     turnTimer = turnMax;
@@ -1722,9 +1807,20 @@
     const playerPrefersSelf = stats.habits.selfBlank > stats.habits.oppShot + 1;
     const decoyChance = id === 'MIRA' ? 0.85 : (id === 'ECHO' && playerPrefersSelf ? 0.9 : 0.6);
     const dIdx = findIdx('DECOY');
-    if (dIdx !== -1 && !G.decoyForP2 && G.fxRng() < decoyChance) {
+    if (dIdx !== -1 && !G.decoyForP2 && G.aiRng() < decoyChance) {
       G.p2.items.splice(dIdx, 1); G.decoyForP2 = true; acted++;
-      toast(`${name} armed a DECOY.`, 'good'); pushLog(`${name}: DECOY armed`, 'good');
+      toast(`${name} armed a DECOY (lamp flickers).`, 'good'); pushLog(`${name}: DECOY armed`, 'good');
+    }
+
+    // 3b. Defensive MIX (re-rack & clear enemy DECOY when hurt or pure live)
+    const lPre = G.chamber.filter(x => x === 'LIVE').length;
+    const bPre = G.chamber.length - lPre;
+    const scIdx = findIdx('SCRAMBLE');
+    if (scIdx !== -1 && G.chamber.length >= 2 && ((G.p2.hp <= 2 && lPre > bPre) || (lPre >= 3 && bPre === 0))) {
+      G.p2.items.splice(scIdx, 1); acted++;
+      G.chamber = rerollChamber(G.chamber.length);
+      G.decoyForP1 = false; G.invertedTop = false; G.p1Baited = false; G.p2Baited = false;
+      Audio.sfx('rack'); toast(`${name} re-racked with MIX!`, 'good'); pushLog(`${name}: MIX (re-racked)`);
     }
 
     // 4. Scanner read
@@ -1784,7 +1880,7 @@
     else if (known === 'LIVE') target = 'OPP';
     else if (id === 'VEX_CALC') target = b > l ? 'SELF' : 'OPP';
     else if (id === 'VEX_CAUTIOUS') target = b > l ? 'SELF' : 'OPP';
-    else if (id === 'VEX_GAMBLER') target = (b >= l && G.fxRng() < 0.6) ? 'SELF' : 'OPP';
+    else if (id === 'VEX_GAMBLER') target = (b >= l && G.aiRng() < 0.6) ? 'SELF' : 'OPP';
     else if (id === 'KNOX') target = b >= l + 2 ? 'SELF' : 'OPP';
     else if (id === 'MIRA') target = b > l ? 'SELF' : 'OPP';
     else if (id === 'ECHO') target = playerPrefersSelf ? (b > l + 1 ? 'SELF' : 'OPP') : (b > l ? 'SELF' : 'OPP');
@@ -1868,17 +1964,25 @@
       pushLog(`${who}: SMOKE (+1 HP)`, 'good');
     } else if (it.type === 'SCRAMBLE') {
       G.invertedTop = false; G.p1Baited = false; G.p2Baited = false;
-      for (let i = G.chamber.length - 1; i > 0; i--) { const j = Math.floor(G.chamberRng() * (i + 1)); [G.chamber[i], G.chamber[j]] = [G.chamber[j], G.chamber[i]]; }
-      G.lastAction = `${who} USED MIX`; Audio.sfx('rack'); toast('MIX: Chamber reshuffled.', 'good');
-      pushLog(`${who}: MIX reshuffled`);
+      if (G.turn === 'P1') G.decoyForP2 = false; else G.decoyForP1 = false;
+      G.chamber = rerollChamber(G.chamber.length);
+      G.lastAction = `${who} USED MIX`; Audio.sfx('rack');
+      toast('MIX: Fresh rack rolled & enemy DECOY cleared.', 'good');
+      pushLog(`${who}: MIX (re-racked)`);
     } else if (it.type === 'HIJACK') {
       const i2 = them.items.findIndex(x => !x.locked), stolen = them.items.splice(i2, 1)[0];
       me.items.push(stolen); G.lastAction = `${who} STOLE ${ITEM_LBL[stolen.type]}`; Audio.sfx('click'); toast(`STOLE: ${ITEM_LBL[stolen.type]}`, 'good');
       pushLog(`${who}: STOLE ${ITEM_LBL[stolen.type]}`, 'good');
     } else if (it.type === 'DECOY') {
       if (G.turn === 'P1') G.decoyForP1 = true; else G.decoyForP2 = true;
-      G.lastAction = `${who} ARMED DECOY`; Audio.sfx('click'); toast('DECOY armed (lamp flickers amber).', 'good');
-      pushLog(`${who}: DECOY armed`, 'good');
+      Audio.sfx('click');
+      if (G.is2P) {
+        toast('YOUR DECOY armed (hidden from opponent).', 'good');
+      } else {
+        G.lastAction = `${who} ARMED DECOY`;
+        toast('DECOY armed (traps enemy GLASS).', 'good');
+        pushLog(`${who}: DECOY armed`, 'good');
+      }
     }
     // Fair +1.5s clock grace instead of infinite reset exploit
     if (turnMax > 0) turnTimer = Math.min(turnMax, turnTimer + 1.5);
@@ -1919,7 +2023,9 @@
         gun.flash = 1; gun.flashCol = dmg === 2 ? '#ff5470' : '#f5c35e';
         Audio.sfx('live'); vibrate([55, 35, 85]);
         if ((G.p1.hp <= 1 || G.p2.hp <= 1) && G.fxRng() < 0.45) Audio.sfx('thunder');
-        $('flashFx').classList.add('hit'); setTimeout(() => $('flashFx').classList.remove('hit'), 110);
+        if (flashHitTimer) clearTimeout(flashHitTimer);
+        $('flashFx').classList.add('hit');
+        flashHitTimer = setTimeout(() => { $('flashFx').classList.remove('hit'); flashHitTimer = null; }, 110);
         if (!prefs.reducedMotion) { $('appRoot').classList.remove('shake'); void $('appRoot').offsetWidth; $('appRoot').classList.add('shake'); }
         const victim = isSelf ? (shooter === 'P1' ? G.p1 : G.p2) : (shooter === 'P1' ? G.p2 : G.p1);
         victim.hp = Math.max(0, victim.hp - dmg);
@@ -1933,10 +2039,18 @@
         gun.flash = 0.4; gun.flashCol = '#54c6ff'; Audio.sfx('blank'); vibrate(30);
         if (isSelf && shooter === 'P1' && !G.is2P) {
           if (G.p1.hp === 1 && !G.scannedThisTurn && !G.lastStandUsed) {
-            G.lastStandUsed = true; G.runCr += 30;
-            if (G.p1.items.length < 6) G.p1.items.push({ type: 'DECOY', locked: false });
-            logTurningPoint(5, `R${G.rounds} T${G.turns}: Blind 1-HP self-blank (+30 CR & DECOY).`);
-            toast('⚡ OVERDRIVE BET! +30 CR & DECOY', 'good');
+            G.lastStandUsed = true;
+            let bonusTxt = '+30 CR';
+            G.runCr += 30;
+            if (G.p1.items.length < 6) {
+              G.p1.items.push({ type: 'DECOY', locked: false });
+              bonusTxt += ' & DECOY';
+            } else {
+              G.runCr += 15;
+              bonusTxt = '+45 CR (tray full)';
+            }
+            logTurningPoint(5, `R${G.rounds} T${G.turns}: Blind 1-HP self-blank (${bonusTxt}).`);
+            toast(`⚡ OVERDRIVE BET! ${bonusTxt}`, 'good');
           } else if (!G.scannedThisTurn) {
             G.runCr += 10; toast('UNSCANNED BLANK — KEEP TURN (+10 CR)', 'good');
           } else {
@@ -2005,7 +2119,7 @@
             }
           }
         }
-        beginTurn();
+        beginTurn(shell === 'BLANK' && isSelf);
       });
     });
   }
@@ -2062,7 +2176,7 @@
     $('oppName').textContent = G.is2P ? seatThem : `${G.oppDef.name} · ${G.oppDef.tag}`;
     $('oppBark').textContent = G.is2P ? `${them.items.length} item(s) hidden on bench.` : G.bark;
     $('tallyTop').textContent = `R${G.rounds} · T${Math.max(1, G.turns)}${G.sectorTag ? ' · ' + G.sectorTag : ''}`;
-    if ((G.stage === 'MIRAGE' || G.twist === 'BLIND_MANIFEST') && G.chamber.length > 0) {
+    if ((G.stage === 'MIRAGE' || G.twist === 'BLIND_MANIFEST' || (G.is2P && G.invertedTop)) && G.chamber.length > 0) {
       $('tallyShells').innerHTML = `<span class="t-unk">SHELLS: ${G.chamber.length} (?)</span>`;
     } else {
       $('tallyShells').innerHTML = `<span class="t-live">L:${liveCnt}</span><span class="t-blank">B:${blankCnt}</span>`;
@@ -2071,7 +2185,13 @@
     // Diegetic tell badges paired with canvas visuals
     const tells = [];
     if (G.twist) tells.push(`<span class="tell-chip">${G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x SAW'}</span>`);
-    if (G.decoyForP1 || G.decoyForP2) tells.push(`<span class="tell-chip">DECOY ARMED</span>`);
+    const myDecoy = G.turn === 'P1' ? G.decoyForP1 : G.decoyForP2;
+    if (G.is2P) {
+      if (phase === 'TURN' && myDecoy) tells.push('<span class="tell-chip">YOUR DECOY SET</span>');
+    } else {
+      if (G.decoyForP2) tells.push('<span class="tell-chip">DECOY ARMED</span>');
+      if (G.decoyForP1) tells.push('<span class="tell-chip">YOUR DECOY SET</span>');
+    }
     if (G.invertedTop) tells.push(`<span class="tell-chip flip">TOP FLIPPED</span>`);
     if (G.overclock || G.forcedOverclock) tells.push(`<span class="tell-chip saw">2x SAW HOT</span>`);
     $('tellRow').innerHTML = tells.join('');
@@ -2214,9 +2334,13 @@
   $('freeOppGrid').querySelectorAll('.opp-pick').forEach(c => c.addEventListener('click', () => { freeOpp = c.dataset.o; $('freeOppGrid').querySelectorAll('.opp-pick').forEach(x => x.classList.toggle('on', x === c)); }));
   $('btnStartFree').addEventListener('click', () => { Audio.unlock(); startMatch({ mode: 'FREE', stage: freeStage, oppId: freeOpp }); });
 
-  $('btnHome').addEventListener('click', goHome);
+  $('btnHome').addEventListener('click', () => {
+    if (phase === 'HOME' || phase === 'GAMEOVER') { goHome(); return; }
+    openModal('pauseModal');
+    toast('Tap EXIT TO MENU to leave match.', 'good');
+  });
   $('btnMute').addEventListener('click', () => { prefs.mute = !prefs.mute; savePrefs(); Audio.applyVol(); syncPrefs(); });
-  $('btnHelp').addEventListener('click', () => { cancelHold(); clearInspectTimer(); $('helpModal').classList.add('open'); });
+  $('btnHelp').addEventListener('click', () => openModal('helpModal'));
   $('btnHelpClose').addEventListener('click', () => $('helpModal').classList.remove('open'));
   $('btnHelpOk').addEventListener('click', () => $('helpModal').classList.remove('open'));
   $('btnLoreClose').addEventListener('click', () => $('loreModal').classList.remove('open'));
@@ -2225,7 +2349,7 @@
   $('btnPauseLog').addEventListener('click', () => { $('logModalBody').innerHTML = $('railLog').innerHTML; $('logModal').classList.add('open'); });
   $('btnLogClose').addEventListener('click', () => $('logModal').classList.remove('open'));
   $('btnSetClose').addEventListener('click', () => $('setModal').classList.remove('open'));
-  $('btnPause').addEventListener('click', () => { cancelHold(); clearInspectTimer(); $('pauseModal').classList.add('open'); });
+  $('btnPause').addEventListener('click', () => openModal('pauseModal'));
   $('btnPauseClose').addEventListener('click', () => $('pauseModal').classList.remove('open'));
   $('btnResume').addEventListener('click', () => $('pauseModal').classList.remove('open'));
   $('btnRestart').addEventListener('click', () => { const cfg = runRootConfig || lastConfig; if (cfg) startMatch(cfg, cfg.is2P); });
@@ -2241,8 +2365,12 @@
   });
   $('btnRecHome').addEventListener('click', goHome);
   $('btnCopyRec').addEventListener('click', () => {
-    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v14.1'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
-    const done = () => { $('btnCopyRec').textContent = 'COPIED ✓'; setTimeout(() => $('btnCopyRec').textContent = 'COPY CASE FILE', 1400); };
+    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v14.2'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+    const done = () => {
+      $('btnCopyRec').textContent = 'COPIED ✓';
+      if (copyBtnTimer) clearTimeout(copyBtnTimer);
+      copyBtnTimer = setTimeout(() => { $('btnCopyRec').textContent = 'COPY CASE FILE'; copyBtnTimer = null; }, 1400);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(done).catch(() => {});
     } else {
@@ -2261,15 +2389,25 @@
   $('btnModeToggle').addEventListener('click', () => { prefs.trigger = prefs.trigger === 'hold' ? 'tap' : 'hold'; savePrefs(); syncPrefs(); });
   $('btnUpdateSW').addEventListener('click', async () => {
     const b = $('btnUpdateSW');
+    if (updateBtnTimer) { clearTimeout(updateBtnTimer); updateBtnTimer = null; }
+    if (swReg && swReg.waiting) {
+      userApprovedUpdate = true;
+      b.textContent = 'RELOADING...';
+      swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      return;
+    }
     b.textContent = 'CHECKING...';
     try {
       if (swReg) {
         await swReg.update();
-        if (swReg.waiting) { swReg.waiting.postMessage({ type: 'SKIP_WAITING' }); return; }
+        if (swReg.waiting) { b.textContent = 'APPLY UPDATE'; return; }
       }
       b.textContent = 'UP TO DATE ✓';
     } catch { b.textContent = 'OFFLINE / N/A'; }
-    setTimeout(() => { b.textContent = 'CHECK UPDATE'; }, 1600);
+    updateBtnTimer = setTimeout(() => {
+      b.textContent = (swReg && swReg.waiting) ? 'APPLY UPDATE' : 'CHECK UPDATE';
+      updateBtnTimer = null;
+    }, 1600);
   });
 
   bindTrig('btnSelf', 'fillSelf', 'SELF');
