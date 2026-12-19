@@ -11,7 +11,7 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v14.4 — Director's Cut</title>
+<title>CIRCUIT BREAKER v14.5 — Director's Cut</title>
 <style>
   :root {
     --bg0: #0c0914;
@@ -530,7 +530,7 @@
       <div class="home-scroll">
         <div class="brand">
           <div class="brand-row">
-            <span class="badge">v14.4 · DIRECTOR'S CUT</span>
+            <span class="badge">v14.5 · DIRECTOR'S CUT</span>
             <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
           </div>
           <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -712,6 +712,8 @@
       <span class="kbd">Space</span><span>Skip manifest / reveal</span>
       <span class="kbd">P</span><span>Pause match</span>
       <span class="kbd">M</span><span>Mute all audio</span>
+      <span class="kbd">?</span><span>Field Manual</span>
+      <span class="kbd">Esc</span><span>Close modal</span>
     </div>
     <div class="rail-title">TABLE TELLS</div>
     <div class="rail-card">
@@ -942,15 +944,15 @@
     JAMMER: 'off', OVERCLOCK: 'off', HIJACK: 'off',
     PATCH: 'heal'
   };
-  const ITEM_LBL = { SCANNER: 'GLASS', EJECT: 'SODA', INVERT: 'FLIP', JAMMER: 'CUFFS', OVERCLOCK: 'SAW', PATCH: 'SMOKE', SCRAMBLE: 'MIX', HIJACK: 'STEAL', DECOY: 'DECOY' };
+  const ITEM_LBL = { SCANNER: 'SCAN', EJECT: 'EJECT', INVERT: 'INVERT', JAMMER: 'JAM', OVERCLOCK: 'COIL', PATCH: 'CELL', SCRAMBLE: 'MIX', HIJACK: 'STEAL', DECOY: 'DECOY' };
   const ITEM_SUB = { SCANNER: 'Peek', EJECT: 'Eject', INVERT: 'Flip', JAMMER: 'Skip', OVERCLOCK: '2x dmg', PATCH: '+1 HP', SCRAMBLE: 'Re-rack', HIJACK: 'Steal', DECOY: 'Trap' };
   const ITEM_DESC = {
-    SCANNER: 'GLASS — Peek next shell (trapped by enemy DECOY).',
-    EJECT: 'SODA — Rack out & reveal the top shell.',
-    INVERT: 'FLIP — Invert top shell polarity (glints casing tray).',
-    JAMMER: 'CUFFS — Opponent skips next turn (no stacking).',
-    OVERCLOCK: 'SAW — Next LIVE shell deals 2 DMG (crimson glow).',
-    PATCH: 'SMOKE — Restore +1 charge (max-1 cap solo; full in 1v1).',
+    SCANNER: 'SCAN — Peek next shell (trapped by enemy DECOY).',
+    EJECT: 'EJECT — Rack out & reveal the top shell.',
+    INVERT: 'INVERT — Invert top shell polarity (glints casing tray).',
+    JAMMER: 'JAM — Opponent skips next turn (no stacking).',
+    OVERCLOCK: 'COIL — Next LIVE shell deals 2 DMG (crimson glow).',
+    PATCH: 'CELL — Restore +1 charge (max-1 cap solo; full in 1v1).',
     SCRAMBLE: 'MIX — Fresh random rack (same count) & clears enemy DECOY.',
     HIJACK: 'STEAL — Take 1 unlocked item from opponent.',
     DECOY: 'DECOY — Corrupts next enemy scan (persists until triggered or mixed; lamp flickers amber).'
@@ -1570,7 +1572,7 @@
     aCtx.beginPath(); aCtx.ellipse(0, 12 * gunScale, 92 * gunScale, 16 * gunScale, -0.05, 0, Math.PI * 2); aCtx.fill();
     aCtx.rotate(gun.angle);
     aCtx.scale(gunScale, gunScale);
-    aCtx.fillStyle = '#6c3e2e'; aCtx.strokeStyle = '#181020'; aCtx.lineWidth = 2;
+    aCtx.fillStyle = '#2a2f42'; aCtx.strokeStyle = '#181020'; aCtx.lineWidth = 2;
     aCtx.beginPath(); aCtx.moveTo(-105, -10); aCtx.lineTo(-42, -8); aCtx.lineTo(-42, 12); aCtx.lineTo(-108, 18); aCtx.closePath(); aCtx.fill(); aCtx.stroke();
     aCtx.fillStyle = '#26293a'; aCtx.strokeStyle = hot ? '#ff5470' : '#54c6ff';
     if (hot) { aCtx.shadowColor = '#f5c35e'; aCtx.shadowBlur = 14; }
@@ -1578,7 +1580,7 @@
     aCtx.shadowBlur = 0;
     aCtx.fillStyle = hot ? '#ff5470' : '#54c6ff'; aCtx.fillRect(-30, -5, 22, 6);
     aCtx.fillStyle = hot ? '#f5c35e' : '#cf4fb5'; aCtx.fillRect(0, -5, 14, 6);
-    aCtx.fillStyle = '#784534'; aCtx.strokeStyle = '#181020';
+    aCtx.fillStyle = '#3a4159'; aCtx.strokeStyle = '#181020';
     aCtx.fillRect(28, -9, 34, 18); aCtx.strokeRect(28, -9, 34, 18);
     aCtx.fillStyle = '#383e54'; aCtx.fillRect(22, -11, 86, 8);
     aCtx.fillStyle = '#1e2230'; aCtx.fillRect(22, -2, 74, 7);
@@ -2285,7 +2287,8 @@
     if (it.type === 'PATCH' && me.hp >= cap) { toast(G.is2P ? 'Charges full.' : 'SMOKE caps at max-1 HP.', 'err'); return; }
     if (it.type === 'HIJACK' && !them.items.some(x => !x.locked)) { toast('No unlocked item to steal.', 'err'); return; }
     if (it.type === 'JAMMER' && (them.jammed || them.lastJammed)) { toast('Cannot stack CUFFS back-to-back.', 'err'); return; }
-    if (it.type === 'OVERCLOCK' && (G.overclock || G.forcedOverclock)) { toast('SAW 2x is already active.', 'err'); return; }
+    if (it.type === 'OVERCLOCK' && (G.overclock || G.forcedOverclock)) { toast('COIL 2x is already active.', 'err'); return; }
+    if (it.type === 'DECOY' && (G.turn === 'P1' ? G.decoyForP1 : G.decoyForP2)) { toast('DECOY is already armed.', 'err'); return; }
 
     me.items.splice(idx, 1); vibrate(18);
     const who = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : 'P2');
@@ -2629,7 +2632,11 @@
     $('btnOpp').classList.toggle('first-pulse', pulseFirst);
 
     const hide1v1Hand = G.is2P && G.pendingCurtainAfterDeal && (phase === 'DEALING' || phase === 'DEAL_CLOSING' || phase === 'CURTAIN');
-    const row = $('itemRow'); row.innerHTML = '';
+    const row = $('itemRow');
+    const hadFocusIdx = row.contains(document.activeElement)
+      ? Array.from(row.children).indexOf(document.activeElement)
+      : -1;
+    row.innerHTML = '';
     for (let i = 0; i < 6; i++) {
       const it = me.items[i], b = document.createElement('button'); b.type = 'button';
       if (hide1v1Hand && it) {
@@ -2659,6 +2666,9 @@
         });
       }
       row.appendChild(b);
+    }
+    if (hadFocusIdx !== -1 && row.children[hadFocusIdx] && !row.children[hadFocusIdx].disabled) {
+      row.children[hadFocusIdx].focus();
     }
 
     const hot = G.overclock || G.forcedOverclock;
@@ -2813,7 +2823,7 @@
   });
   $('btnRecHome').addEventListener('click', goHome);
   $('btnCopyRec').addEventListener('click', () => {
-    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v14.4'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v14.5'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
     const done = () => {
       $('btnCopyRec').textContent = 'COPIED ✓';
       if (copyBtnTimer) clearTimeout(copyBtnTimer);
