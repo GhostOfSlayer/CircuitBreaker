@@ -26,6 +26,8 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `shells.test.mjs` | Chamber size and LIVE/BLANK odds, rival intel per stage, seeded determinism, item roll weights |
 | `items.test.mjs` | SCAN, EJECT, INVERT, JAM, STEAL, COIL, CELL, MIX, DECOY used by the player |
 | `rail.test.mjs` | ARC RAIL charge sources, clamp, overload damage and reset |
+| `progression.test.mjs` | 9-sector Solo ladder, gradual item pools, Supply Depot perks, CLUB 8s clock, 2-damage shot cap |
+| `save-compat.test.mjs` | Older saves (v14.2, v14.3) load with credits intact after the Depot was added |
 | `ai.test.mjs` | `aiTurn()` targeting and item use for VEX CAUTIOUS/GAMBLER/CALC, MIRA, KNOX, ECHO |
 
 If the end of the game script in `index.html` changes shape (the closing

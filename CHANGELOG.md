@@ -1,3 +1,23 @@
+# CHANGELOG — CIRCUIT BREAKER v15.3 (Progression & Balance)
+
+## Progression
+- **Supply Depot**: New home-screen shop where BANK CR is finally spent. Four permanent Solo perks: FIELD KIT (start with SCAN, 150 CR), MED KIT (start with CELL, 250 CR), INSURANCE (keep all run credits on a loss, 300 CR), HAZARD PAY (+25% credits on a Solo win, 450 CR). Perks never affect Daily, Ironman, Free Duel or 1v1.
+- **Longer Solo run**: 3 sectors → 9 sectors across STD, MIRAGE, FREQ, ROBOT and CLUB, with MIRA-0, ECHO and KNOX joining the VEX-9 variants. Blind Manifest finale kept. Lore 04/05 now unlock after sectors 3 and 6.
+
+## Onboarding
+- **Gentle opener**: Sector 1 is a plain STD table vs VEX-9 CAUTIOUS (was MIRAGE with a hidden shell).
+- **Gradual items**: Sector 1 deals only SCAN, EJECT and CELL; INVERT + COIL arrive in sector 2, DECOY in 3, MIX in 4, JAM + STEAL in 5. Each new item is announced on your first turn and in the action log.
+
+## Balance
+- **RAIL OVERLOAD cap**: A single shot never deals more than 2 DMG (COIL + OVERLOAD no longer stack to 3). The rival AI plans with the same cap.
+- **CLUB clock**: 5s → 8s per turn (label is now `CLUB 8s`, also in 1v1 and Free Duel).
+
+## Compatibility
+- Existing saves load unchanged (no schema bump); older saves simply start with no perks.
+- **Service Worker**: Bumped cache to `circuit-breaker-v15-3`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v15.2 (Neo-Noir Cut)
 
 ## Visual Upgrade (Closer to Trailer Vibe)
