@@ -8,11 +8,11 @@ function useItem(idx) {
   const me = G.turn === 'P1' ? G.p1 : G.p2, them = G.turn === 'P1' ? G.p2 : G.p1, it = me.items[idx];
   if (!it) return;
   if (it.locked) { toast('Locked by ROBOT rule.', 'err'); return; }
-  const cap = G.is2P ? me.maxHp : Math.max(1, me.maxHp - 1);
+  const cap = G.is2P || (G.turn === 'P1' && hasMod('OVERCHARGE')) ? me.maxHp : Math.max(1, me.maxHp - 1);
   if (it.type === 'PATCH' && me.hp >= cap) { toast(G.is2P ? 'Charges full.' : 'CELL caps at max-1 HP.', 'err'); return; }
   if (it.type === 'SPLICE' && G.chamber.length < 2) { toast('SPLICE needs 2 shells left.', 'err'); return; }
   if (it.type === 'SURGE' && (G.overclock || G.forcedOverclock)) { toast('SURGE 2x is already active.', 'err'); return; }
-  if (it.type === 'SURGE' && G.rail < SURGE_COST) { toast(`SURGE needs ${SURGE_COST} RAIL charge.`, 'err'); return; }
+  if (it.type === 'SURGE' && G.rail < surgeCost(G.turn)) { toast(`SURGE needs ${surgeCost(G.turn)} RAIL charge.`, 'err'); return; }
   if (it.type === 'GROUND' && G.rail === 0) { toast('Rail is already empty.', 'err'); return; }
   if (it.type === 'SHUNT' && G.rail >= RAIL_MAX - 1) { toast('Rail is already hot.', 'err'); return; }
   if (it.type === 'FUSE' && me.fuse) { toast('FUSE is already armed.', 'err'); return; }
@@ -42,6 +42,11 @@ function useItem(idx) {
     $('scanHolo').classList.add('open');
     scanHoloLeft = 1.6;
     G.lastAction = `${who} USED SCAN`; toast(`SCAN: Next shell is ${shown}`, 'good');
+    if (G.turn === 'P1' && hasMod('HUNTER') && !decoyHit && real === 'LIVE' && !G.huntUsed && !G.overclock && !G.forcedOverclock) {
+      G.huntUsed = true; G.overclock = true;
+      toast('HUNTER: LIVE marked — it deals 2 DMG.', 'good');
+      modFired('HUNTER', 'LIVE marked for 2x.');
+    }
     pushLog(`${who}: SCAN`);
   } else if (it.type === 'EJECT') {
     const wasInv = G.invertedTop;
@@ -51,6 +56,11 @@ function useItem(idx) {
     G.p1Baited = false; G.p2Baited = false;
     addCasing(s === 'LIVE', wasInv); G.lastAction = `${who} USED EJECT → ${s}`; toast(`EJECT: ${s}`, 'good');
     pushLog(`${who}: EJECT → ${s}`, s === 'LIVE' ? 'bad' : '');
+    if (s === 'LIVE' && G.turn === 'P1' && hasMod('RECYCLER') && G.p1.items.length < 6) {
+      const got = rollItem(G.p1);
+      G.p1.items.push({ type: got, locked: false });
+      modFired('RECYCLER', `salvaged a ${ITEM_LBL[got]}.`);
+    }
     if (!G.chamber.length) {
       phase = 'RESOLVING';
       render();
@@ -63,14 +73,31 @@ function useItem(idx) {
     G.p1Baited = false; G.p2Baited = false;
     G.lastAction = `${who} USED SPLICE`; Audio.sfx('item_flip'); toast('SPLICE: Next two shells swapped.', 'good');
     pushLog(`${who}: SPLICE`);
+    if (G.turn === 'P1' && hasMod('SPLICE_EYE')) {
+      const top = G.chamber[0];
+      G.scannedThisTurn = true;
+      $('holoCard').className = 'holo-card ' + (top === 'LIVE' ? 'live' : 'blank');
+      $('holoCard').innerHTML = shellSVG(top, 28) + `<span>${top}</span>`;
+      $('holoTxt').textContent = `NEXT: ${top}`;
+      $('scanHolo').classList.add('open');
+      scanHoloLeft = 1.6;
+      toast(`SPLICE EYE: next shell is ${top}`, 'good');
+      modFired('SPLICE_EYE', `top shell is ${top}.`);
+    }
   } else if (it.type === 'SURGE') {
-    G.rail -= SURGE_COST; G.overclock = true;
-    G.lastAction = `${who} USED SURGE (2x)`; Audio.sfx('item_saw'); toast(`SURGE: -${SURGE_COST} RAIL, next LIVE = 2 DMG.`, 'good');
-    pushLog(`${who}: SURGE (-${SURGE_COST} RAIL, 2x)`, 'bad');
+    const cost = surgeCost(G.turn);
+    G.rail -= cost; G.overclock = true;
+    G.lastAction = `${who} USED SURGE (2x)`; Audio.sfx('item_saw'); toast(`SURGE: -${cost} RAIL, next LIVE = 2 DMG.`, 'good');
+    pushLog(`${who}: SURGE (-${cost} RAIL, 2x)`, 'bad');
   } else if (it.type === 'GROUND') {
+    const drained = G.rail;
     G.rail = 0;
     G.lastAction = `${who} USED GROUND`; Audio.sfx('sweep'); toast('GROUND: Rail drained to 0.', 'good');
     pushLog(`${who}: GROUND (RAIL → 0)`);
+    if (G.turn === 'P1' && hasMod('GROUND_ROD') && drained >= 2 && me.hp < me.maxHp) {
+      me.hp += 1;
+      modFired('GROUND_ROD', `drained ${drained} charge into +1 HP.`);
+    }
   } else if (it.type === 'SHUNT') {
     G.rail = Math.min(RAIL_MAX - 1, G.rail + SHUNT_GAIN);
     G.lastAction = `${who} USED SHUNT`; Audio.sfx('item_steal'); toast(`SHUNT: Rail pushed to ${G.rail}/${RAIL_MAX}.`, 'good');
@@ -225,6 +252,10 @@ function fire(target, fromAI = false) {
       pushLog(G.lastAction, isSelf ? 'good' : '');
     }
 
+    if (wasBaited && shooter === 'P2' && hasMod('TRAP_SPRING') && G.p2.hp > 0) {
+      G.p2.hp = Math.max(0, G.p2.hp - 1);
+      modFired('TRAP_SPRING', 'the bait bit back (-1).');
+    }
     if (wasBaited) {
       if (G.is2P) G.bluffs++;
       Audio.sfx('corrupt'); showBanner('BAITED BY DECOY!', 1100);

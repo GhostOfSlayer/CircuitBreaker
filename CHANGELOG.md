@@ -1,4 +1,40 @@
-# CHANGELOG — CIRCUIT BREAKER v17.1.0 (Bosses)
+# CHANGELOG — CIRCUIT BREAKER v17.2.0 (Mods)
+
+Items now combine into builds. **MODS** are permanent upgrades for one campaign run; each one changes how one item works for you.
+
+## The 9 mods
+| Mod | Upgrades | Effect | Combo |
+| --- | --- | --- | --- |
+| CAPACITOR | SURGE | SURGE costs 1 rail instead of 2 | more 2x shots |
+| FEEDBACK | SHUNT | A rival JOLT deals +1 damage | SHUNT the rail to 3/4, let the rival blank into 2 damage |
+| HUNTER | SCAN | Once per round, a SCAN that shows a real LIVE arms 2x on it (not through a DECOY) | free SURGE |
+| SPLICE EYE | SPLICE | After your SPLICE you see the new top shell | SPLICE becomes a SCAN too |
+| TRAP SPRING | DECOY | A baited rival takes 1 damage | |
+| RECYCLER | EJECT | Ejecting a LIVE gives you a random item | |
+| GROUND ROD | GROUND | A GROUND that drains 2+ charge restores 1 HP | |
+| HEAVY FUSE | FUSE | When your FUSE eats a jolt, the rival takes 1 | self-blank on a hot rail on purpose |
+| OVERCHARGE | CELL | CELL heals to full (no max-1 cap) | |
+
+## Getting mods
+- **ELITE:** after the item pick, the MOD BAY offers 1 of 3 mods (mods for items you have unlocked come first).
+- **SHOP:** one mod for 80 CR.
+- **New event, BACK-ALLEY TINKERER:** 50 CR for a random mod.
+- Once you own a mod, one of the three item rewards after each duel is an item that mod upgrades.
+
+## Where you see them
+- Map header: your mods as chips (tap one for details).
+- Duel tray: upgraded items carry a ★; hold or right-click shows the mod too. The log lists your mods and every time one fires.
+- Mods only work for you (never for rivals) and only in the campaign.
+
+## Compatibility
+- Saved runs without mods load with none. Cache `circuit-breaker-v17-2-0`; assets `?v=17.2.0`.
+
+## Tests
+- New `mods.test.mjs` (18 tests).
+
+---
+
+# v17.1.0 (Bosses)
 
 The campaign boss is now one of three bosses, each with a rule of its own. Every map picks one, and the map shows which one waits at the top.
 

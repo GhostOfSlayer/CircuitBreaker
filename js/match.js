@@ -215,6 +215,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     pendingCurtainAfterDeal: false,
     campaignNode: cfg.campaignNode || null,
     boss: boss ? boss.id : null, bossArmor: 0,
+    mods: !cfg.is2P && Array.isArray(cfg.mods) ? cfg.mods.filter((m) => MODS[m]) : [], huntUsed: false,
     p1: { hp: p1Hp, maxHp: p1Max, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
     p2: { hp: maxHp, maxHp, items: [], fuse: false, jammed: false, lastJammed: false },
     rail: 0,
@@ -241,6 +242,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     // Shown on the player's first turn (dealRound() clears toasts before the manifest).
     G.introMsg = `NEW: ${names} · hold an item to inspect`;
   }
+  if (G.mods.length) pushLog(`MODS: ${G.mods.map((m) => MODS[m].name).join(', ')}`, 'good');
   if (boss) {
     pushLog(`BOSS: ${boss.name} — ${boss.desc}`, 'bad');
     G.introMsg = `BOSS RULE · ${boss.short}`;
@@ -248,6 +250,13 @@ function startMatch(cfg, keepSeries = false, carry = null) {
   // A campaign duel cannot be restarted (that would undo a loss); exit keeps the run.
   $('btnRestart').classList.toggle('hidden', cfg.mode === 'CAMPAIGN');
   showScreen('gameScreen'); Audio.play(G.stage); drawFace('idle'); dealRound();
+}
+
+// Campaign mods belong to the player (P1) only.
+const hasMod = (id) => Boolean(G && !G.is2P && G.mods && G.mods.includes(id));
+const surgeCost = (side) => (side === 'P1' && hasMod('CAPACITOR') ? 1 : SURGE_COST);
+function modFired(id, text) {
+  pushLog(`MOD ${MODS[id].name}: ${text}`, 'good');
 }
 
 // Boss rules that trigger on every reload (dealRound).
@@ -294,9 +303,15 @@ function chargeRail(delta, reason = '', by = null) {
     showBanner('FUSE BLOWN — JOLT ABSORBED', 1050);
     pushLog(`${name}: rail full${reason ? ' (' + reason + ')' : ''} — FUSE absorbed the jolt.`, 'good');
     logTurningPoint(3, `R${G.rounds} T${G.turns}: ${name}'s FUSE ate a full rail.`);
+    if (by === 'P1' && hasMod('HEAVY_FUSE') && G.p2.hp > 0) {
+      G.p2.hp = Math.max(0, G.p2.hp - 1);
+      modFired('HEAVY_FUSE', 'the blown fuse arced into the rival (-1).');
+    }
     return 'fused';
   }
-  victim.hp = Math.max(0, victim.hp - JOLT_DMG);
+  const extra = by === 'P2' && hasMod('FEEDBACK') ? 1 : 0;
+  victim.hp = Math.max(0, victim.hp - JOLT_DMG - extra);
+  if (extra) modFired('FEEDBACK', 'jolt amplified (+1).');
   Audio.sfx('overload'); vibrate([80, 35, 110]);
   hitStop = Math.max(hitStop, 0.15);
   showBanner(`⚡ JOLT! ${name} -${JOLT_DMG}`, 1050);
@@ -341,7 +356,7 @@ function dealRound() {
   const arr = ['LIVE', 'BLANK'];
   while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
   for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(cRng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-  G.chamber = arr; G.overclock = false;
+  G.chamber = arr; G.overclock = false; G.huntUsed = false;
   applyBossReload();
 
   for (let i = 0; i < 2; i++) {

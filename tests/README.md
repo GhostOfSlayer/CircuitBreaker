@@ -32,6 +32,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `save-compat.test.mjs` | Older saves (v14.2, v14.3) load with credits and perks intact under the new item set |
 | `campaign.test.mjs` | Campaign map generation (300 seeds), duels carrying HP/items/credits, rewards, shop, rest, events, boss, payouts, save and resume |
 | `bosses.test.mjs` | Campaign bosses: WARDEN plate, MIMIC mirror, OVERSEER hot house, map/intro, old saved maps |
+| `mods.test.mjs` | Campaign MODS: each of the 9 item upgrades, player-only, MOD BAY after elites, shop mod, reward bias, old runs |
 | `files.test.mjs` | `index.html` loads every `js/` file (main.js last), strict mode, offline precache in `sw.js`, clean boot |
 | `ai.test.mjs` | `aiTurn()` targeting and item use for VEX CAUTIOUS/GAMBLER/CALC, MIRA, KNOX, ECHO |
 

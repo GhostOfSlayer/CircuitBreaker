@@ -10,7 +10,7 @@ other file. This keeps the game working when opened straight from disk
 | Order | File | What it holds |
 | --- | --- | --- |
 | 1 | `core.js` | Save storage and migration, app-update prompt, `$()`, `readStore`/`writeStore`, `roundRectPath` |
-| 2 | `data.js` | Rules constants and game data: items, opponents, campaign bosses, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
+| 2 | `data.js` | Rules constants and game data: items, campaign mods and bosses, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
 | 3 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces |
 | 4 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music) |
 | 5 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
