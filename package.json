@@ -2,7 +2,7 @@
   "name": "circuitbreaker",
   "version": "0.0.0",
   "private": true,
-  "description": "CircuitBreaker game (single-file index.html). Tests only; the game itself has no build step.",
+  "description": "CircuitBreaker game (index.html + css/ + js/). Tests only; the game itself has no build step.",
   "scripts": {
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\""
   },

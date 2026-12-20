@@ -1,13 +1,13 @@
 # Gameplay tests
 
-Automated checks for the game logic in `index.html`: shell loading odds, every
+Automated checks for the game logic in `js/`: shell loading odds, every
 item, the HOT RAIL, and the rival AI (`aiTurn()`) for each personality.
 
-The game still has no build step. The tests load the real `index.html` in
-headless Chromium; `tests/harness.mjs` splices a small hook into the page source
-in memory (never on disk) so tests can reach the functions inside the game's
-closure, and it pauses the real-time loop so tests can step the game's task
-queue deterministically.
+The game still has no build step. The tests load the real `index.html`,
+`css/` and `js/` in headless Chromium; `tests/harness.mjs` adds a small hook
+script to the page in memory (never on disk) so tests can reach the game's
+top-level names, and it pauses the real-time loop so tests can step the game's
+task queue deterministically.
 
 ## Run
 
@@ -30,7 +30,8 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `rival-anim.test.mjs` | Rival body pose (hit flinch, low-HP panic, victory bounce, defeat slump, reduced motion) and what triggers it |
 | `layout.test.mjs` | Desktop side-by-side duel layout vs phone column vs tablet |
 | `save-compat.test.mjs` | Older saves (v14.2, v14.3) load with credits and perks intact under the new item set |
+| `files.test.mjs` | `index.html` loads every `js/` file (main.js last), strict mode, offline precache in `sw.js`, clean boot |
 | `ai.test.mjs` | `aiTurn()` targeting and item use for VEX CAUTIOUS/GAMBLER/CALC, MIRA, KNOX, ECHO |
 
-If the end of the game script in `index.html` changes shape (the closing
-`})();` before `</script>`), update `IIFE_END` in `harness.mjs`.
+The hook is inserted just before `</body>`, after the game's scripts. See
+`js/README.md` for how the game files fit together.

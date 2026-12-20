@@ -1,0 +1,30 @@
+# Game code
+
+The game has no build step. `index.html` holds the page markup, `css/style.css`
+the styles, and the files below the code. They are **classic scripts** (not ES
+modules), loaded in this order, and they share one top-level scope: a
+`const`, `let` or `function` declared at the top of one file can be used in any
+other file. This keeps the game working when opened straight from disk
+(`file://`) and lets every file read and change shared state such as `G`.
+
+| Order | File | What it holds |
+| --- | --- | --- |
+| 1 | `core.js` | Save storage and migration, app-update prompt, `$()`, `readStore`/`writeStore`, `roundRectPath` |
+| 2 | `data.js` | Rules constants and game data: items, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
+| 3 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces |
+| 4 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music) |
+| 5 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
+| 6 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks |
+| 7 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
+| 8 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
+| 9 | `ui.js` | DOM rendering, input, settings, Supply Depot, tutorial, button wiring |
+| 10 | `main.js` | Game loop and start-up; must stay last |
+
+Rules for changes:
+
+- Code that runs while a file loads may only use names from the same file or
+  earlier files. Code inside functions can use names from any file.
+- Top-level names must be unique across all files.
+- A new file needs a `<script src>` tag in `index.html` (before `main.js`) and an
+  entry in `CRITICAL_ASSETS` in `sw.js`; `tests/files.test.mjs` checks both.
+- Bump `CACHE_NAME` in `sw.js` on every release so installed copies update.
