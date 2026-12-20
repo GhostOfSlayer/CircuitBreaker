@@ -20,6 +20,11 @@ function useItem(idx) {
 
   me.items.splice(idx, 1); vibrate(18);
   clearScanHolo();
+  // MIMIC boss: copies every item the player uses while its tray has room.
+  if (G.boss === 'MIMIC' && G.turn === 'P1' && G.p2.items.length < 6) {
+    G.p2.items.push({ type: it.type, locked: false });
+    pushLog(`MIMIC copied your ${ITEM_LBL[it.type]}.`, 'bad');
+  }
   const who = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : 'P2');
   if (it.type === 'SCANNER' || it.type === 'SPLICE') unlockLore(3);
 
@@ -145,7 +150,7 @@ function fire(target, fromAI = false) {
     syncIntelOnReveal(shell, wasInverted);
     G.invertedTop = false;
     const mult = (G.overclock || G.forcedOverclock) ? 2 : 1;
-    const dmg = shell === 'LIVE' ? Math.min(MAX_SHOT_DMG, mult) : 0;
+    let dmg = shell === 'LIVE' ? Math.min(MAX_SHOT_DMG, mult) : 0;
     // SURGE stays armed until a LIVE shell is fired, whoever fires it.
     if (shell === 'LIVE') G.overclock = false;
     gun.recoil = 1;
@@ -171,13 +176,16 @@ function fire(target, fromAI = false) {
       $('flashFx').classList.add(victim === G.p1 && !G.is2P ? 'hurt' : 'hit');
       flashHitLeft = 0.14;
       if (!prefs.reducedMotion) { $('appRoot').classList.remove('shake'); void $('appRoot').offsetWidth; $('appRoot').classList.add('shake'); }
+      // WARDEN boss: its plate eats the first LIVE that hits it each round.
+      const plated = victim === G.p2 && G.boss === 'WARDEN' && G.bossArmor > 0;
+      if (plated) { G.bossArmor = 0; dmg = 0; Audio.sfx('rack'); showBanner('PLATE BLOCKED IT', 950); pushLog('WARDEN: plate absorbed the hit (0 DMG).', 'bad'); }
       victim.hp = Math.max(0, victim.hp - dmg);
-      if (!isSelf && shooter === 'P1') G.hits++;
+      if (!isSelf && shooter === 'P1' && !plated) G.hits++;
       if (victim.hp === 1) logTurningPoint(2, `R${G.rounds} T${G.turns}: ${who} pushed duel to 1-HP brink.`);
       updateBark(victim === G.p1 ? 'hit_p1' : 'hit_opp');
       drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', G.is2P || victim === G.p2);
       G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • LIVE (-${dmg})`;
-      toastMsg = `LIVE! -${dmg} charge`;
+      toastMsg = plated ? 'LIVE — PLATE BLOCKED IT (0 DMG)' : `LIVE! -${dmg} charge`;
       toastKind = 'err';
       pushLog(G.lastAction, 'bad');
     } else {

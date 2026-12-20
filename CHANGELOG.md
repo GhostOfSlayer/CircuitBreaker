@@ -1,4 +1,24 @@
-# CHANGELOG — CIRCUIT BREAKER v17.0.1 (Campaign fixes)
+# CHANGELOG — CIRCUIT BREAKER v17.1.0 (Bosses)
+
+The campaign boss is now one of three bosses, each with a rule of its own. Every map picks one, and the map shows which one waits at the top.
+
+## Bosses
+- **WARDEN** (KNOX's chassis), 6 HP. **PLATED:** the first LIVE that hits it each round is blocked (0 damage), including its own self-shot. A SURGE spent into the plate is wasted. The plate comes back every reload. Tell: `PLATE UP / DOWN`.
+- **MIMIC** (ECHO's chassis), 6 HP, MIRAGE stage. **MIRROR:** every item you use, it copies into its own tray while it has room. Tell: `MIRROR · copies your items (n/6)`.
+- **OVERSEER** (VEX-9 CALC's chassis), 6 HP. **HOT HOUSE:** every reload sets the rail to 2/4, so two blanks jolt someone. Tell: `HOT HOUSE · reload → RAIL 2`.
+- Tapping the boss node shows its rule first (SIT DOWN / NOT YET). The map footer always names the boss and its rule. The boss's rule is also logged and shown as a toast on the first turn.
+- The boss duel no longer uses the CLUB clock or the blind manifest; the boss rule is the twist.
+
+## Compatibility
+- Saved runs from v17.0 keep their map; their boss is chosen from the stored rival (KNOX → WARDEN, VEX-9 CALC → OVERSEER).
+- Service Worker cache `circuit-breaker-v17-1-0`; assets load as `?v=17.1.0`.
+
+## Tests
+- New `bosses.test.mjs` (11 tests).
+
+---
+
+# v17.0.1 (Campaign fixes)
 
 Fixes found from a phone play-through of v17.0.
 

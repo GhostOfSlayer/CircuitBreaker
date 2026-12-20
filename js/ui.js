@@ -27,6 +27,9 @@ function render() {
   // Diegetic tell badges paired with canvas visuals
   const tells = [];
   if (G.twist) tells.push(`<span class="tell-chip">${G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x SURGE'}</span>`);
+  if (G.boss === 'WARDEN') tells.push(`<span class="tell-chip${G.bossArmor ? ' hot' : ''}">PLATE ${G.bossArmor ? 'UP · next LIVE on it = 0' : 'DOWN'}</span>`);
+  else if (G.boss === 'MIMIC') tells.push(`<span class="tell-chip">MIRROR · copies your items (${G.p2.items.length}/6)</span>`);
+  else if (G.boss === 'OVERSEER') tells.push(`<span class="tell-chip">HOT HOUSE · reload → RAIL ${BOSS_HOT_HOUSE_RAIL}</span>`);
   const railHotNow = G.rail >= RAIL_MAX - 1;
   tells.push(`<span class="tell-chip rail${railHotNow ? ' hot' : ''}">RAIL ${G.rail}/${RAIL_MAX}${railHotNow ? ' ⚡ NEXT BLANK JOLTS' : ''}</span>`);
   if (G.p1.fuse) tells.push(`<span class="tell-chip">FUSE: ${G.is2P ? 'P1' : 'YOU'}</span>`);
@@ -336,7 +339,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.0.1'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.1.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);
