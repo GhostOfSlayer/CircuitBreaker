@@ -12,7 +12,10 @@ const read = (f) => readFile(path.join(ROOT, f), 'utf8');
 
 test('index.html loads every js/ file once, ending with main.js, and no inline game code', async () => {
   const html = await read('index.html');
-  const srcs = [...html.matchAll(/<script src="\.\/(js\/[\w-]+\.js)"><\/script>/g)].map((m) => m[1]);
+  const tags = [...html.matchAll(/<script src="\.\/(js\/[\w-]+\.js)\?v=([\d.]+)"><\/script>/g)];
+  const srcs = tags.map((m) => m[1]);
+  assert.equal([...html.matchAll(/<script src=/g)].length, tags.length, 'every script tag carries ?v=');
+  assert.equal(new Set(tags.map((m) => m[2])).size, 1, 'one version for all scripts');
   const onDisk = (await readdir(path.join(ROOT, 'js'))).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f);
   assert.deepEqual([...srcs].sort(), onDisk.sort());
   assert.equal(new Set(srcs).size, srcs.length);
@@ -20,7 +23,7 @@ test('index.html loads every js/ file once, ending with main.js, and no inline g
   assert.equal(srcs[0], 'js/core.js');
   assert.doesNotMatch(html, /<script>/);
   assert.doesNotMatch(html, /<style>/);
-  assert.match(html, /<link rel="stylesheet" href="\.\/css\/style\.css" \/>/);
+  assert.match(html, new RegExp(`<link rel="stylesheet" href="\\./css/style\\.css\\?v=${tags[0][2].replace(/\./g, '\\.')}" />`));
 });
 
 test('every js/ file runs in strict mode', async () => {
@@ -28,6 +31,15 @@ test('every js/ file runs in strict mode', async () => {
     if (!f.endsWith('.js')) continue;
     assert.match(await read('js/' + f), /^(\/\/.*\n)*'use strict';/, f);
   }
+});
+
+test('the asset version in index.html matches the service worker cache name', async () => {
+  const html = await read('index.html');
+  const sw = await read('sw.js');
+  const v = html.match(/\.js\?v=([\d.]+)"/)[1];
+  const cache = sw.match(/CACHE_NAME = 'circuit-breaker-v([\d-]+)'/)[1];
+  assert.equal(cache, v.replace(/\./g, '-'));
+  assert.match(html, new RegExp(`<span class="badge">v${v.replace(/\./g, '\\.')} `));
 });
 
 test('the service worker precaches the stylesheet and every script for offline play', async () => {

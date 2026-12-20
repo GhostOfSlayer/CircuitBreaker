@@ -26,6 +26,6 @@ Rules for changes:
 - Code that runs while a file loads may only use names from the same file or
   earlier files. Code inside functions can use names from any file.
 - Top-level names must be unique across all files.
-- A new file needs a `<script src>` tag in `index.html` (before `main.js`) and an
+- A new file needs a `<script src="...?v=VERSION">` tag in `index.html` (before `main.js`) and an
   entry in `CRITICAL_ASSETS` in `sw.js`; `tests/files.test.mjs` checks both.
-- Bump `CACHE_NAME` in `sw.js` on every release so installed copies update.
+- On every release bump `CACHE_NAME` in `sw.js` and the `?v=` on every asset in `index.html` together (a test checks they match).

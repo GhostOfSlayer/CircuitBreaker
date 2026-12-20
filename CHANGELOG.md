@@ -1,4 +1,20 @@
-# CHANGELOG — CIRCUIT BREAKER v17.0 (Campaign)
+# CHANGELOG — CIRCUIT BREAKER v17.0.1 (Campaign fixes)
+
+Fixes found from a phone play-through of v17.0.
+
+## Fixes
+- **Campaign map fits the screen:** all 8 floors, the boss included, now show without scrolling on phones. Before, the glowing start nodes sat half below the fold and the boss was cut off at the top. Node size scales with the screen (never under 38px).
+- **No more mixed old/new files after an update:** scripts and the stylesheet are loaded as `file.js?v=17.0.1`, so a new `index.html` can never run with an older script left in the browser cache (one view in the recording showed the old v16.1 page). The offline cache still answers these requests.
+
+## Compatibility
+- Saves and saved campaign runs load unchanged. Service Worker cache `circuit-breaker-v17-0-1`.
+
+## Tests
+- New layout tests: the map fits at 360×740, 390×780, 412×915 and 1280×800. New file test: every asset carries the same `?v=` as the cache name.
+
+---
+
+# v17.0 (Campaign)
 
 A new main mode: **CAMPAIGN**, a roguelike run across a branching map. Every run has its own seed, so every map is different.
 

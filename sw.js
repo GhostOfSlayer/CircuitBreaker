@@ -1,7 +1,10 @@
 const CACHE_PREFIX = 'circuit-breaker-';
-const CACHE_NAME = 'circuit-breaker-v17-0';
+const CACHE_NAME = 'circuit-breaker-v17-0-1';
 const NETWORK_TIMEOUT_MS = 3500;
 
+// The page asks for ./js/x.js?v=<version> so a new index.html never runs with an
+// older copy of a script from the browser cache. stripKey() drops the query, so
+// these plain paths still answer those requests offline.
 const CRITICAL_ASSETS = [
   './',
   './index.html',
