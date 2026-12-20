@@ -27,6 +27,8 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `items.test.mjs` | SCAN, EJECT, INVERT, JAM, STEAL, COIL, CELL, MIX, DECOY used by the player |
 | `rail.test.mjs` | ARC RAIL charge sources, clamp, overload damage and reset |
 | `progression.test.mjs` | 9-sector Solo ladder, gradual item pools, Supply Depot perks, CLUB 8s clock, 2-damage shot cap |
+| `rival-anim.test.mjs` | Rival body pose (hit flinch, low-HP panic, victory bounce, defeat slump, reduced motion) and what triggers it |
+| `layout.test.mjs` | Desktop side-by-side duel layout vs phone column vs tablet |
 | `save-compat.test.mjs` | Older saves (v14.2, v14.3) load with credits intact after the Depot was added |
 | `ai.test.mjs` | `aiTurn()` targeting and item use for VEX CAUTIOUS/GAMBLER/CALC, MIRA, KNOX, ECHO |
 

@@ -119,6 +119,23 @@
     .app { height: calc(100dvh - 24px); max-height: 920px; border-radius: 14px; border: 1px solid var(--border-hi); }
     .side-rail { display: flex; }
   }
+  /* DESKTOP LAYOUT (wide landscape): wide stage + side-by-side arena and console, instead of a phone column. */
+  @media (min-width: 1100px) and (min-height: 600px) {
+    .app { max-width: min(1060px, calc(100vw - 24px - 270px)); max-height: 960px; }
+    .side-rail { width: 256px; }
+    #gameScreen.active { flex-direction: row; }
+    #gameScreen .scene-wrap { flex: 1 1 auto; width: auto; height: 100%; min-width: 0; }
+    #gameScreen .console {
+      flex: 0 0 380px; width: 380px; height: 100%; justify-content: center; gap: 12px;
+      padding: 18px 18px max(18px, var(--safe-b));
+      border-top: none; border-left: 2px solid var(--seat-col, var(--border-hi));
+    }
+    #gameScreen .triggers { height: 64px; min-height: 64px; }
+    #gameScreen .item-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #gameScreen .it-slot { height: 64px; }
+    .home-inner { max-width: 680px; margin: auto; }
+    .app .dealer-card { max-width: 340px; }
+  }
 
   .screen { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
   .screen.active { display: flex; }
@@ -1272,7 +1289,10 @@
     </svg>`;
   }
 
-  function drawFace(mood) {
+  function drawFace(mood, struck = false) {
+    if (mood !== dealerMood || struck) rivalFx.moodAt = performance.now() / 1000;
+    if (struck) { rivalFx.hitAt = performance.now() / 1000; rivalFx.hitDir = -rivalFx.hitDir; }
+    rivalFx.mood = mood;
     dealerMood = mood;
     const opp = G && G.oppDef ? G.oppDef : OPPONENTS.VEX_CAUTIOUS;
     const seats = G && G.is2P ? get1v1Seats() : null;
@@ -1504,8 +1524,10 @@
   const particles = [];
   const gun = { angle: AIM_REST, targetAngle: AIM_REST, recoil: 0, flash: 0, flashCol: '#f5c35e' };
 
+  // Large (desktop) arenas draw the rival and gun up to 1.5x so they don't shrink on a wide stage.
+  function arenaZoom() { return Math.max(1, Math.min(1.5, aW / 420, aH / 560)); }
   function getGunScale() {
-    return Math.max(0.68, Math.min(1.0, aW / 380, aH / 320));
+    return Math.max(0.68, Math.min(arenaZoom(), aW / 380, aH / 320));
   }
   function getGunGeom(ang = gun.angle, rec = 0) {
     const tableY = aH * 0.59;
@@ -1600,8 +1622,42 @@
     hCtx.stroke();
   }
 
+  /* RIVAL BODY ANIMATION: pure pose from mood + ages (seconds). Used by drawTableRival; unit-tested. */
+  const rivalFx = { mood: 'idle', moodAt: 0, hitAt: -99, hitDir: 1 };
+  function rivalPose(mood, t, moodAge, hitAge, reduced) {
+    const pose = { dx: 0, dy: 0, rot: 0, scale: 1, flash: 0, sweat: 0 };
+    if (mood === 'dead') {                       // defeat: slump forward and sink behind the desk
+      const k = reduced ? 1 : Math.min(1, moodAge / 0.9), e = 1 - Math.pow(1 - k, 3);
+      pose.dy = 30 * e; pose.rot = 0.2 * e; pose.scale = 1 - 0.04 * e;
+      return pose;
+    }
+    if (reduced) return pose;
+    const flinch = Math.exp(-Math.max(0, hitAge) * 6.5); // reaction to being hit decays in ~0.5s
+    if (hitAge >= 0 && flinch > 0.03) {
+      pose.dx += Math.sin(hitAge * 52) * 7 * flinch * rivalFx.hitDir;
+      pose.dy -= 7 * flinch; pose.rot += 0.11 * flinch * rivalFx.hitDir; pose.flash = flinch;
+    }
+    if (mood === 'panic') {                      // fear at low HP: trembling, shrinking back, sweat
+      pose.dx += Math.sin(t * 41) * 1.7; pose.dy += 3 + Math.sin(t * 7) * 1.2;
+      pose.scale = 0.96; pose.sweat = 1;
+    } else if (mood === 'win') {                 // victory: bouncing, swaying laugh
+      const bounce = Math.abs(Math.sin(moodAge * 9));
+      pose.dy -= bounce * 6; pose.rot += Math.sin(moodAge * 4.5) * 0.045; pose.scale = 1.03;
+    } else if (mood === 'think') {               // scheming lean
+      pose.rot += Math.sin(t * 3) * 0.018; pose.dx += Math.sin(t * 1.5) * 2;
+    } else if (mood === 'smug' || mood === 'corrupt') {
+      pose.rot += Math.sin(t * 1.4) * 0.025;
+    }
+    return pose;
+  }
+
   function drawTableRival(ctx, dx, dy, tableY, opp, seats, seatAccent, eyeCol, mood, t) {
     ctx.save();
+    const pose = rivalPose(mood, t, performance.now() / 1000 - rivalFx.moodAt, performance.now() / 1000 - rivalFx.hitAt, prefs.reducedMotion);
+    // Pivot every pose around the base of the torso so the rival stays seated at the desk.
+    ctx.translate(dx + pose.dx, tableY + 4 + pose.dy);
+    ctx.rotate(pose.rot); const zoom = arenaZoom() * pose.scale; ctx.scale(zoom, zoom);
+    ctx.translate(-dx, -(tableY + 4));
     const id = seats ? 'DUELIST' : opp.id;
     const jitter = (!prefs.reducedMotion && (mood === 'corrupt' || mood === 'panic') && id === 'ECHO')
       ? Math.sin(t * 42) * 2.5 : 0;
@@ -1792,6 +1848,18 @@
       ctx.fillStyle = mood === 'win' ? '#f5c35e' : '#ffffff';
       ctx.moveTo(dx - 13, dy - 30); ctx.quadraticCurveTo(dx, dy - 18, dx + 13, dy - 30);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (pose.flash > 0.03) {                     // impact flash over head and shoulders
+      ctx.fillStyle = `rgba(255, 84, 112, ${(0.42 * pose.flash).toFixed(3)})`;
+      ctx.beginPath(); ctx.ellipse(dx, dy - 40, 40, 46, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (pose.sweat) {                            // sweat drops sliding down the face
+      ctx.fillStyle = 'rgba(160, 220, 255, 0.85)';
+      for (let d = 0; d < 3; d++) {
+        const ph = (t * 0.9 + d * 0.37) % 1;
+        const sxd = dx + (d - 1) * 20 + (d === 1 ? 6 : 0);
+        ctx.beginPath(); ctx.ellipse(sxd, dy - 62 + ph * 30, 1.7, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.restore();
   }
@@ -2911,7 +2979,7 @@
         if (!isSelf && shooter === 'P1') G.hits++;
         if (victim.hp === 1) logTurningPoint(2, `R${G.rounds} T${G.turns}: ${who} pushed duel to 1-HP brink.`);
         updateBark(victim === G.p1 ? 'hit_p1' : 'hit_opp');
-        drawFace(G.p2.hp <= 1 ? 'panic' : 'hit');
+        drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', G.is2P || victim === G.p2);
         G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • LIVE (-${dmg})${railOverload ? ' [OVERLOAD]' : ''}`;
         toastMsg = railOverload ? `⚡ RAIL OVERLOAD! -${dmg} charge` : `LIVE! -${dmg} charge`;
         toastKind = 'err';

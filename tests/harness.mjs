@@ -27,6 +27,7 @@ const HOOK = `
     get prefs() { return prefs; },
     get tasks() { return tasks; },
     consts: { ITEMS, ITEM_WEIGHTS, RAIL_MAX, MAX_SHOT_DMG, CLUB_CLOCK, OPPONENTS, STAGES, SOLO_SECTORS, PERKS },
+    rivalPose, rivalFx, drawFace, arenaZoom,
     startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
     chargeRail, getAiOdds, applyFlipIntel, syncIntelOnReveal, resetIntelOnMix,
     passTurnAndReload, makeRng, soloCfg, buyPerk, hasPerk, endMatch, launchSoloNow,

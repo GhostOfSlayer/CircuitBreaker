@@ -1,3 +1,16 @@
+# CHANGELOG — Unreleased (Rival animation & desktop layout)
+
+## Rival
+- The rival's body now reacts: flinch and red impact flash when hit, trembling with sweat at 1 HP, a bouncing laugh on victory, and a slump behind the desk on defeat. Reduced Motion keeps it still (defeat shows its final pose).
+
+## Desktop
+- Wide landscape windows (>=1100x600) get a real desktop layout: a wide stage with the arena on the left and the console on the right (3x2 item grid, taller triggers), the rival and gun scale up to 1.5x, and the home screen is wider. Phones and tablets (<1100px) keep the stacked layout.
+
+## Tests
+- New `rival-anim` and `layout` test files.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v15.3 (Progression & Balance)
 
 ## Progression
