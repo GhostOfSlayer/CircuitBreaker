@@ -44,6 +44,50 @@
       "purpose": "any"
     }
   ],
+  "screenshots": [
+    {
+      "src": "./screenshots/phone-duel.webp",
+      "sizes": "1080x1920",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Duel VEX-9 across the table: shoot the rival or risk yourself"
+    },
+    {
+      "src": "./screenshots/phone-shot.webp",
+      "sizes": "1080x1920",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Every trigger pull is a gamble on live or blank"
+    },
+    {
+      "src": "./screenshots/phone-home.webp",
+      "sizes": "1080x1920",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Solo run, Daily seeded contracts, local 1v1 and more modes"
+    },
+    {
+      "src": "./screenshots/desktop-duel.webp",
+      "sizes": "1920x1080",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Desktop duel with the Field Console side panel"
+    },
+    {
+      "src": "./screenshots/desktop-log.webp",
+      "sizes": "1920x1080",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Action log and table tells track every shot"
+    },
+    {
+      "src": "./screenshots/desktop-home.webp",
+      "sizes": "1920x1080",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Home screen with Solo, Daily, 1v1 and Ironman modes"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Solo Run",
