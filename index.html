@@ -11,7 +11,7 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v15.2 — Neo-Noir Cut</title>
+<title>CIRCUIT BREAKER v15.3 — Neo-Noir Cut</title>
 <style>
   :root {
     --bg0: #0c0914;
@@ -559,7 +559,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v15.2 · NEO-NOIR CUT</span>
+              <span class="badge">v15.3 · NEO-NOIR CUT</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -575,7 +575,7 @@
           <button class="mode-card primary hero-card" type="button" id="btnSolo">
             <div>
               <div class="mode-title">SOLO RUN</div>
-              <div class="mode-desc">3 Sectors vs VEX-9 · Blind Manifest Finale</div>
+              <div class="mode-desc">9 Sectors · Items unlock as you climb</div>
             </div>
             <span class="mode-pill amber">START</span>
           </button>
@@ -604,6 +604,14 @@
               <div class="mode-desc">Ironman Gauntlet &amp; Free Duel (6 Rivals)</div>
             </div>
             <span class="mode-pill">OPEN ▸</span>
+          </button>
+
+          <button class="mode-card slim" type="button" id="btnDepot" aria-haspopup="dialog" aria-controls="depotModal">
+            <div>
+              <div class="mode-title">SUPPLY DEPOT</div>
+              <div class="mode-desc">Spend BANK CR on Solo perks</div>
+            </div>
+            <span class="mode-pill amber" id="depotPill">SHOP ▸</span>
           </button>
 
           <div class="row2">
@@ -780,7 +788,7 @@
     <div class="m-head"><span class="m-title" id="helpTitle">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
     <div id="helpBody" style="font-size:11px;line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
     <div style="font-size:11px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
-      Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>INVERT</b> glints casing tray (counts masked in 1v1) · <b>COIL</b> glows crimson/amber · <b>ARC RAIL</b> charges +1 on BLANK, EJECT, INVERT, or STEAL (MIX vents -2); at <b>4/4</b> next LIVE deals +1 DMG (up to 3 DMG with COIL) · JAM &amp; STEAL capped at 1/round · Risk CR pays only on unscanned self-blanks.
+      Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>INVERT</b> glints casing tray (counts masked in 1v1) · <b>COIL</b> glows crimson/amber · <b>ARC RAIL</b> charges +1 on BLANK, EJECT, INVERT, or STEAL (MIX vents -2); at <b>4/4</b> next LIVE deals +1 DMG (max 2 DMG per shot, even with COIL) · JAM &amp; STEAL capped at 1/round · Risk CR pays only on unscanned self-blanks.
     </div>
     <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
   </div>
@@ -791,6 +799,15 @@
   <div class="modal">
     <div class="m-head"><span class="m-title" id="loreTitle">ENCRYPTED LORE LOGS</span><button class="ico-btn" type="button" id="btnLoreClose" aria-label="Close">✕</button></div>
     <div id="loreBody" style="font-size:11px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- SUPPLY DEPOT MODAL -->
+<div class="overlay" id="depotModal" role="dialog" aria-modal="true" aria-labelledby="depotTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="depotTitle">SUPPLY DEPOT</span><button class="ico-btn" type="button" id="btnDepotClose" aria-label="Close">✕</button></div>
+    <div style="font-size:11px;color:var(--cyan-hi);">BANK: <b id="depotBank">0</b> CR · Perks are permanent and apply to Solo runs.</div>
+    <div id="depotBody" style="font-size:11px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
@@ -838,7 +855,7 @@
       <button class="chip" type="button" data-s="STD">STD</button>
       <button class="chip" type="button" data-s="ROBOT">ROBOT</button>
       <button class="chip" type="button" data-s="FREQ">FREQ</button>
-      <button class="chip" type="button" data-s="CLUB">CLUB 5s</button>
+      <button class="chip" type="button" data-s="CLUB">CLUB 8s</button>
       <button class="chip on" type="button" data-s="MIRAGE">MIRAGE</button>
     </div>
     <div class="drawer-lbl">HOUSE RULE TURN CLOCK</div>
@@ -873,7 +890,7 @@
         <button class="chip" type="button" data-s="STD">STD</button>
         <button class="chip" type="button" data-s="ROBOT">ROBOT</button>
         <button class="chip" type="button" data-s="FREQ">FREQ</button>
-        <button class="chip" type="button" data-s="CLUB">CLUB 5s</button>
+        <button class="chip" type="button" data-s="CLUB">CLUB 8s</button>
         <button class="chip on" type="button" data-s="MIRAGE">MIRAGE</button>
       </div>
       <div class="drawer-lbl">OPPONENT</div>
@@ -1021,6 +1038,10 @@
   const ITEMS = ['SCANNER', 'EJECT', 'INVERT', 'JAMMER', 'OVERCLOCK', 'PATCH', 'SCRAMBLE', 'HIJACK', 'DECOY'];
   const ITEM_WEIGHTS = { SCANNER: 1.15, EJECT: 1.10, INVERT: 1.10, DECOY: 1.00, PATCH: 0.95, OVERCLOCK: 0.90, SCRAMBLE: 0.85, JAMMER: 0.60, HIJACK: 0.60 };
   const RAIL_MAX = 4;
+  // A single shot never deals more than this, even with COIL + RAIL OVERLOAD.
+  const MAX_SHOT_DMG = 2;
+  // Turn clock on the CLUB stage (seconds). Items add up to +1s each, +2s per turn.
+  const CLUB_CLOCK = 8;
   const ITEM_CAT = {
     SCANNER: 'intel', DECOY: 'intel',
     EJECT: 'ctrl', INVERT: 'ctrl', SCRAMBLE: 'ctrl',
@@ -1054,15 +1075,48 @@
     STD:    { label: 'STD',     bpm: 84,  bass: 55, win1: '#cf4fb5', win2: '#54c6ff', desk: '#231b35' },
     ROBOT:  { label: 'ROBOT',   bpm: 112, bass: 69, win1: '#54c6ff', win2: '#a8b8ff', desk: '#1b2438' },
     FREQ:   { label: 'FREQ',    bpm: 96,  bass: 73, win1: '#d948b8', win2: '#f5c35e', desk: '#261a36' },
-    CLUB:   { label: 'CLUB 5s', bpm: 124, bass: 82, win1: '#ff5470', win2: '#f5c35e', desk: '#2c172c' },
+    CLUB:   { label: 'CLUB 8s', bpm: 124, bass: 82, win1: '#ff5470', win2: '#f5c35e', desk: '#2c172c' },
     MIRAGE: { label: 'MIRAGE',  bpm: 78,  bass: 62, win1: '#b5528d', win2: '#54c6ff', desk: '#201836' }
   };
 
+  // Solo ladder. Early sectors are calm STD/MIRAGE tables with a reduced item
+  // pool; new items are introduced a few at a time (`newItems`), and the full
+  // pool, stage twists and the 8s CLUB clock arrive later in the run.
+  const SOLO_POOL_1 = ['SCANNER', 'EJECT', 'PATCH'];
+  const SOLO_POOL_2 = [...SOLO_POOL_1, 'INVERT', 'OVERCLOCK'];
+  const SOLO_POOL_3 = [...SOLO_POOL_2, 'DECOY'];
+  const SOLO_POOL_4 = [...SOLO_POOL_3, 'SCRAMBLE'];
   const SOLO_SECTORS = [
-    { sector: 1, stage: 'MIRAGE', oppId: 'VEX_CAUTIOUS', hp: 4, label: 'SEC 1/3', twist: null },
-    { sector: 2, stage: 'FREQ',   oppId: 'VEX_GAMBLER',  hp: 4, label: 'SEC 2/3', twist: null },
-    { sector: 3, stage: 'CLUB',   oppId: 'VEX_CALC',     hp: 5, label: 'SEC 3/3', twist: 'BLIND_MANIFEST' }
+    { sector: 1, stage: 'STD',    oppId: 'VEX_CAUTIOUS', hp: 4, twist: null, pool: SOLO_POOL_1, newItems: SOLO_POOL_1 },
+    { sector: 2, stage: 'STD',    oppId: 'VEX_CAUTIOUS', hp: 4, twist: null, pool: SOLO_POOL_2, newItems: ['INVERT', 'OVERCLOCK'] },
+    { sector: 3, stage: 'MIRAGE', oppId: 'VEX_GAMBLER',  hp: 4, twist: null, pool: SOLO_POOL_3, newItems: ['DECOY'] },
+    { sector: 4, stage: 'STD',    oppId: 'MIRA',         hp: 4, twist: null, pool: SOLO_POOL_4, newItems: ['SCRAMBLE'] },
+    { sector: 5, stage: 'FREQ',   oppId: 'VEX_GAMBLER',  hp: 4, twist: null, pool: null,        newItems: ['JAMMER', 'HIJACK'] },
+    { sector: 6, stage: 'ROBOT',  oppId: 'ECHO',         hp: 4, twist: null, pool: null,        newItems: [] },
+    { sector: 7, stage: 'MIRAGE', oppId: 'VEX_CALC',     hp: 5, twist: null, pool: null,        newItems: [] },
+    { sector: 8, stage: 'CLUB',   oppId: 'KNOX',         hp: 5, twist: null, pool: null,        newItems: [] },
+    { sector: 9, stage: 'CLUB',   oppId: 'VEX_CALC',     hp: 5, twist: 'BLIND_MANIFEST', pool: null, newItems: [] }
   ];
+  SOLO_SECTORS.forEach((s) => { s.label = `SEC ${s.sector}/${SOLO_SECTORS.length}`; });
+  const soloCfg = (s) => ({ mode: 'SOLO', stage: s.stage, oppId: s.oppId, hp: s.hp, sectorIndex: s.sector - 1, sectorTag: s.label, twist: s.twist, itemPool: s.pool, newItems: s.newItems });
+
+  // Supply Depot: one-time purchases paid from BANK CR. All perks apply to SOLO runs only,
+  // so Daily, Ironman, Free Duel and 1v1 stay as they were.
+  const PERKS = [
+    { id: 'KIT_SCAN',  name: 'FIELD KIT',   cost: 150, desc: 'Start every Solo run with a SCAN in your tray.' },
+    { id: 'KIT_CELL',  name: 'MED KIT',     cost: 250, desc: 'Start every Solo run with a CELL (+1 HP) in your tray.' },
+    { id: 'INSURANCE', name: 'INSURANCE',   cost: 300, desc: 'Losing a Solo run keeps all of its credits instead of half.' },
+    { id: 'HAZARD',    name: 'HAZARD PAY',  cost: 450, desc: '+25% credits from every Solo run you win.' }
+  ];
+  const hasPerk = (id) => Array.isArray(stats.perks) && stats.perks.includes(id);
+  function buyPerk(id) {
+    const p = PERKS.find((x) => x.id === id);
+    if (!p || hasPerk(id) || stats.bank < p.cost) return false;
+    stats.bank -= p.cost;
+    stats.perks.push(id);
+    saveStats();
+    return true;
+  }
 
   const IRON_STAGES = [
     { idx: 0, stage: 'ROBOT',  oppId: 'VEX_CALC', hp: 5, label: 'IRON 1/4', twist: null, mercyNext: 1 },
@@ -1075,8 +1129,8 @@
     { id: 1, title: 'LOG 01 · NEON DOCK', req: 'DEFAULT', text: 'Violet neon pools across wet steel. VEX-9 keeps score in brass casings.' },
     { id: 2, title: 'LOG 02 · FIRST SHUNT', req: 'WIN 1 DUEL', text: 'A blank against your own jaw buys one more heartbeat in the rain.' },
     { id: 3, title: 'LOG 03 · POLARITY', req: 'USE SCAN/INVERT', text: 'Magnetic spin never lies—until an operator inverts the charge.' },
-    { id: 4, title: 'LOG 04 · CHROME DEN', req: 'CLEAR SECTOR 1', text: 'Below the dock, gamblers wire overclock coils into stubby receivers.' },
-    { id: 5, title: 'LOG 05 · BLACK ICE', req: 'CLEAR SECTOR 2', text: 'No dust drifts in Black Ice. Only cold math and the shot clock.' },
+    { id: 4, title: 'LOG 04 · CHROME DEN', req: 'CLEAR SECTOR 3', text: 'Below the dock, gamblers wire overclock coils into stubby receivers.' },
+    { id: 5, title: 'LOG 05 · BLACK ICE', req: 'CLEAR SECTOR 6', text: 'No dust drifts in Black Ice. Only cold math and the shot clock.' },
     { id: 6, title: 'LOG 06 · DECOY', req: 'BAIT A SCAN', text: 'Inverted echoes shatter scanner confidence until the trigger drops.' },
     { id: 7, title: 'LOG 07 · IRONMAN', req: 'CLEAR IRONMAN', text: 'Four tables on one scarred chassis. Even KNOX yields the bench.' },
     { id: 8, title: 'LOG 08 · DAILY SEED', req: 'FINISH DAILY', text: 'Same doomed seed on every terminal in the district.' }
@@ -1093,13 +1147,16 @@
   });
   const makeDefaultStats = () => ({
     ver: SCHEMA_VER, bank: 0, wins: 0, iron: 0, bluffs: 0, lore: [1], mem: {},
-    habits: Object.assign({}, DEFAULT_HABITS), lastDailyPaid: '', tutorialDone: false
+    habits: Object.assign({}, DEFAULT_HABITS), lastDailyPaid: '', tutorialDone: false, perks: []
   });
   let prefs = readStore('cb13_prefs', makeDefaultPrefs());
   let stats = readStore('cb13_stats', makeDefaultStats());
   if (!Array.isArray(stats.lore) || !stats.lore.length) stats.lore = [1];
   stats.habits = Object.assign({}, DEFAULT_HABITS, (stats.habits && typeof stats.habits === 'object') ? stats.habits : {});
   if (!stats.mem || typeof stats.mem !== 'object') stats.mem = {};
+  // Saves from before the Supply Depot have no perks list; bank must stay a number.
+  stats.perks = Array.isArray(stats.perks) ? stats.perks.filter((id) => PERKS.some((p) => p.id === id)) : [];
+  if (typeof stats.bank !== 'number' || !Number.isFinite(stats.bank)) stats.bank = Number(stats.bank) || 0;
   if (typeof stats.tutorialDone !== 'boolean') stats.tutorialDone = stats.wins > 0;
 
   const savePrefs = () => { prefs.ver = SCHEMA_VER; writeStore('cb13_prefs', prefs); };
@@ -2149,7 +2206,8 @@
     const opp = OPPONENTS[cfg.oppId] || OPPONENTS.VEX_CAUTIOUS;
     const maxHp = cfg.hp || (cfg.is2P ? 4 : opp.hp);
     const p1Hp = carry ? Math.min(maxHp, carry.p1Hp) : maxHp;
-    const carriedItems = carry ? carry.p1Items.slice(0, 6).map(x => ({ type: x.type, locked: false })) : [];
+    const carriedItems = carry ? carry.p1Items.slice(0, 6).map(x => ({ type: x.type, locked: false }))
+      : (cfg.startItems || []).slice(0, 6).map(type => ({ type, locked: false }));
     const forced = cfg.twist === 'FORCED_OVERCLOCK';
     let convertedSaws = 0;
     if (forced) {
@@ -2161,6 +2219,7 @@
     G = {
       mode: cfg.mode, is2P: !!cfg.is2P, stage: cfg.stage, oppDef: opp,
       twist: cfg.twist || null, forcedOverclock: forced,
+      itemPool: Array.isArray(cfg.itemPool) && cfg.itemPool.length ? cfg.itemPool.slice() : null,
       sectorIndex: cfg.sectorIndex || 0, sectorTag: cfg.sectorTag || null,
       houseClock: cfg.houseClock || 0, caseCode: cfg.caseCode || null,
       // Strictly isolated PRNG streams for Daily Contract determinism
@@ -2191,6 +2250,13 @@
       pushLog(`Forced 2x COIL active: ${convertedSaws} COIL → SCAN`, 'good');
       toast(`Forced 2x COIL: ${convertedSaws} COIL converted to SCAN.`, 'good');
     }
+    if (Array.isArray(cfg.newItems) && cfg.newItems.length) {
+      const names = cfg.newItems.map(k => ITEM_LBL[k]).join(', ');
+      pushLog(`NEW ITEMS: ${names}`, 'good');
+      cfg.newItems.forEach(k => pushLog(ITEM_DESC[k]));
+      // Shown on the player's first turn (dealRound() clears toasts before the manifest).
+      G.introMsg = `NEW: ${names} · hold an item to inspect`;
+    }
     showScreen('gameScreen'); Audio.play(G.stage); drawFace('idle'); dealRound();
   }
 
@@ -2215,6 +2281,7 @@
     const cap = G && G.is2P ? side.maxHp : Math.max(1, side.maxHp - 1);
     if (side.hp >= cap) pool = pool.filter(x => x !== 'PATCH');
     if (G && G.forcedOverclock) pool = pool.filter(x => x !== 'OVERCLOCK');
+    if (G && G.itemPool) { const allowed = pool.filter(x => G.itemPool.includes(x)); if (allowed.length) pool = allowed; }
     let totalW = 0;
     for (const k of pool) totalW += (ITEM_WEIGHTS[k] || 1);
     let r = rng() * totalW;
@@ -2384,7 +2451,7 @@
     const inact = G.turn === 'P1' ? G.p2 : G.p1;
     applyRobotLock(act, inact, !effectiveKept);
     gun.targetAngle = AIM_REST;
-    turnMax = G.stage === 'CLUB' ? 5 : (G.is2P ? G.houseClock : 0);
+    turnMax = G.stage === 'CLUB' ? CLUB_CLOCK : (G.is2P ? G.houseClock : 0);
     turnTimer = turnMax;
 
     if (G.turn === 'P2' && !G.is2P) {
@@ -2393,6 +2460,7 @@
     } else {
       phase = 'TURN';
       drawFace(G.p2.hp <= 1 ? 'panic' : 'idle'); render();
+      if (G.introMsg && G.turn === 'P1') { toast(G.introMsg, 'good'); G.introMsg = null; }
     }
   }
 
@@ -2612,7 +2680,7 @@
           (id === 'KNOX' && odds.estL >= odds.estB)
         );
         const planCoil = target === 'OPP' && oIdx !== -1 && !G.overclock && !G.forcedOverclock && worthCoil;
-        const plannedMult = ((G.overclock || G.forcedOverclock || planCoil) ? 2 : 1) + railBonus;
+        const plannedMult = Math.min(MAX_SHOT_DMG, ((G.overclock || G.forcedOverclock || planCoil) ? 2 : 1) + railBonus);
         const lethalPlanned = target === 'OPP' && known === 'LIVE' && G.p1.hp <= plannedMult;
 
         const offSteps = [];
@@ -2753,7 +2821,7 @@
         pushLog(`${who}: DECOY armed`, 'good');
       }
     }
-    // Cap turn-clock item grace to +2.0s total per turn (prevents stalling past CLUB 5s cap)
+    // Cap turn-clock item grace to +2.0s total per turn (prevents stalling past the CLUB clock)
     if (turnMax > 0 && G.turnGraceUsed < 2) { G.turnGraceUsed++; turnTimer = Math.min(turnMax, turnTimer + 1.0); }
     render();
   }
@@ -2810,7 +2878,7 @@
       G.invertedTop = false;
       const mult = (G.overclock || G.forcedOverclock) ? 2 : 1;
       const railOverload = shell === 'LIVE' && G.rail >= RAIL_MAX;
-      const dmg = shell === 'LIVE' ? (mult + (railOverload ? 1 : 0)) : 0;
+      const dmg = shell === 'LIVE' ? Math.min(MAX_SHOT_DMG, mult + (railOverload ? 1 : 0)) : 0;
       if (railOverload) G.rail = 0;
       G.overclock = false; gun.recoil = 1;
       spawnSmoke(shell === 'LIVE');
@@ -2898,11 +2966,13 @@
       schedule(pace(G.is2P ? 0.72 : 0.52), () => {
         if (G.p2.hp <= 0) {
           if (G.mode === 'SOLO' && G.sectorIndex < SOLO_SECTORS.length - 1) {
-            unlockLore(G.sectorIndex === 0 ? 4 : 5);
+            if (G.sectorIndex === 2) unlockLore(4);
+            if (G.sectorIndex === 5) unlockLore(5);
             const next = SOLO_SECTORS[G.sectorIndex + 1];
             G.runCr += 35; showBanner(`${next.label} · +1 HP`, 1100);
+            pushLog(`SECTOR ${G.sectorIndex + 1} CLEARED · +35 CR`, 'good');
             const carry = { p1Hp: Math.min(next.hp, G.p1.hp + 1), p1Items: G.p1.items, rounds: G.rounds, hits: G.hits, ejected: G.ejected, bluffs: G.bluffs, runCr: G.runCr, turningPoint: G.turningPoint, tpPriority: G.tpPriority };
-            schedule(pace(0.9), () => startMatch({ mode: 'SOLO', stage: next.stage, oppId: next.oppId, hp: next.hp, sectorIndex: next.sector - 1, sectorTag: next.label, twist: next.twist }, false, carry));
+            schedule(pace(0.9), () => startMatch(soloCfg(next), false, carry));
             return;
           }
           if (G.mode === 'IRONMAN' && G.sectorIndex < IRON_STAGES.length - 1) {
@@ -2955,7 +3025,10 @@
       stats.mem[G.oppDef.id] = p1Win ? 'win' : 'loss';
       const dailyAlreadyClaimed = G.mode === 'DAILY' && G.caseCode && stats.lastDailyPaid === G.caseCode;
       const bonus = p1Win && !dailyAlreadyClaimed ? (G.mode === 'IRONMAN' ? 160 : (G.mode === 'SOLO' ? 130 : 65)) : 0;
-      const earned = dailyAlreadyClaimed ? 0 : (p1Win ? (G.runCr + bonus) : Math.floor(G.runCr * 0.5));
+      const soloPerks = G.mode === 'SOLO';
+      const winCr = Math.floor((G.runCr + bonus) * (soloPerks && hasPerk('HAZARD') ? 1.25 : 1));
+      const lossCr = soloPerks && hasPerk('INSURANCE') ? G.runCr : Math.floor(G.runCr * 0.5);
+      const earned = dailyAlreadyClaimed ? 0 : (p1Win ? winCr : lossCr);
       if (p1Win) {
         stats.wins++; stats.bank += earned; unlockLore(2);
         if (G.mode === 'DAILY' && G.caseCode && !dailyAlreadyClaimed) stats.lastDailyPaid = G.caseCode;
@@ -3210,14 +3283,33 @@
     openModal('loreModal');
   });
 
+  function renderDepot() {
+    $('depotBank').textContent = stats.bank;
+    $('depotBody').innerHTML = PERKS.map(p => {
+      const owned = hasPerk(p.id);
+      const afford = stats.bank >= p.cost;
+      const btn = owned
+        ? '<span class="mode-pill cyan-pill">OWNED</span>'
+        : `<button class="btn-main${afford ? ' amber' : ''}" type="button" data-perk="${p.id}" ${afford ? '' : 'disabled'} style="min-width:92px;">${p.cost} CR</button>`;
+      return `<div style="padding:7px;border:1px solid ${owned ? 'var(--amber)' : 'var(--border)'};border-radius:6px;background:rgba(12,9,20,0.85);display:flex;align-items:center;gap:8px;justify-content:space-between;"><div><b style="color:${owned ? 'var(--amber)' : 'var(--text, #eee)'}">${p.name}</b><div style="margin-top:2px;">${p.desc}</div></div>${btn}</div>`;
+    }).join('');
+    $('depotBody').querySelectorAll('button[data-perk]').forEach(b => b.addEventListener('click', () => {
+      if (buyPerk(b.dataset.perk)) { Audio.sfx('item_steal'); refreshHome(); renderDepot(); }
+    }));
+  }
+  $('btnDepot').addEventListener('click', () => { renderDepot(); openModal('depotModal'); });
+  $('btnDepotClose').addEventListener('click', () => closeModal('depotModal'));
+
   const TUT_STEPS = [
     { t: 'QUICK BRIEFING · 1/3', b: '<b>CHAMBER &amp; TRIGGERS:</b> Every rack loads 3–6 shells (at least 1 LIVE &amp; 1 BLANK). <b>SHOOT RIVAL</b> to deal damage; <b>SHOOT SELF</b> on a BLANK to keep your turn. Hold trigger 0.4s to fire, or toggle <b>HOLD → TAP</b>.' },
     { t: 'QUICK BRIEFING · 2/3', b: '<b>ITEMS &amp; TELLS:</b> Tap an item to use it (hold or right-click to inspect). <b>SCAN</b> peeks, <b>EJECT</b> clears, <b>INVERT</b> flips top shell, <b>JAM</b> skips opponent (1/round), <b>COIL</b> boosts next LIVE to 2 DMG, <b>STEAL</b> grabs 1 non-STEAL item (1/round), <b>DECOY</b> corrupts enemy scans.' },
-    { t: 'QUICK BRIEFING · 3/3', b: '<b>SHARED ARC RAIL (0/4):</b> Both players share the energy bar on the table. <b>+1</b> on BLANK shots, EJECT, INVERT, or STEAL. <b>MIX</b> vents <b>-2</b>. At <b>4/4</b>, the next LIVE shell triggers <b>OVERLOAD (+1 DMG, up to 3 DMG with COIL)</b>!' }
+    { t: 'QUICK BRIEFING · 3/3', b: '<b>SHARED ARC RAIL (0/4):</b> Both players share the energy bar on the table. <b>+1</b> on BLANK shots, EJECT, INVERT, or STEAL. <b>MIX</b> vents <b>-2</b>. At <b>4/4</b>, the next LIVE shell triggers <b>OVERLOAD (+1 DMG, max 2 DMG per shot)</b>!' }
   ];
   function launchSoloNow() {
-    const s0 = SOLO_SECTORS[0];
-    startMatch({ mode: 'SOLO', stage: s0.stage, oppId: s0.oppId, hp: s0.hp, sectorIndex: 0, sectorTag: s0.label, twist: s0.twist });
+    const startItems = [];
+    if (hasPerk('KIT_SCAN')) startItems.push('SCANNER');
+    if (hasPerk('KIT_CELL')) startItems.push('PATCH');
+    startMatch(Object.assign(soloCfg(SOLO_SECTORS[0]), { startItems }));
   }
   function renderTut() {
     const s = TUT_STEPS[tutStep];
@@ -3285,7 +3377,7 @@
   });
   $('btnRecHome').addEventListener('click', goHome);
   $('btnCopyRec').addEventListener('click', () => {
-    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v15.2'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v15.3'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
     const done = () => {
       $('btnCopyRec').textContent = 'COPIED ✓';
       if (copyBtnTimer) clearTimeout(copyBtnTimer);

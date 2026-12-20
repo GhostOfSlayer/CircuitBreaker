@@ -23,12 +23,13 @@ const HOOK = `
     get phase() { return phase; },
     set phase(v) { phase = v; },
     get stats() { return stats; },
+    get turnMax() { return turnMax; },
     get prefs() { return prefs; },
     get tasks() { return tasks; },
-    consts: { ITEMS, ITEM_WEIGHTS, RAIL_MAX, OPPONENTS, STAGES },
+    consts: { ITEMS, ITEM_WEIGHTS, RAIL_MAX, MAX_SHOT_DMG, CLUB_CLOCK, OPPONENTS, STAGES, SOLO_SECTORS, PERKS },
     startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
     chargeRail, getAiOdds, applyFlipIntel, syncIntelOnReveal, resetIntelOnMix,
-    passTurnAndReload, makeRng,
+    passTurnAndReload, makeRng, soloCfg, buyPerk, hasPerk, endMatch, launchSoloNow,
     fire: (t, fromAI) => fire(t, fromAI),
     // Advance the game's task queue in simulated time, in the same order the
     // real requestAnimationFrame loop would run it.

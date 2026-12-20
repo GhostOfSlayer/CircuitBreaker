@@ -48,14 +48,14 @@ test('a LIVE shot at full rail overloads: +1 damage, rail resets to 0', async ()
   assert.match(r.action, /OVERLOAD/);
 });
 
-test('rail overload stacks with COIL for 3 damage', async () => {
+test('rail overload with COIL is capped at 2 damage', async () => {
   const r = await game((T) => {
     T.start('KNOX'); T.setup({ chamber: ['LIVE', 'BLANK'], rail: 4, p2Hp: 5, p1Items: ['OVERCLOCK'] });
     T.cb.useItem(0);
     T.shoot('OPP');
     return { hp: T.cb.G.p2.hp, rail: T.cb.G.rail };
   });
-  assert.deepEqual(r, { hp: 2, rail: 0 });
+  assert.deepEqual(r, { hp: 3, rail: 0 });
 });
 
 test('overload also hits the shooter on a LIVE self-shot', async () => {
