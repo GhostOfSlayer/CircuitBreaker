@@ -74,7 +74,7 @@ test('clearing a sector advances the run and carries the tray', async () => {
   });
   assert.equal(r.idx, 1);
   assert.equal(r.tag, 'SEC 2/9');
-  assert.deepEqual(r.pool, ['SCANNER', 'EJECT', 'PATCH', 'INVERT', 'OVERCLOCK']);
+  assert.deepEqual(r.pool, ['SCANNER', 'EJECT', 'PATCH', 'GROUND', 'SPLICE']);
   assert.ok(r.hasScan);
   assert.ok(r.cr >= 35);
 });
@@ -88,9 +88,9 @@ test('the CLUB turn clock is 8 seconds', async () => {
   assert.deepEqual(r, { max: 8, label: 'CLUB 8s' });
 });
 
-test('a forced-COIL table plus rail overload still deals only 2 damage', async () => {
+test('a forced-SURGE table deals 2 damage and a LIVE never touches the rail', async () => {
   const r = await game((T) => {
-    T.start('KNOX'); T.setup({ chamber: ['LIVE', 'BLANK'], rail: 4, p2Hp: 5 });
+    T.start('KNOX'); T.setup({ chamber: ['LIVE', 'BLANK'], rail: 3, p2Hp: 5 });
     T.cb.G.forcedOverclock = true;
     T.shoot('OPP');
     return T.cb.G.p2.hp;
@@ -98,17 +98,16 @@ test('a forced-COIL table plus rail overload still deals only 2 damage', async (
   assert.equal(r, 3);
 });
 
-test('the rival does not count on more than 2 damage when the rail is hot', async () => {
-  // P1 at 2 HP, known LIVE, hot rail, rival holds COIL: 1 + overload already kills,
-  // so COIL adds nothing; with the cap, the planned shot is lethal without it.
+test('SURGE plus the forced finale still caps a shot at 2 damage', async () => {
   const r = await game((T) => {
     T.start('VEX_CALC');
-    T.setup({ turn: 'P2', chamber: ['LIVE', 'BLANK', 'BLANK'], rail: 4, p1Hp: 2, p2Items: ['OVERCLOCK'], intel: { minLive: 1, maxLive: 1 } });
-    T.cb.G.p2.items.push({ type: 'SCANNER', locked: false });
-    const target = T.aiDecide();
-    return { target };
+    T.setup({ chamber: ['LIVE', 'BLANK'], rail: 2, p2Hp: 5, p1Items: ['SURGE'] });
+    T.cb.G.forcedOverclock = true;
+    T.cb.useItem(0);           // refused: 2x already active under the finale
+    T.shoot('OPP');
+    return { hp: T.cb.G.p2.hp, items: T.types('p1') };
   });
-  assert.equal(r.target, 'OPP');
+  assert.deepEqual(r, { hp: 3, items: ['SURGE'] });
 });
 
 test('Supply Depot: buying needs enough CR, deducts it, and is one-time', async () => {

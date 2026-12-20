@@ -26,10 +26,10 @@ const HOOK = `
     get turnMax() { return turnMax; },
     get prefs() { return prefs; },
     get tasks() { return tasks; },
-    consts: { ITEMS, ITEM_WEIGHTS, RAIL_MAX, MAX_SHOT_DMG, CLUB_CLOCK, OPPONENTS, STAGES, SOLO_SECTORS, PERKS },
+    consts: { ITEMS, ITEM_WEIGHTS, RAIL_MAX, JOLT_DMG, SURGE_COST, SHUNT_GAIN, MAX_SHOT_DMG, CLUB_CLOCK, OPPONENTS, STAGES, SOLO_SECTORS, PERKS },
     rivalPose, rivalFx, drawFace, arenaZoom,
     startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
-    chargeRail, getAiOdds, applyFlipIntel, syncIntelOnReveal, resetIntelOnMix,
+    chargeRail, getAiOdds, syncIntelOnReveal,
     passTurnAndReload, makeRng, soloCfg, buyPerk, hasPerk, endMatch, launchSoloNow,
     fire: (t, fromAI) => fire(t, fromAI),
     // Advance the game's task queue in simulated time, in the same order the
@@ -115,7 +115,7 @@ export async function installHelpers(page) {
       },
       // Puts the match into a fully specified state for the given side's turn.
       // intel defaults to the exact public count (what an open manifest shows).
-      setup({ turn = 'P1', chamber, p1Items = [], p2Items = [], p1Hp, p2Hp, rail = 0, intel, aiRng = 0.5, matchSelfBlank = 0 } = {}) {
+      setup({ turn = 'P1', chamber, p1Items = [], p2Items = [], p1Hp, p2Hp, rail = 0, intel, aiRng = 0.5, matchSelfBlank = 0, p1Fuse = false, p2Fuse = false } = {}) {
         const G = cb.G;
         G.aiRng = () => aiRng; // pins the rival's coin flips (decoy odds, GAMBLER)
         G.matchHabits = { selfBlank: matchSelfBlank, oppShot: 0 };
@@ -128,10 +128,11 @@ export async function installHelpers(page) {
         G.decoyForP1 = false; G.decoyForP2 = false; G.p1Baited = false; G.p2Baited = false;
         G.p1.items = p1Items.map((type) => ({ type, locked: false }));
         G.p2.items = p2Items.map((type) => ({ type, locked: false }));
-        for (const s of [G.p1, G.p2]) { s.jammed = false; s.lastJammed = false; s.jamUsedRound = false; s.stealUsedRound = false; }
+        for (const s of [G.p1, G.p2]) { s.jammed = false; s.lastJammed = false; s.fuse = false; }
         if (p1Hp !== undefined) G.p1.hp = p1Hp;
         if (p2Hp !== undefined) G.p2.hp = p2Hp;
         G.rail = rail;
+        G.p1.fuse = p1Fuse; G.p2.fuse = p2Fuse;
         G.scannedThisTurn = false;
         cb.phase = turn === 'P1' ? 'TURN' : 'RESOLVING';
         document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));

@@ -25,7 +25,7 @@ async function decide(oppId, opts = {}) {
     const target = T.aiDecide();
     return {
       target, chamber: G.chamber.slice(), p2: T.types('p2'), p1: T.types('p1'),
-      p2Hp: G.p2.hp, overclock: G.overclock, p1Jammed: G.p1.jammed, decoyForP2: G.decoyForP2,
+      p2Hp: G.p2.hp, overclock: G.overclock, p2Fuse: G.p2.fuse, decoyForP2: G.decoyForP2,
       decoyForP1: G.decoyForP1, rail: G.rail, intel: { ...G.aiIntel }, bluffed: G.bluffs - bluffs
     };
   }, { oppId, opts });
@@ -71,8 +71,8 @@ test("P1's DECOY corrupts the rival's SCAN: wrong read, bait counted, decoy spen
 test('at 1 HP the rival only self-shoots when BLANK odds clear its threshold', async () => {
   // 3 BLANK / 1 LIVE = 75% blank: above the 72% default threshold
   assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 3), p2Hp: 1 })).target, 'SELF');
-  // a hot rail raises the threshold to 80%
-  assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 3), p2Hp: 1, rail: 4 })).target, 'OPP');
+  // on a hot rail any blank would jolt it to death, so it points the gun at P1
+  assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 3), p2Hp: 1, rail: 3 })).target, 'OPP');
   // 2/3 = 66.7% blank: enough for GAMBLER (66%), not for CAUTIOUS (72%)
   assert.equal((await decide('VEX_GAMBLER', { chamber: L(1, 2), p2Hp: 1 })).target, 'SELF');
   assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 2), p2Hp: 1 })).target, 'OPP');
@@ -81,13 +81,6 @@ test('at 1 HP the rival only self-shoots when BLANK odds clear its threshold', a
 test('when P1 is on 1 HP the rival goes for the kill at >= 34% LIVE', async () => {
   assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(2, 3) })).target, 'SELF');
   assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(2, 3), p1Hp: 1 })).target, 'OPP');
-});
-
-test('a scanned BLANK becomes a lethal INVERT when P1 is low, for any rival', async () => {
-  const r = await decide('VEX_CAUTIOUS', { chamber: ['BLANK', 'LIVE', 'LIVE'], p2Items: ['SCANNER', 'INVERT'], p1Hp: 1 });
-  assert.equal(r.target, 'OPP');
-  assert.equal(r.chamber[0], 'LIVE');
-  assert.deepEqual(r.p2, []);
 });
 
 test('CELL: heals below cap; GAMBLER waits until 2 HP', async () => {
@@ -102,40 +95,6 @@ test('CELL: heals below cap; GAMBLER waits until 2 HP', async () => {
   assert.equal(gamb2.p2Hp, 3);
   assert.equal(knox.p2Hp, 4);
   assert.equal(capped.p2Hp, 3, 'no heal past max-1');
-});
-
-// ---------- STEAL preferences ----------
-
-const P1_TRAY = ['DECOY', 'INVERT', 'JAMMER', 'PATCH', 'SCANNER', 'OVERCLOCK'];
-const NO_SCAN = P1_TRAY.filter((t) => t !== 'SCANNER');
-const stolen = (r, tray = P1_TRAY) => tray.filter((t) => !r.p1.includes(t));
-
-test('STEAL: KNOX grabs CELL when hurt, otherwise JAM', async () => {
-  const hurt = await decide('KNOX', { chamber: L(2, 0), p1Items: P1_TRAY, p2Items: ['HIJACK'], p2Hp: 3 });
-  const full = await decide('KNOX', { chamber: L(2, 0), p1Items: P1_TRAY, p2Items: ['HIJACK'] });
-  assert.deepEqual(stolen(hurt), ['PATCH']);
-  assert.deepEqual(stolen(full), ['JAMMER']);
-});
-
-test('STEAL: MIRA grabs SCAN, then DECOY', async () => {
-  const a = await decide('MIRA', { chamber: L(2, 0), p1Items: P1_TRAY, p2Items: ['HIJACK'] });
-  const b = await decide('MIRA', { chamber: L(2, 0), p1Items: NO_SCAN, p2Items: ['HIJACK'] });
-  assert.deepEqual(stolen(a), ['SCANNER']);
-  assert.deepEqual(stolen(b, NO_SCAN), ['DECOY']);
-});
-
-test('STEAL: other rivals grab SCAN, then COIL', async () => {
-  for (const id of ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'VEX_CALC', 'ECHO']) {
-    const a = await decide(id, { chamber: L(2, 0), p1Items: P1_TRAY, p2Items: ['HIJACK'] });
-    const b = await decide(id, { chamber: L(2, 0), p1Items: NO_SCAN, p2Items: ['HIJACK'] });
-    assert.deepEqual(stolen(a), ['SCANNER'], id);
-    assert.deepEqual(stolen(b, NO_SCAN), ['OVERCLOCK'], id);
-  }
-});
-
-test('STEAL is skipped when P1 has nothing stealable', async () => {
-  const r = await decide('KNOX', { chamber: L(2, 0), p1Items: ['HIJACK'], p2Items: ['HIJACK'] });
-  assert.deepEqual([r.p1, r.p2], [['HIJACK'], ['HIJACK']]);
 });
 
 // ---------- DECOY ----------
@@ -177,58 +136,75 @@ test('VEX_GAMBLER: coin-flips into a self-shot on even odds', async () => {
   assert.equal((await decide('VEX_GAMBLER', { chamber: L(3, 1), aiRng: 0.0 })).target, 'OPP');
 });
 
-test('VEX_GAMBLER: arms COIL on even odds where CAUTIOUS would not', async () => {
-  const g = await decide('VEX_GAMBLER', { chamber: L(2, 2), p2Items: ['OVERCLOCK'], aiRng: 0.9 });
-  const c = await decide('VEX_CAUTIOUS', { chamber: L(2, 2), p2Items: ['OVERCLOCK'] });
-  assert.deepEqual([g.target, g.overclock], ['OPP', true]);
-  assert.deepEqual([c.target, c.overclock], ['OPP', false]);
+test('SURGE: GAMBLER spends 2 RAIL on even odds where CAUTIOUS would not; nobody surges without charge', async () => {
+  const g = await decide('VEX_GAMBLER', { chamber: L(2, 2), p2Items: ['SURGE'], aiRng: 0.9, rail: 2 });
+  const c = await decide('VEX_CAUTIOUS', { chamber: L(2, 2), p2Items: ['SURGE'], rail: 2 });
+  const poor = await decide('VEX_GAMBLER', { chamber: L(3, 1), p2Items: ['SURGE'], aiRng: 0.9, rail: 1 });
+  assert.deepEqual([g.target, g.overclock, g.rail], ['OPP', true, 0]);
+  assert.deepEqual([c.target, c.overclock, c.rail], ['OPP', false, 2]);
+  assert.deepEqual([poor.overclock, poor.p2], [false, ['SURGE']]);
 });
 
-test('VEX_CALC: SCAN -> INVERT a BLANK -> COIL -> 2 damage', async () => {
+test('VEX_CALC: SCAN a LIVE -> SURGE -> 2 damage, rail spent', async () => {
   const r = await game((T) => {
-    const cb = T.cb;
     T.start('VEX_CALC');
-    const G = T.setup({ turn: 'P2', chamber: ['BLANK', 'LIVE', 'LIVE'], p2Items: ['SCANNER', 'INVERT', 'OVERCLOCK'], p1Hp: 4 });
+    const G = T.setup({ turn: 'P2', chamber: ['LIVE', 'BLANK', 'BLANK'], p2Items: ['SCANNER', 'SURGE'], p1Hp: 4, rail: 3 });
     const target = T.aiDecide();
-    const mid = { target, top: G.chamber[0], overclock: G.overclock, items: T.types('p2'), rail: G.rail };
+    const mid = { target, overclock: G.overclock, items: T.types('p2'), rail: G.rail };
     T.shoot(target, true);
     return { ...mid, p1Hp: G.p1.hp };
   });
-  assert.deepEqual(r, { target: 'OPP', top: 'LIVE', overclock: true, items: [], rail: 1, p1Hp: 2 });
+  assert.deepEqual(r, { target: 'OPP', overclock: true, items: [], rail: 1, p1Hp: 2 });
 });
 
-test('VEX_CALC: keeps INVERT on a scanned BLANK when it has no COIL to follow up', async () => {
-  const r = await decide('VEX_CALC', { chamber: ['BLANK', 'LIVE', 'LIVE'], p2Items: ['SCANNER', 'INVERT'] });
-  assert.deepEqual([r.target, r.p2], ['SELF', ['INVERT']]);
+// ---------- HOT RAIL ----------
+
+test('on a hot rail a rival stops self-shooting into likely blanks (a FUSE makes it safe again)', async () => {
+  assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 3) })).target, 'SELF');
+  assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 3), rail: 3 })).target, 'OPP');
+  assert.equal((await decide('VEX_CAUTIOUS', { chamber: L(1, 3), rail: 3, p2Fuse: true })).target, 'SELF');
 });
 
-test('MIRA: INVERTs a BLANK-heavy chamber blind and fires at P1', async () => {
-  const r = await decide('MIRA', { chamber: L(1, 4), p2Items: ['INVERT'] });
-  const plain = await decide('VEX_CAUTIOUS', { chamber: L(1, 4), p2Items: ['INVERT'] });
-  // L(1, 4) puts the LIVE on top, so MIRA's blind INVERT turns it into a BLANK
-  assert.deepEqual([r.target, r.p2, r.chamber[0]], ['OPP', [], 'BLANK']);
-  assert.deepEqual([plain.target, plain.p2], ['SELF', ['INVERT']]);
+test('GROUND: a rival drains a hot rail first (GAMBLER only when hurt)', async () => {
+  const c = await decide('VEX_CAUTIOUS', { chamber: L(1, 3), p2Items: ['GROUND'], rail: 3 });
+  assert.deepEqual([c.p2, c.rail, c.target], [[], 0, 'SELF']);
+  const cool = await decide('VEX_CAUTIOUS', { chamber: L(1, 3), p2Items: ['GROUND'], rail: 2 });
+  assert.deepEqual(cool.p2, ['GROUND']);
+  const g = await decide('VEX_GAMBLER', { chamber: L(1, 3), p2Items: ['GROUND'], rail: 3 });
+  const gHurt = await decide('VEX_GAMBLER', { chamber: L(1, 3), p2Items: ['GROUND'], rail: 3, p2Hp: 2 });
+  assert.deepEqual(g.p2, ['GROUND']);
+  assert.deepEqual(gHurt.p2, []);
+});
+
+test('SPLICE: a scanned BLANK on a hot rail gets spliced away before firing', async () => {
+  const r = await decide('VEX_CAUTIOUS', { chamber: ['BLANK', 'LIVE', 'LIVE'], p2Items: ['SCANNER', 'SPLICE'], rail: 3 });
+  assert.deepEqual([r.p2, r.chamber[0], r.target], [[], 'LIVE', 'OPP']);
+  const cold = await decide('VEX_CAUTIOUS', { chamber: ['BLANK', 'LIVE', 'LIVE'], p2Items: ['SCANNER', 'SPLICE'] });
+  assert.deepEqual([cold.p2, cold.target], [['SPLICE'], 'SELF'], 'a cold rail keeps the safe self-shot');
+});
+
+test('SHUNT: used right before a sure hit so P1 inherits a hot rail', async () => {
+  const sure = await decide('VEX_CAUTIOUS', { chamber: L(2, 0), p2Items: ['SHUNT'], rail: 1 });
+  assert.deepEqual([sure.target, sure.p2, sure.rail], ['OPP', [], 3]);
+  const unsure = await decide('VEX_CAUTIOUS', { chamber: L(2, 2), p2Items: ['SHUNT'], rail: 1 });
+  assert.deepEqual(unsure.p2, ['SHUNT']);
+});
+
+test('FUSE: KNOX and CAUTIOUS arm it early, others wait for a warm rail', async () => {
+  const fuseOf = async (id, rail) => (await game((T, { id, rail }) => {
+    T.start(id); T.setup({ turn: 'P2', chamber: ['LIVE', 'LIVE'], p2Items: ['FUSE'], rail });
+    T.aiDecide();
+    return T.cb.G.p2.fuse;
+  }, { id, rail }));
+  assert.equal(await fuseOf('KNOX', 0), true);
+  assert.equal(await fuseOf('VEX_CAUTIOUS', 0), true);
+  assert.equal(await fuseOf('VEX_GAMBLER', 0), false);
+  assert.equal(await fuseOf('VEX_GAMBLER', 2), true);
 });
 
 test('KNOX: armored, only self-shoots with 2+ more BLANKs than LIVEs', async () => {
   assert.equal((await decide('KNOX', { chamber: L(2, 3) })).target, 'OPP');
   assert.equal((await decide('KNOX', { chamber: L(1, 3) })).target, 'SELF');
-});
-
-test('KNOX and ECHO JAM P1 even on BLANK-leaning odds; others only when LIVE-leaning', async () => {
-  const knox = await decide('KNOX', { chamber: L(2, 3), p2Items: ['JAMMER'] });
-  assert.deepEqual([knox.target, knox.p1Jammed], ['OPP', true]);
-  const echo = await decide('ECHO', { chamber: L(2, 3), p2Items: ['JAMMER'], matchSelfBlank: 1 });
-  assert.deepEqual([echo.target, echo.p1Jammed], ['OPP', true]);
-  const caut = await decide('VEX_CAUTIOUS', { chamber: L(2, 2), p2Items: ['JAMMER'] });
-  assert.deepEqual([caut.target, caut.p1Jammed], ['OPP', true]);
-  const cautLean = await decide('VEX_CAUTIOUS', { chamber: L(2, 3), p2Items: ['JAMMER'], p1Hp: 1 });
-  assert.deepEqual([cautLean.target, cautLean.p1Jammed], ['OPP', false]);
-});
-
-test('a rival does not waste JAM on a shot it knows is lethal', async () => {
-  const r = await decide('KNOX', { chamber: L(2, 0), p2Items: ['JAMMER'], p1Hp: 1 });
-  assert.deepEqual([r.target, r.p1Jammed, r.p2], ['OPP', false, ['JAMMER']]);
 });
 
 test('ECHO: mirrors P1 habits (self-shot threshold and EJECT on coin-flip odds)', async () => {
@@ -239,13 +215,4 @@ test('ECHO: mirrors P1 habits (self-shot threshold and EJECT on coin-flip odds)'
   const noEj = await decide('ECHO', { chamber: L(2, 2), p2Items: ['EJECT'], matchSelfBlank: 1 });
   assert.deepEqual([ej.p2, ej.chamber.length], [[], 3]);
   assert.deepEqual([noEj.p2, noEj.chamber.length], [['EJECT'], 4]);
-});
-
-test('MIX: a hurt rival facing a LIVE-heavy chamber rerolls it and vents the rail', async () => {
-  const r = await decide('VEX_CAUTIOUS', { chamber: L(3, 1), p2Items: ['SCRAMBLE'], p2Hp: 2, rail: 3 });
-  assert.deepEqual(r.p2, []);
-  assert.equal(r.chamber.length, 4);
-  assert.equal(r.rail, 1);
-  const healthy = await decide('VEX_CAUTIOUS', { chamber: L(3, 1), p2Items: ['SCRAMBLE'] });
-  assert.deepEqual(healthy.p2, ['SCRAMBLE']);
 });

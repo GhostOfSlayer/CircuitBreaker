@@ -38,3 +38,26 @@ test('unknown or malformed perks in a save are dropped', async () => {
     { cb13_stats: { ver: 14.3, bank: 5, wins: 0, lore: [1], mem: {}, perks: ['KIT_SCAN', 'BOGUS'] } }, 14.3);
   assert.deepEqual(r.perks, ['KIT_SCAN']);
 });
+
+test('an old save with FIELD KIT and MED KIT still starts Solo with SCAN and CELL under the new item set', async () => {
+  const { browser, context } = await launch();
+  try {
+    await context.addInitScript(() => {
+      localStorage.setItem('circuit_breaker_save_v14_3', JSON.stringify({ version: 14.3, data: {
+        cb13_stats: { ver: 14.3, bank: 0, wins: 2, lore: [1, 2, 3], mem: {}, perks: ['KIT_SCAN', 'KIT_CELL'], tutorialDone: true,
+          habits: { selfBlank: 3, oppShot: 5, scanUsed: 4, flipUsed: 2, decoyUsed: 1 } }
+      } }));
+    });
+    const page = await openGame(context);
+    const r = await page.evaluate(() => {
+      const cb = window.__CB__;
+      cb.launchSoloNow();
+      cb.flush(() => cb.phase === 'TURN');
+      return { start: cb.G.p1.items.slice(0, 2).map((x) => x.type), known: cb.G.p1.items.every((x) => cb.consts.ITEMS.includes(x.type)), habits: cb.stats.habits };
+    });
+    assert.deepEqual(page.errors, []);
+    assert.deepEqual(r.start, ['SCANNER', 'PATCH']);
+    assert.ok(r.known);
+    assert.equal(r.habits.flipUsed, 2);
+  } finally { await browser.close(); }
+});

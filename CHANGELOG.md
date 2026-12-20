@@ -1,3 +1,36 @@
+# CHANGELOG — CIRCUIT BREAKER v16.0 (Hot Rail)
+
+The shared ARC RAIL is now the heart of the game instead of a side bonus, and five of the nine items were redesigned around it.
+
+## Core rule: HOT RAIL
+- Every BLANK fired, at yourself or at the rival, adds +1 to the shared rail (0/4). LIVE shots never touch it.
+- Whoever fills the rail to 4/4 takes a **JOLT** (-1 HP) and the rail resets to 0. A jolt can end the match.
+- At 3/4 the rail is **hot**: any blank burns its shooter, so the free "shoot yourself on a blank" move now has a cost. The tell chip reads `RAIL 3/4 ⚡ NEXT BLANK JOLTS` and the trigger labels warn `BLANK = JOLT`.
+- A self-shot blank that jolts you still keeps your turn; it does not pay the risk CR bonuses.
+- The old RAIL OVERLOAD (+1 damage on a LIVE at 4/4) is gone. EJECT no longer charges the rail.
+
+## Items (5 new, 4 kept)
+- Kept: SCAN, EJECT, CELL, DECOY.
+- **SPLICE** (replaces INVERT): swap the next two shells.
+- **SURGE** (replaces COIL): spend 2 RAIL; the next LIVE fired, by anyone, deals 2 DMG.
+- **GROUND** (replaces MIX): drain the rail to 0.
+- **SHUNT** (replaces STEAL): push the rail +2, stopping at 3/4, so your rival inherits a hot rail. It never jolts you.
+- **FUSE** (replaces JAM): absorbs your next jolt, stays armed until it burns.
+- Solo item ramp: sector 1 SCAN/EJECT/CELL, sector 2 +GROUND/SPLICE, sector 3 +DECOY/SURGE, sector 4 +FUSE, sector 5 +SHUNT.
+- Ironman finale twist is now FORCED 2x SURGE (SURGE items convert to SCAN there).
+
+## Rival AI
+- Rivals read the rail: they stop self-shooting on a hot rail unless a FUSE covers them, GROUND a hot rail first (GAMBLER only when hurt), SPLICE away a scanned blank on a hot rail, SURGE when they have the charge (and to cool a hot rail), SHUNT right before a sure hit, and arm FUSE early (KNOX, CAUTIOUS) or once the rail warms up (others).
+
+## Compatibility
+- Saves load unchanged (same storage key and schema). FIELD KIT and MED KIT still give SCAN and CELL.
+- Service Worker cache bumped to `circuit-breaker-v16-0`.
+
+## Tests
+- Rail, item and AI tests rewritten for the new rules; new tests for jolts, FUSE, every new item, rival rail play and old-save perks.
+
+---
+
 # CHANGELOG — Unreleased (Rival animation & desktop layout)
 
 ## Rival
