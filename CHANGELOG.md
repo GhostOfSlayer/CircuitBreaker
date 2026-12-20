@@ -1,4 +1,22 @@
-# CHANGELOG — CIRCUIT BREAKER v16.0 (Hot Rail)
+# CHANGELOG — CIRCUIT BREAKER v16.1 (Code split)
+
+No gameplay changes. The game's code moved out of the single `index.html` into separate files, so future features (campaign map, bosses, characters) can be built faster and more safely.
+
+## Code
+- Styles are in `css/style.css`; the game code is in ten files under `js/` (`core`, `data`, `art`, `audio`, `arena`, `match`, `ai`, `actions`, `ui`, `main`). See `js/README.md`.
+- The files are classic scripts that share one top-level scope, so the game still runs without a build step and from `file://`.
+
+## Compatibility
+- Saves load unchanged (same storage key and schema).
+- Service Worker cache bumped to `circuit-breaker-v16-1`; the stylesheet and every script are precached, so offline play keeps working.
+
+## Tests
+- The test harness now serves the split files and adds its hook as an extra script.
+- New `files.test.mjs`: every script is loaded (main.js last) and precached, strict mode everywhere, and the game boots with no errors.
+
+---
+
+# v16.0 (Hot Rail)
 
 The shared ARC RAIL is now the heart of the game instead of a side bonus, and five of the nine items were redesigned around it.
 

@@ -1,0 +1,56 @@
+// The game is split into css/style.css and classic scripts in js/. These checks
+// keep index.html, the files on disk and the offline cache (sw.js) in step.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch, openGame } from './harness.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => readFile(path.join(ROOT, f), 'utf8');
+
+test('index.html loads every js/ file once, ending with main.js, and no inline game code', async () => {
+  const html = await read('index.html');
+  const srcs = [...html.matchAll(/<script src="\.\/(js\/[\w-]+\.js)"><\/script>/g)].map((m) => m[1]);
+  const onDisk = (await readdir(path.join(ROOT, 'js'))).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f);
+  assert.deepEqual([...srcs].sort(), onDisk.sort());
+  assert.equal(new Set(srcs).size, srcs.length);
+  assert.equal(srcs.at(-1), 'js/main.js');
+  assert.equal(srcs[0], 'js/core.js');
+  assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /<style>/);
+  assert.match(html, /<link rel="stylesheet" href="\.\/css\/style\.css" \/>/);
+});
+
+test('every js/ file runs in strict mode', async () => {
+  for (const f of await readdir(path.join(ROOT, 'js'))) {
+    if (!f.endsWith('.js')) continue;
+    assert.match(await read('js/' + f), /^(\/\/.*\n)*'use strict';/, f);
+  }
+});
+
+test('the service worker precaches the stylesheet and every script for offline play', async () => {
+  const sw = await read('sw.js');
+  const block = sw.slice(sw.indexOf('CRITICAL_ASSETS'), sw.indexOf('];', sw.indexOf('CRITICAL_ASSETS')));
+  const files = ['css/style.css', ...(await readdir(path.join(ROOT, 'js'))).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f)];
+  for (const f of files) assert.ok(block.includes(`'./${f}'`), `${f} missing from CRITICAL_ASSETS`);
+});
+
+let browser, context;
+before(async () => { ({ browser, context } = await launch()); });
+after(async () => { await browser?.close(); });
+
+test('the split game boots with styles applied and no page errors', async () => {
+  const page = await openGame(context);
+  const state = await page.evaluate(() => ({
+    phase: window.__CB__.phase,
+    bg: getComputedStyle(document.body).backgroundColor,
+    soloBtn: Boolean(document.getElementById('btnSolo'))
+  }));
+  assert.equal(state.phase, 'HOME');
+  assert.equal(state.bg, 'rgb(12, 9, 20)');
+  assert.ok(state.soloBtn);
+  assert.deepEqual(page.errors.map((e) => e.message), []);
+  await page.close();
+});

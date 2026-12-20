@@ -1,6 +1,7 @@
-// Test harness: loads the real index.html in headless Chromium and exposes the
-// game's private functions to tests. index.html itself is never modified; the
-// hook below is spliced into the page source in memory when it is served.
+// Test harness: loads the real game (index.html + css/ + js/) in headless
+// Chromium and exposes the game's top-level names to tests. No game file is
+// modified; the hook below is added to the page as one extra script, in memory,
+// when index.html is served.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,11 +10,15 @@ import { chromium } from 'playwright';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'http://circuitbreaker.test';
 
-// Closing lines of the game's IIFE. The hook is inserted just before them so it
-// can see every `const`/`function` declared inside the closure.
-const IIFE_END = '\n})();\n</script>';
+// The game is split into classic scripts (js/*.js) that share one top-level
+// scope. The hook runs as one more classic script after them (just before
+// </body>), so it can see every top-level `let`/`const`/`function`.
+const BODY_END = '</body>';
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
-const HOOK = `
+const HOOK = `<script>
+'use strict';
+(() => {
   // ---- injected by tests/harness.mjs (not part of the shipped game) ----
   const __realFire = fire;
   const __hook = {
@@ -57,14 +62,16 @@ const HOOK = `
     return __realFire(target, fromAI);
   };
   window.__CB__ = __hook;
+})();
+</script>
 `;
 
 let htmlCache = null;
 async function instrumentedHtml() {
   if (htmlCache) return htmlCache;
   const src = await readFile(path.join(ROOT, 'index.html'), 'utf8');
-  const at = src.lastIndexOf(IIFE_END);
-  if (at === -1) throw new Error('harness: could not find the end of the game script in index.html');
+  const at = src.lastIndexOf(BODY_END);
+  if (at === -1) throw new Error('harness: could not find </body> in index.html');
   htmlCache = src.slice(0, at) + HOOK + src.slice(at);
   return htmlCache;
 }
@@ -78,6 +85,11 @@ export async function launch() {
     const url = new URL(route.request().url());
     if (url.pathname === '/' || url.pathname === '/index.html') {
       return route.fulfill({ status: 200, contentType: 'text/html', body: await instrumentedHtml() });
+    }
+    const file = path.join(ROOT, path.normalize(decodeURIComponent(url.pathname)));
+    const type = TYPES[path.extname(file)];
+    if (type && file.startsWith(ROOT + path.sep)) {
+      try { return route.fulfill({ status: 200, contentType: type, body: await readFile(file) }); } catch {}
     }
     return route.fulfill({ status: 404, body: '' });
   });
