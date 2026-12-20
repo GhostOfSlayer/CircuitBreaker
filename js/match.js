@@ -157,9 +157,11 @@ function refreshHome() {
   $('stCr').textContent = stats.bank; $('stWin').textContent = stats.wins;
   $('stIron').textContent = stats.iron; $('stBluff').textContent = stats.bluffs;
   $('loreCnt').textContent = `${stats.lore.length}/8`; $('dailyLabel').textContent = dailyInfo().code;
+  refreshCampaignCard();
 }
 function showScreen(id) {
   $('homeScreen').classList.toggle('active', id === 'homeScreen');
+  $('mapScreen').classList.toggle('active', id === 'mapScreen');
   $('gameScreen').classList.toggle('active', id === 'gameScreen');
   resizeAll();
 }
@@ -180,7 +182,9 @@ function startMatch(cfg, keepSeries = false, carry = null) {
   lastConfig = Object.assign({}, cfg);
   const opp = OPPONENTS[cfg.oppId] || OPPONENTS.VEX_CAUTIOUS;
   const maxHp = cfg.hp || (cfg.is2P ? 4 : opp.hp);
-  const p1Hp = carry ? Math.min(maxHp, carry.p1Hp) : maxHp;
+  // Campaign runs keep their own max HP; every other mode shares one value.
+  const p1Max = cfg.p1MaxHp || maxHp;
+  const p1Hp = carry ? Math.min(p1Max, carry.p1Hp) : p1Max;
   const carriedItems = carry ? carry.p1Items.slice(0, 6).map(x => ({ type: x.type, locked: false }))
     : (cfg.startItems || []).slice(0, 6).map(type => ({ type, locked: false }));
   const forced = cfg.twist === 'FORCED_OVERCLOCK';
@@ -206,7 +210,8 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     matchHabits: { selfBlank: 0, oppShot: 0 },
     turnGraceUsed: 0,
     pendingCurtainAfterDeal: false,
-    p1: { hp: p1Hp, maxHp, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
+    campaignNode: cfg.campaignNode || null,
+    p1: { hp: p1Hp, maxHp: p1Max, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
     p2: { hp: maxHp, maxHp, items: [], fuse: false, jammed: false, lastJammed: false },
     rail: 0,
     chamber: [], aiIntel: { minLive: 0, maxLive: 0 }, aiPreFlip: null, overclock: false, invertedTop: false,
@@ -232,6 +237,8 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     // Shown on the player's first turn (dealRound() clears toasts before the manifest).
     G.introMsg = `NEW: ${names} · hold an item to inspect`;
   }
+  // A campaign duel cannot be restarted (that would undo a loss); exit keeps the run.
+  $('btnRestart').classList.toggle('hidden', cfg.mode === 'CAMPAIGN');
   showScreen('gameScreen'); Audio.play(G.stage); drawFace('idle'); dealRound();
 }
 

@@ -6,11 +6,11 @@ let last = performance.now();
 function loop(now) {
   try {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
-    if (phase === 'HOME') {
+    if (phase === 'HOME' || phase === 'MAP') {
       stuckTimer = 0;
       if (!isOverlayBlocking()) {
         if (toastLeft > 0) { toastLeft -= dt; if (toastLeft <= 0) resetToast(); }
-        drawHome(dt);
+        if (phase === 'HOME') drawHome(dt);
       }
     } else if (!isOverlayBlocking()) {
       if (toastLeft > 0) { toastLeft -= dt; if (toastLeft <= 0) resetToast(); }
@@ -62,7 +62,7 @@ function loop(now) {
   } catch (err) {
     cleanFrames = 0; loopErrCount++;
     console.error('[CIRCUIT BREAKER loop error]', err);
-    if (loopErrCount <= 3 && phase !== 'HOME' && G && !isOverlayBlocking()) {
+    if (loopErrCount <= 3 && phase !== 'HOME' && phase !== 'MAP' && G && !isOverlayBlocking()) {
       try { recoverTurnState('Recovered from loop error.'); } catch {}
     }
   } finally {
@@ -85,6 +85,7 @@ try {
     history.replaceState(null, '', location.pathname);
     const mp = modeParam.toLowerCase();
     if (mp === 'solo') $('btnSolo').click();
+    else if (mp === 'campaign') $('btnCampaign').click();
     else if (mp === 'daily') $('btnDaily').click();
     else if (mp === 'ironman') $('btnIron').click();
     else if (mp === '1v1') $('btnStart1v1').click();

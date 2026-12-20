@@ -36,6 +36,8 @@ const HOOK = `<script>
     startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
     chargeRail, getAiOdds, syncIntelOnReveal,
     passTurnAndReload, makeRng, soloCfg, buyPerk, hasPerk, endMatch, launchSoloNow,
+    Campaign, genCampaignMap, campaignPool, saveStats,
+    campaignConsts: { CAMPAIGN_FLOORS, CAMPAIGN_LANES, CAMPAIGN_START_HP, CAMPAIGN_MAX_HP_CAP, CAMPAIGN_TRAY, CAMPAIGN_WIN_BONUS, CAMPAIGN_DUEL_CR, CAMPAIGN_ELITE_CR, CAMPAIGN_SKIP_CR, CAMPAIGN_EVENTS, NODE_TYPES, SHOP_PRICES },
     fire: (t, fromAI) => fire(t, fromAI),
     // Advance the game's task queue in simulated time, in the same order the
     // real requestAnimationFrame loop would run it.

@@ -1,4 +1,30 @@
-# CHANGELOG — CIRCUIT BREAKER v16.1 (Code split)
+# CHANGELOG — CIRCUIT BREAKER v17.0 (Campaign)
+
+A new main mode: **CAMPAIGN**, a roguelike run across a branching map. Every run has its own seed, so every map is different.
+
+## Campaign
+- **Map:** 8 floors on 4 lanes. Paths only go up, to the same or a neighbouring lane, and never cross. You pick your route.
+- **Nodes:** DUEL (a rival), ELITE (tougher rival on a harsh stage, double credits), SHOP, REST, EVENT, and the BOSS at the top. Floor 1 is always duels, the floor before the boss is always rests, and every map has at least one shop.
+- **Your run:** start with 5/5 HP and carry HP, items (tray of 6) and run credits from node to node. Each won duel gives +1 HP, credits, and a pick of 1 of 3 components (or +15 CR).
+- **Shop:** items, REPAIR (+1 HP) and REINFORCE (+1 max HP). **Rest:** +2 HP or +1 max HP. **Events:** 6 short choices with risk and reward (Scrap Dealer, Humming Locker, Back-room Bet, Medic Drone, Rail Tuner, Informant).
+- **Boss:** 6 HP on the CLUB stage with a blind manifest (bosses with their own rules come in the next update).
+- Items unlock floor by floor, like the Solo ladder. Supply Depot perks now apply to Campaign runs too.
+- **Payout:** beating the boss banks the run credits + 200 CR bonus. Losing banks half (all with INSURANCE). You can abandon a run from the map menu.
+- The run is saved after every node. Closing the app keeps it; the home card says CONTINUE. A duel cannot be restarted mid-run.
+
+## Home
+- CAMPAIGN is the main card. SOLO LADDER, DAILY, 1v1 and MORE MODES sit below it.
+
+## Compatibility
+- Saves load unchanged. The run is a new optional field in the stats; a broken one is dropped without touching the rest.
+- Service Worker cache bumped to `circuit-breaker-v17-0`; `js/campaign.js` is precached.
+
+## Tests
+- New `campaign.test.mjs` (16 tests).
+
+---
+
+# v16.1 (Code split)
 
 No gameplay changes. The game's code moved out of the single `index.html` into separate files, so future features (campaign map, bosses, characters) can be built faster and more safely.
 

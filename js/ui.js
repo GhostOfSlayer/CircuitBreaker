@@ -196,7 +196,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === 'm') { prefs.mute = !prefs.mute; savePrefs(); Audio.applyVol(); syncPrefs(); return; }
   if (k === '?' || (e.shiftKey && k === '/')) { if ($('helpModal').classList.contains('open')) closeModal('helpModal'); else if (!openOverlay) openModal('helpModal'); return; }
-  if (k === 'p' && phase !== 'HOME') {
+  if (k === 'p' && phase !== 'HOME' && phase !== 'MAP') {
     const pm = $('pauseModal');
     if (pm.classList.contains('open')) { closeModal('pauseModal'); return; }
     if (!openOverlay) { openModal('pauseModal'); return; }
@@ -273,7 +273,10 @@ function renderTut() {
 function finishTut() {
   stats.tutorialDone = true; saveStats();
   closeModal('tutorialModal');
-  if (tutPendingSolo) { tutPendingSolo = false; launchSoloNow(); }
+  if (tutPendingSolo) {
+    const pending = tutPendingSolo; tutPendingSolo = false;
+    if (pending === 'CAMPAIGN') Campaign.launch(); else launchSoloNow();
+  }
 }
 $('btnTutSkip').addEventListener('click', finishTut);
 $('btnTutSkipX').addEventListener('click', finishTut);
@@ -321,7 +324,10 @@ $('btnRestart').addEventListener('click', () => { const cfg = runRootConfig || l
 $('btnExitMenu').addEventListener('click', goHome);
 $('btnSkipCards').addEventListener('click', () => finishDeal());
 $('btnCurtainReveal').addEventListener('click', () => { Audio.sfx('shutter'); resetToast(); closeModal('curtainOverlay'); if (phase === 'CURTAIN') beginTurn(); });
-$('btnRecAgain').addEventListener('click', () => { const cfg = runRootConfig || lastConfig; if (cfg) startMatch(cfg, cfg.is2P); });
+$('btnRecAgain').addEventListener('click', () => {
+  if (G && G.mode === 'CAMPAIGN') { Campaign.start(); return; }
+  const cfg = runRootConfig || lastConfig; if (cfg) startMatch(cfg, cfg.is2P);
+});
 $('btnSwapSides').addEventListener('click', () => {
   const cfg = runRootConfig || lastConfig;
   if (!cfg || !cfg.is2P) return;
@@ -330,7 +336,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v16.1'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

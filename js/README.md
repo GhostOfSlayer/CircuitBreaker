@@ -18,7 +18,8 @@ other file. This keeps the game working when opened straight from disk
 | 7 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
 | 8 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
 | 9 | `ui.js` | DOM rendering, input, settings, Supply Depot, tutorial, button wiring |
-| 10 | `main.js` | Game loop and start-up; must stay last |
+| 10 | `campaign.js` | Campaign mode: seeded branching map, rewards, shop, rest, events, saving the run (`stats.run`) |
+| 11 | `main.js` | Game loop and start-up; must stay last |
 
 Rules for changes:
 
