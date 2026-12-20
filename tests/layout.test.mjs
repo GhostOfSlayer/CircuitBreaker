@@ -40,3 +40,27 @@ test('tablet landscape (1024x768) keeps the stacked duel layout', async () => {
   const b = await duelBoxes(1024, 768);
   assert.ok(b.console.y >= b.scene.y + b.scene.h - 1);
 });
+
+// The campaign map must show all 8 floors (boss included) without scrolling on
+// a phone, so the glowing start nodes are never hidden below the fold.
+for (const [w, h] of [[360, 740], [390, 780], [412, 915], [1280, 800]]) {
+  test(`campaign map fits without scrolling at ${w}x${h}`, async () => {
+    const page = await openGame(context);
+    await page.setViewportSize({ width: w, height: h });
+    const r = await page.evaluate(() => {
+      window.__CB__.Campaign.start(7);
+      const sc = document.getElementById('mapScroll').getBoundingClientRect();
+      const scroll = document.getElementById('mapScroll');
+      const outside = [...document.querySelectorAll('.map-node')].filter((n) => {
+        const b = n.getBoundingClientRect();
+        return b.top < sc.top - 0.5 || b.bottom > sc.bottom + 0.5 || b.left < sc.left - 0.5 || b.right > sc.right + 0.5;
+      }).map((n) => n.dataset.node);
+      const sizes = [...document.querySelectorAll('.map-node:not(.t-boss)')].map((n) => n.getBoundingClientRect().height);
+      return { overflow: scroll.scrollHeight - scroll.clientHeight, outside, minNode: Math.min(...sizes) };
+    });
+    await page.close();
+    assert.ok(r.overflow <= 1, `map scrolls by ${r.overflow}px`);
+    assert.deepEqual(r.outside, []);
+    assert.ok(r.minNode >= 38, `nodes stay tappable (${r.minNode}px)`);
+  });
+}
