@@ -1,3 +1,35 @@
+# CHANGELOG — CIRCUIT BREAKER v17.3.0 (Rivals)
+
+Every rival and boss is now a character: a short story, its own voice, and a **tell** you can learn to read.
+
+## Tells
+Right before a rival pulls the trigger, it says where the barrel points. How far you can trust it depends on who it is:
+
+| Rival | Tell |
+| --- | --- |
+| VEX-9 CAUTIOUS | Always honest |
+| VEX-9 GAMBLER | Honest 8 times in 10 |
+| VEX-9 CALC | Says nothing ("…"). Count the shells |
+| MIRA-0 | Lies half the time |
+| KNOX / WARDEN | Always honest, and "No doubt." means he knows the shell |
+| ECHO / MIMIC | Repeats your last shot back at you, says nothing about its own |
+| OVERSEER | Silent, like CALC |
+
+## Dialogue
+- The opening line depends on how your last duel with that rival went (first meeting, rematch after a win, rematch after a loss).
+- In-duel reactions are now per character (hits, baits, bad deals), and every rival or boss gets the last word on the result screen and on the campaign reward screen.
+
+## RIVALS dossier
+- New **RIVALS** button on the home screen: one card per rival and boss with portrait, role, story, how it really plays, its tell and your win/loss record against it ("NOT MET" until you face it).
+
+## Code
+- New file `js/characters.js` (character sheets, `rivalTell`, `charIntro`).
+
+## Compatibility
+- Saves without a record load with an empty one. Cache `circuit-breaker-v17-3-0`; assets `?v=17.3.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.2.0 (Mods)
 
 Items now combine into builds. **MODS** are permanent upgrades for one campaign run; each one changes how one item works for you.

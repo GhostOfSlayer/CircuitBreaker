@@ -329,6 +329,8 @@ const Campaign = {
     const elite = n.type === 'ELITE';
     const gain = elite ? CAMPAIGN_ELITE_CR : CAMPAIGN_DUEL_CR;
     stats.mem[G.oppDef.id] = 'win';
+    recordResult(true);
+    const lastWord = rivalLastWord(true);
     r.cr = G.runCr + gain;
     r.hp = Math.max(1, Math.min(r.maxHp, G.p1.hp + 1));
     r.items = G.p1.items.map((x) => x.type).slice(0, CAMPAIGN_TRAY);
@@ -336,7 +338,7 @@ const Campaign = {
     this.complete(n.id);
     Audio.sfx('win');
     this.openMap();
-    this.offerReward(n, gain);
+    this.offerReward(n, gain, lastWord);
   },
 
   // 3 distinct items from the floor's pool. With mods, one slot goes to an item a mod
@@ -366,13 +368,13 @@ const Campaign = {
       ]
     });
   },
-  offerReward(n, gain) {
+  offerReward(n, gain, lastWord = '') {
     const r = this.run;
     const full = r.items.length >= CAMPAIGN_TRAY;
     const done = () => { if (n.type === 'ELITE') { this.offerMod(n); return; } closeModal('choiceModal'); this.renderMap(); };
     showChoice({
       title: n.type === 'ELITE' ? 'ELITE DOWN' : 'RIVAL DOWN',
-      text: `+${gain} CR · +1 HP. Take one component for your tray${full ? ' (tray full: take the credits)' : ''}.${n.type === 'ELITE' ? ' A MOD comes next.' : ''}`,
+      text: `${lastWord ? `<i>${escapeHtml(lastWord)}</i><br>` : ''}+${gain} CR · +1 HP. Take one component for your tray${full ? ' (tray full: take the credits)' : ''}.${n.type === 'ELITE' ? ' A MOD comes next.' : ''}`,
       options: [
         ...this.rewardChoices(n).map((k) => ({
           label: ITEM_LBL[k], sub: ITEM_DESC[k], icon: itemSVG(k), disabled: full,

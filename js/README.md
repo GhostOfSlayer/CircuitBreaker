@@ -11,15 +11,16 @@ other file. This keeps the game working when opened straight from disk
 | --- | --- | --- |
 | 1 | `core.js` | Save storage and migration, app-update prompt, `$()`, `readStore`/`writeStore`, `roundRectPath` |
 | 2 | `data.js` | Rules constants and game data: items, campaign mods and bosses, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
-| 3 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces |
-| 4 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music) |
-| 5 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
-| 6 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks |
-| 7 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
-| 8 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
-| 9 | `ui.js` | DOM rendering, input, settings, Supply Depot, tutorial, button wiring |
-| 10 | `campaign.js` | Campaign mode: seeded branching map, rewards, shop, rest, events, saving the run (`stats.run`) |
-| 11 | `main.js` | Game loop and start-up; must stay last |
+| 3 | `characters.js` | Characters for every rival and boss: bio, play style, dialogue, pre-shot tells with per-rival honesty (`rivalTell`), opening lines (`charIntro`) |
+| 4 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces |
+| 5 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music) |
+| 6 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
+| 7 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks and tells (`showRivalTell`) |
+| 8 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
+| 9 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
+| 10 | `ui.js` | DOM rendering, input, settings, Supply Depot, tutorial, button wiring |
+| 11 | `campaign.js` | Campaign mode: seeded branching map, rewards, shop, rest, events, saving the run (`stats.run`) |
+| 12 | `main.js` | Game loop and start-up; must stay last |
 
 Rules for changes:
 

@@ -176,6 +176,8 @@ if (!stats.mem || typeof stats.mem !== 'object') stats.mem = {};
 // Saves from before the Supply Depot have no perks list; bank must stay a number.
 stats.perks = Array.isArray(stats.perks) ? stats.perks.filter((id) => PERKS.some((p) => p.id === id)) : [];
 if (typeof stats.bank !== 'number' || !Number.isFinite(stats.bank)) stats.bank = Number(stats.bank) || 0;
+// Win/loss record against each rival and boss (RIVALS dossier). Older saves have none.
+if (!stats.record || typeof stats.record !== 'object' || Array.isArray(stats.record)) stats.record = {};
 if (typeof stats.tutorialDone !== 'boolean') stats.tutorialDone = stats.wins > 0;
 
 const savePrefs = () => { prefs.ver = SCHEMA_VER; writeStore('cb13_prefs', prefs); };

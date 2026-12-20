@@ -201,7 +201,11 @@ function aiTurn() {
 
       const runOff = (idx) => {
         if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
-        if (idx >= offSteps.length) { schedule(pace(0.32), () => fire(target, true)); return; }
+        if (idx >= offSteps.length) {
+          showRivalTell(target, known !== null || odds.sureLive || odds.sureBlank);
+          schedule(pace(0.32), () => fire(target, true));
+          return;
+        }
         offSteps[idx](); render(); schedule(pace(0.46), () => runOff(idx + 1));
       };
       runOff(0);
