@@ -102,7 +102,7 @@ test('rerollChamber keeps the size and the one-LIVE-one-BLANK guarantee', async 
   }
 });
 
-test('item rolls follow ITEM_WEIGHTS and respect CELL cap and forced COIL', async () => {
+test('item rolls follow ITEM_WEIGHTS and respect CELL cap and forced SURGE', async () => {
   const r = await game((T) => {
     const cb = T.cb; T.start('VEX_CAUTIOUS');
     const G = cb.G; G.itemRng = cb.makeRng(31337);
@@ -123,5 +123,5 @@ test('item rolls follow ITEM_WEIGHTS and respect CELL cap and forced COIL', asyn
     assert.ok(Math.abs(got - expected) < 0.012, `${k}: expected ${expected.toFixed(3)} got ${got.toFixed(3)}`);
   }
   assert.ok(!r.atCap.includes('PATCH'), 'no CELL when already at max-1 HP (solo)');
-  assert.ok(!r.forced.includes('OVERCLOCK'), 'no COIL under FORCED_OVERCLOCK');
+  assert.ok(!r.forced.includes('SURGE'), 'no SURGE under FORCED_OVERCLOCK');
 });

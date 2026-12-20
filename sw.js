@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'circuit-breaker-';
-const CACHE_NAME = 'circuit-breaker-v15-4';
+const CACHE_NAME = 'circuit-breaker-v16-0';
 const NETWORK_TIMEOUT_MS = 3500;
 
 const CRITICAL_ASSETS = [

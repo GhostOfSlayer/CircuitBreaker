@@ -11,7 +11,7 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v15.3 — Neo-Noir Cut</title>
+<title>CIRCUIT BREAKER v16.0 — Hot Rail</title>
 <style>
   :root {
     --bg0: #0c0914;
@@ -576,7 +576,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v15.3 · NEO-NOIR CUT</span>
+              <span class="badge">v16.0 · HOT RAIL</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -745,9 +745,8 @@
     <div class="rail-title">TABLE TELLS</div>
     <div class="rail-card">
       <div><b style="color:var(--amber)">Lamp flicker:</b> DECOY armed</div>
-      <div><b style="color:#fff">Tray glint:</b> Top shell INVERTED</div>
-      <div><b style="color:var(--rose)">Crimson glow:</b> COIL 2x active</div>
-      <div><b style="color:var(--cyan)">Arc rail (0/4):</b> +1 BLANK/EJECT/INVERT/STEAL · MIX -2 · 4/4 = +1 DMG</div>
+      <div><b style="color:var(--rose)">Crimson glow:</b> SURGE 2x armed</div>
+      <div><b style="color:var(--cyan)">Hot rail (0/4):</b> every BLANK +1 · whoever fills it takes a JOLT (-1) · FUSE absorbs it</div>
     </div>
   </aside>
 </div>
@@ -805,7 +804,7 @@
     <div class="m-head"><span class="m-title" id="helpTitle">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
     <div id="helpBody" style="font-size:11px;line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
     <div style="font-size:11px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
-      Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>INVERT</b> glints casing tray (counts masked in 1v1) · <b>COIL</b> glows crimson/amber · <b>ARC RAIL</b> charges +1 on BLANK, EJECT, INVERT, or STEAL (MIX vents -2); at <b>4/4</b> next LIVE deals +1 DMG (max 2 DMG per shot, even with COIL) · JAM &amp; STEAL capped at 1/round · Risk CR pays only on unscanned self-blanks.
+      <b>HOT RAIL:</b> the <b>ARC RAIL</b> is shared. Every BLANK fired, at anyone, adds +1. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1)</b> and it resets, so at <b>3/4</b> any blank burns its shooter. <b>GROUND</b> drains it, <b>SURGE</b> spends 2 for a 2 DMG shot, <b>SHUNT</b> heats it to 3/4 for your rival, <b>FUSE</b> eats one jolt. Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>SURGE</b> glows crimson/amber · max 2 DMG per shot · Risk CR pays only on unscanned self-blanks.
     </div>
     <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
   </div>
@@ -896,7 +895,7 @@
     <button class="mode-card" type="button" id="btnIron">
       <div>
         <div class="mode-title">IRONMAN</div>
-        <div class="mode-desc">4 Stages · Forced 2x COIL Finale · Mercy HP</div>
+        <div class="mode-desc">4 Stages · Forced 2x SURGE Finale · Mercy HP</div>
       </div>
       <span class="mode-pill rose">ENDURANCE</span>
     </button>
@@ -913,9 +912,9 @@
       <div class="drawer-lbl">OPPONENT</div>
       <div class="opp-grid" id="freeOppGrid">
         <button class="opp-pick on" type="button" data-o="VEX_CAUTIOUS"><span class="opp-ava" data-ava="VEX_CAUTIOUS"></span><span class="opp-meta"><strong>VEX-9 CAUTIOUS</strong><span>Heals &amp; sheds risk</span></span></button>
-        <button class="opp-pick" type="button" data-o="VEX_GAMBLER"><span class="opp-ava" data-ava="VEX_GAMBLER"></span><span class="opp-meta"><strong>VEX-9 GAMBLER</strong><span>Over-commits COIL</span></span></button>
-        <button class="opp-pick" type="button" data-o="VEX_CALC"><span class="opp-ava" data-ava="VEX_CALC"></span><span class="opp-meta"><strong>VEX-9 CALC</strong><span>INVERT + COIL combos</span></span></button>
-        <button class="opp-pick" type="button" data-o="MIRA"><span class="opp-ava" data-ava="MIRA"></span><span class="opp-meta"><strong>MIRA-0</strong><span>DECOY, STEAL &amp; INVERT</span></span></button>
+        <button class="opp-pick" type="button" data-o="VEX_GAMBLER"><span class="opp-ava" data-ava="VEX_GAMBLER"></span><span class="opp-meta"><strong>VEX-9 GAMBLER</strong><span>Over-commits SURGE, rides hot rails</span></span></button>
+        <button class="opp-pick" type="button" data-o="VEX_CALC"><span class="opp-ava" data-ava="VEX_CALC"></span><span class="opp-meta"><strong>VEX-9 CALC</strong><span>SURGE timing, cold math</span></span></button>
+        <button class="opp-pick" type="button" data-o="MIRA"><span class="opp-ava" data-ava="MIRA"></span><span class="opp-meta"><strong>MIRA-0</strong><span>DECOY &amp; SPLICE tricks</span></span></button>
         <button class="opp-pick" type="button" data-o="KNOX"><span class="opp-ava" data-ava="KNOX"></span><span class="opp-meta"><strong>KNOX</strong><span>Armored bruiser</span></span></button>
         <button class="opp-pick" type="button" data-o="ECHO"><span class="opp-ava" data-ava="ECHO"></span><span class="opp-meta"><strong>ECHO</strong><span>Counters your habits</span></span></button>
       </div>
@@ -1052,31 +1051,37 @@
     ctx.closePath();
   }
 
-  const ITEMS = ['SCANNER', 'EJECT', 'INVERT', 'JAMMER', 'OVERCLOCK', 'PATCH', 'SCRAMBLE', 'HIJACK', 'DECOY'];
-  const ITEM_WEIGHTS = { SCANNER: 1.15, EJECT: 1.10, INVERT: 1.10, DECOY: 1.00, PATCH: 0.95, OVERCLOCK: 0.90, SCRAMBLE: 0.85, JAMMER: 0.60, HIJACK: 0.60 };
+  // HOT RAIL: the ARC RAIL is shared. Every BLANK fired charges it by 1 and whoever
+  // fills it to RAIL_MAX takes a JOLT (-1 HP, rail resets to 0) unless a FUSE is armed.
+  // Five items (SPLICE, SURGE, GROUND, SHUNT, FUSE) are built around that rule.
+  const ITEMS = ['SCANNER', 'EJECT', 'SPLICE', 'SURGE', 'GROUND', 'SHUNT', 'FUSE', 'PATCH', 'DECOY'];
+  const ITEM_WEIGHTS = { SCANNER: 1.15, EJECT: 1.10, SPLICE: 1.00, DECOY: 1.00, PATCH: 0.95, GROUND: 0.90, SURGE: 0.90, FUSE: 0.80, SHUNT: 0.80 };
   const RAIL_MAX = 4;
-  // A single shot never deals more than this, even with COIL + RAIL OVERLOAD.
+  const JOLT_DMG = 1;
+  const SURGE_COST = 2;
+  const SHUNT_GAIN = 2;
+  // A single shot never deals more than this (SURGE or the forced finale).
   const MAX_SHOT_DMG = 2;
   // Turn clock on the CLUB stage (seconds). Items add up to +1s each, +2s per turn.
   const CLUB_CLOCK = 8;
   const ITEM_CAT = {
     SCANNER: 'intel', DECOY: 'intel',
-    EJECT: 'ctrl', INVERT: 'ctrl', SCRAMBLE: 'ctrl',
-    JAMMER: 'off', OVERCLOCK: 'off', HIJACK: 'off',
-    PATCH: 'heal'
+    EJECT: 'ctrl', SPLICE: 'ctrl', GROUND: 'ctrl',
+    SURGE: 'off', SHUNT: 'off',
+    PATCH: 'heal', FUSE: 'heal'
   };
-  const ITEM_LBL = { SCANNER: 'SCAN', EJECT: 'EJECT', INVERT: 'INVERT', JAMMER: 'JAM', OVERCLOCK: 'COIL', PATCH: 'CELL', SCRAMBLE: 'MIX', HIJACK: 'STEAL', DECOY: 'DECOY' };
-  const ITEM_SUB = { SCANNER: 'Peek', EJECT: 'Eject', INVERT: 'Invert', JAMMER: 'Skip', OVERCLOCK: '2x dmg', PATCH: '+1 HP', SCRAMBLE: 'Vent -2', HIJACK: 'Steal', DECOY: 'Trap' };
+  const ITEM_LBL = { SCANNER: 'SCAN', EJECT: 'EJECT', SPLICE: 'SPLICE', SURGE: 'SURGE', GROUND: 'GROUND', SHUNT: 'SHUNT', FUSE: 'FUSE', PATCH: 'CELL', DECOY: 'DECOY' };
+  const ITEM_SUB = { SCANNER: 'Peek', EJECT: 'Eject', SPLICE: 'Swap 2', SURGE: '2x DMG', GROUND: 'Rail 0', SHUNT: 'Rail +2', FUSE: 'Shield', PATCH: '+1 HP', DECOY: 'Trap' };
   const ITEM_DESC = {
     SCANNER: 'SCAN — Peek next shell (trapped by enemy DECOY).',
-    EJECT: 'EJECT — Rack out & reveal top shell (+1 RAIL).',
-    INVERT: 'INVERT — Invert top shell polarity (tray glint, +1 RAIL).',
-    JAMMER: 'JAM — Opponent skips next turn (1/round, no stacking).',
-    OVERCLOCK: 'COIL — Next LIVE shell deals 2 DMG (crimson glow).',
+    EJECT: 'EJECT — Rack out & reveal top shell (no rail charge).',
+    SPLICE: 'SPLICE — Swap the next two shells in the chamber.',
+    SURGE: `SURGE — Spend ${SURGE_COST} RAIL: the next LIVE fired (by anyone) deals 2 DMG.`,
+    GROUND: 'GROUND — Drain the shared rail to 0 safely.',
+    SHUNT: `SHUNT — Push +${SHUNT_GAIN} RAIL (stops at ${RAIL_MAX - 1}/${RAIL_MAX}, never jolts you). Hand them a hot rail.`,
+    FUSE: 'FUSE — Your next JOLT is absorbed (stays armed until it burns).',
     PATCH: 'CELL — Restore +1 charge (max-1 cap solo; full in 1v1).',
-    SCRAMBLE: 'MIX — Fresh random rack, clears enemy DECOY & vents -2 RAIL.',
-    HIJACK: 'STEAL — Take 1 unlocked non-STEAL item (1/round, +1 RAIL).',
-    DECOY: 'DECOY — Corrupts next enemy scan (persists until triggered or mixed; lamp flickers amber).'
+    DECOY: 'DECOY — Corrupts next enemy scan (persists until triggered; lamp flickers amber).'
   };
 
   const OPPONENTS = {
@@ -1100,15 +1105,15 @@
   // pool; new items are introduced a few at a time (`newItems`), and the full
   // pool, stage twists and the 8s CLUB clock arrive later in the run.
   const SOLO_POOL_1 = ['SCANNER', 'EJECT', 'PATCH'];
-  const SOLO_POOL_2 = [...SOLO_POOL_1, 'INVERT', 'OVERCLOCK'];
-  const SOLO_POOL_3 = [...SOLO_POOL_2, 'DECOY'];
-  const SOLO_POOL_4 = [...SOLO_POOL_3, 'SCRAMBLE'];
+  const SOLO_POOL_2 = [...SOLO_POOL_1, 'GROUND', 'SPLICE'];
+  const SOLO_POOL_3 = [...SOLO_POOL_2, 'DECOY', 'SURGE'];
+  const SOLO_POOL_4 = [...SOLO_POOL_3, 'FUSE'];
   const SOLO_SECTORS = [
     { sector: 1, stage: 'STD',    oppId: 'VEX_CAUTIOUS', hp: 4, twist: null, pool: SOLO_POOL_1, newItems: SOLO_POOL_1 },
-    { sector: 2, stage: 'STD',    oppId: 'VEX_CAUTIOUS', hp: 4, twist: null, pool: SOLO_POOL_2, newItems: ['INVERT', 'OVERCLOCK'] },
-    { sector: 3, stage: 'MIRAGE', oppId: 'VEX_GAMBLER',  hp: 4, twist: null, pool: SOLO_POOL_3, newItems: ['DECOY'] },
-    { sector: 4, stage: 'STD',    oppId: 'MIRA',         hp: 4, twist: null, pool: SOLO_POOL_4, newItems: ['SCRAMBLE'] },
-    { sector: 5, stage: 'FREQ',   oppId: 'VEX_GAMBLER',  hp: 4, twist: null, pool: null,        newItems: ['JAMMER', 'HIJACK'] },
+    { sector: 2, stage: 'STD',    oppId: 'VEX_CAUTIOUS', hp: 4, twist: null, pool: SOLO_POOL_2, newItems: ['GROUND', 'SPLICE'] },
+    { sector: 3, stage: 'MIRAGE', oppId: 'VEX_GAMBLER',  hp: 4, twist: null, pool: SOLO_POOL_3, newItems: ['DECOY', 'SURGE'] },
+    { sector: 4, stage: 'STD',    oppId: 'MIRA',         hp: 4, twist: null, pool: SOLO_POOL_4, newItems: ['FUSE'] },
+    { sector: 5, stage: 'FREQ',   oppId: 'VEX_GAMBLER',  hp: 4, twist: null, pool: null,        newItems: ['SHUNT'] },
     { sector: 6, stage: 'ROBOT',  oppId: 'ECHO',         hp: 4, twist: null, pool: null,        newItems: [] },
     { sector: 7, stage: 'MIRAGE', oppId: 'VEX_CALC',     hp: 5, twist: null, pool: null,        newItems: [] },
     { sector: 8, stage: 'CLUB',   oppId: 'KNOX',         hp: 5, twist: null, pool: null,        newItems: [] },
@@ -1145,7 +1150,7 @@
   const LORE = [
     { id: 1, title: 'LOG 01 · NEON DOCK', req: 'DEFAULT', text: 'Violet neon pools across wet steel. VEX-9 keeps score in brass casings.' },
     { id: 2, title: 'LOG 02 · FIRST SHUNT', req: 'WIN 1 DUEL', text: 'A blank against your own jaw buys one more heartbeat in the rain.' },
-    { id: 3, title: 'LOG 03 · POLARITY', req: 'USE SCAN/INVERT', text: 'Magnetic spin never lies—until an operator inverts the charge.' },
+    { id: 3, title: 'LOG 03 · POLARITY', req: 'USE SCAN/SPLICE', text: 'Magnetic spin never lies—until an operator splices the order.' },
     { id: 4, title: 'LOG 04 · CHROME DEN', req: 'CLEAR SECTOR 3', text: 'Below the dock, gamblers wire overclock coils into stubby receivers.' },
     { id: 5, title: 'LOG 05 · BLACK ICE', req: 'CLEAR SECTOR 6', text: 'No dust drifts in Black Ice. Only cold math and the shot clock.' },
     { id: 6, title: 'LOG 06 · DECOY', req: 'BAIT A SCAN', text: 'Inverted echoes shatter scanner confidence until the trigger drops.' },
@@ -1200,12 +1205,12 @@
     const a = 'viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     if (id === 'SCANNER') return `<svg ${a} stroke="#54c6ff"><circle cx="10.5" cy="10.5" r="5.5" fill="rgba(84,198,255,0.18)"/><path d="M15 15l5 5"/></svg>`;
     if (id === 'EJECT') return `<svg ${a} stroke="#cf4fb5"><rect x="7" y="4" width="10" height="16" rx="2" fill="rgba(207,79,181,0.18)"/><path d="M7 9h10M10 4h4"/></svg>`;
-    if (id === 'INVERT') return `<svg ${a} stroke="#b5e8ff"><path d="M4 12h16" stroke="#f5c35e"/><path d="M7 8a6 6 0 0 1 10-2m0 12a6 6 0 0 1-10-2"/></svg>`;
-    if (id === 'JAMMER') return `<svg ${a} stroke="#ff5470"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="10" r="4"/><path d="M11 11.5l2-1"/></svg>`;
-    if (id === 'OVERCLOCK') return `<svg ${a} stroke="#f5c35e"><path d="M3 15l12-6 6 3-3 5-15-2z" fill="rgba(245,195,94,0.2)"/><path d="M8 14l2 2M12 12l2 2"/></svg>`;
+    if (id === 'SPLICE') return `<svg ${a} stroke="#b5e8ff"><path d="M4 7h10l-3-3M20 17H10l3 3"/><path d="M14 7l6 0M4 17h6" stroke="#f5c35e"/></svg>`;
+    if (id === 'SURGE') return `<svg ${a} stroke="#f5c35e"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8z" fill="rgba(245,195,94,0.22)"/></svg>`;
+    if (id === 'GROUND') return `<svg ${a} stroke="#42e695"><path d="M12 3v9"/><path d="M5 12h14M8 16h8M10.5 20h3"/></svg>`;
+    if (id === 'SHUNT') return `<svg ${a} stroke="#ff5470"><path d="M3 12h11"/><path d="M10 7l5 5-5 5"/><path d="M18 5v14" stroke="#f5c35e"/></svg>`;
+    if (id === 'FUSE') return `<svg ${a} stroke="#a8b8ff"><rect x="4" y="8" width="16" height="8" rx="3" fill="rgba(168,184,255,0.18)"/><path d="M4 12H2M22 12h-2M8 12c1.5-2 2.5 2 4 0s2.5 2 4 0"/></svg>`;
     if (id === 'PATCH') return `<svg ${a} stroke="#42e695"><rect x="3" y="11" width="15" height="4" rx="1" fill="rgba(66,230,149,0.22)"/><path d="M18 11v4" stroke="#ff5470"/><path d="M19 8c1-2 0-3-1-4"/></svg>`;
-    if (id === 'SCRAMBLE') return `<svg ${a} stroke="#b5e8ff"><path d="M4 8h4l8 8h4M20 8h-4l-3 3m-4 4-1 1H4"/></svg>`;
-    if (id === 'HIJACK') return `<svg ${a} stroke="#ff5470"><rect x="7" y="14" width="10" height="7" rx="1" stroke="#f5c35e"/><path d="M12 3v7m0 0-4 3m4-3 4 3"/></svg>`;
     return `<svg ${a} stroke="#d4b3ff"><path d="M12 3c-4 0-7 3-7 7v8l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2v-8c0-4-3-7-7-7z"/><circle cx="9.5" cy="10" r="1" fill="#d4b3ff"/><circle cx="14.5" cy="10" r="1" fill="#d4b3ff"/></svg>`;
   }
   function shellSVG(type, sz) {
@@ -1978,7 +1983,7 @@
     if (G) {
       const rw = 88, rh = 8, rx0 = dx - rw / 2, ry0 = tableY + 12;
       const segW = 18, segGap = 5;
-      const rHot = G.rail >= RAIL_MAX;
+      const rHot = G.rail >= RAIL_MAX - 1;
       aCtx.fillStyle = 'rgba(12,9,20,0.86)';
       aCtx.strokeStyle = rHot ? '#f5c35e' : '#3d4c6e';
       aCtx.lineWidth = 1;
@@ -1988,7 +1993,7 @@
         const lit = i < G.rail;
         const sxSeg = rx0 + i * (segW + segGap);
         if (lit) {
-          aCtx.fillStyle = rHot ? '#ff5470' : (G.rail >= 3 ? '#f5c35e' : '#54c6ff');
+          aCtx.fillStyle = rHot ? '#ff5470' : (G.rail >= 2 ? '#f5c35e' : '#54c6ff');
           if (rHot) { aCtx.shadowColor = '#f5c35e'; aCtx.shadowBlur = 10; }
         } else {
           aCtx.fillStyle = 'rgba(64,74,104,0.38)';
@@ -2201,29 +2206,6 @@
     G.aiPreFlip = null;
   }
 
-  function applyFlipIntel() {
-    if (!G || !G.aiIntel) return;
-    if (G.invertedTop) {
-      G.invertedTop = false;
-      if (G.aiPreFlip) { G.aiIntel = { ...G.aiPreFlip }; G.aiPreFlip = null; }
-      return;
-    }
-    G.aiPreFlip = { ...G.aiIntel };
-    G.invertedTop = true;
-    const rem = G.chamber.length;
-    G.aiIntel = {
-      minLive: Math.max(0, G.aiIntel.minLive - 1),
-      maxLive: Math.min(rem, G.aiIntel.maxLive + 1)
-    };
-  }
-
-  function resetIntelOnMix() {
-    if (!G) return;
-    const rem = G.chamber.length;
-    G.aiPreFlip = null;
-    G.aiIntel = rem >= 2 ? { minLive: 1, maxLive: rem - 1 } : { minLive: 0, maxLive: rem };
-  }
-
   function getAiOdds() {
     const rem = G ? G.chamber.length : 0;
     if (!G || rem === 0) return { rem: 0, estL: 0, estB: 0, sureLive: false, sureBlank: false };
@@ -2279,7 +2261,7 @@
     const forced = cfg.twist === 'FORCED_OVERCLOCK';
     let convertedSaws = 0;
     if (forced) {
-      carriedItems.forEach(x => { if (x.type === 'OVERCLOCK') { x.type = 'SCANNER'; convertedSaws++; } });
+      carriedItems.forEach(x => { if (x.type === 'SURGE') { x.type = 'SCANNER'; convertedSaws++; } });
     }
     const mem = stats.mem[opp.id];
     const bark = cfg.is2P ? 'Local 1v1 party duel.' : (mem === 'loss' ? 'Back so soon? Same chamber.' : (mem === 'win' ? 'Lucky click last time.' : 'Bench armed. Steady iron.'));
@@ -2299,8 +2281,8 @@
       matchHabits: { selfBlank: 0, oppShot: 0 },
       turnGraceUsed: 0,
       pendingCurtainAfterDeal: false,
-      p1: { hp: p1Hp, maxHp, items: carriedItems, jammed: false, lastJammed: false, jamUsedRound: false, stealUsedRound: false },
-      p2: { hp: maxHp, maxHp, items: [], jammed: false, lastJammed: false, jamUsedRound: false, stealUsedRound: false },
+      p1: { hp: p1Hp, maxHp, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
+      p2: { hp: maxHp, maxHp, items: [], fuse: false, jammed: false, lastJammed: false },
       rail: 0,
       chamber: [], aiIntel: { minLive: 0, maxLive: 0 }, aiPreFlip: null, overclock: false, invertedTop: false,
       decoyForP1: false, decoyForP2: false, p1Baited: false, p2Baited: false,
@@ -2315,8 +2297,8 @@
 
     pushLog(`${cfg.caseCode || cfg.sectorTag || cfg.mode} · ${STAGES[cfg.stage].label} vs ${cfg.is2P ? 'P2' : opp.name}`, 'good');
     if (convertedSaws > 0) {
-      pushLog(`Forced 2x COIL active: ${convertedSaws} COIL → SCAN`, 'good');
-      toast(`Forced 2x COIL: ${convertedSaws} COIL converted to SCAN.`, 'good');
+      pushLog(`Forced 2x SURGE active: ${convertedSaws} SURGE → SCAN`, 'good');
+      toast(`Forced 2x SURGE: ${convertedSaws} SURGE converted to SCAN.`, 'good');
     }
     if (Array.isArray(cfg.newItems) && cfg.newItems.length) {
       const names = cfg.newItems.map(k => ITEM_LBL[k]).join(', ');
@@ -2332,15 +2314,46 @@
     if (G && priority >= G.tpPriority) { G.tpPriority = priority; G.turningPoint = text; }
   }
 
-  function chargeRail(delta, reason = '') {
-    if (!G) return;
+  const railHotFor = (side) => G && G.rail >= RAIL_MAX - 1 && !side.fuse;
+  function sideName(key) {
+    if (!G) return key;
+    if (G.is2P) return key === G.turn ? get1v1Seats().meTag : 'RIVAL';
+    return key === 'P1' ? 'P1' : G.oppDef.name;
+  }
+
+  // Adds `delta` to the shared rail. If a charge fills it, the side that caused
+  // it (`by`, 'P1' or 'P2') is jolted for JOLT_DMG (a FUSE absorbs it) and the
+  // rail resets. Returns 'jolt', 'fused' or null.
+  function chargeRail(delta, reason = '', by = null) {
+    if (!G) return null;
     const prev = G.rail;
     G.rail = Math.max(0, Math.min(RAIL_MAX, G.rail + delta));
-    if (G.rail === RAIL_MAX && prev < RAIL_MAX) {
-      Audio.sfx('item_decoy');
-      showBanner('⚡ RAIL OVERLOAD READY', 950);
-      pushLog(`ARC RAIL FULL (${RAIL_MAX}/${RAIL_MAX})${reason ? ' · ' + reason : ''} — next LIVE +1 DMG!`, 'bad');
+    if (G.rail === RAIL_MAX - 1 && prev < RAIL_MAX - 1) {
+      pushLog(`ARC RAIL HOT (${G.rail}/${RAIL_MAX}) — the next BLANK jolts its shooter.`, 'bad');
     }
+    if (G.rail < RAIL_MAX) return null;
+    G.rail = 0;
+    if (!by) return null;
+    const victim = by === 'P1' ? G.p1 : G.p2;
+    const name = sideName(by);
+    if (victim.fuse) {
+      victim.fuse = false;
+      Audio.sfx('corrupt');
+      showBanner('FUSE BLOWN — JOLT ABSORBED', 1050);
+      pushLog(`${name}: rail full${reason ? ' (' + reason + ')' : ''} — FUSE absorbed the jolt.`, 'good');
+      logTurningPoint(3, `R${G.rounds} T${G.turns}: ${name}'s FUSE ate a full rail.`);
+      return 'fused';
+    }
+    victim.hp = Math.max(0, victim.hp - JOLT_DMG);
+    Audio.sfx('overload'); vibrate([80, 35, 110]);
+    hitStop = Math.max(hitStop, 0.15);
+    showBanner(`⚡ JOLT! ${name} -${JOLT_DMG}`, 1050);
+    $('flashFx').classList.add(victim === G.p1 && !G.is2P ? 'hurt' : 'hit');
+    flashHitLeft = 0.14;
+    if (!G.is2P && victim === G.p2) drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', true);
+    pushLog(`⚡ ${name} filled the rail${reason ? ' (' + reason + ')' : ''} — JOLT -${JOLT_DMG}`, 'bad');
+    logTurningPoint(victim.hp <= 0 ? 6 : 5, `R${G.rounds} T${G.turns}: ${name} filled the ARC RAIL and took the jolt.`);
+    return 'jolt';
   }
 
   function rollItem(side) {
@@ -2348,7 +2361,7 @@
     let pool = ITEMS.slice();
     const cap = G && G.is2P ? side.maxHp : Math.max(1, side.maxHp - 1);
     if (side.hp >= cap) pool = pool.filter(x => x !== 'PATCH');
-    if (G && G.forcedOverclock) pool = pool.filter(x => x !== 'OVERCLOCK');
+    if (G && G.forcedOverclock) pool = pool.filter(x => x !== 'SURGE');
     if (G && G.itemPool) { const allowed = pool.filter(x => G.itemPool.includes(x)); if (allowed.length) pool = allowed; }
     let totalW = 0;
     for (const k of pool) totalW += (ITEM_WEIGHTS[k] || 1);
@@ -2369,8 +2382,6 @@
     phase = 'DEALING'; sweepCasings(); G.rounds++; G.turns = 0; G.lastStandUsed = false;
     G.invertedTop = false; G.aiPreFlip = null;
     G.p1Baited = false; G.p2Baited = false;
-    G.p1.jamUsedRound = false; G.p1.stealUsedRound = false;
-    G.p2.jamUsedRound = false; G.p2.stealUsedRound = false;
     gun.targetAngle = AIM_REST;
 
     const cRng = G.chamberRng;
@@ -2556,31 +2567,13 @@
       });
     }
 
-    // 2. Archetype-aware priority Steal (max 1/round, cannot steal STEAL)
-    const canStealItem = (x) => !x.locked && x.type !== 'HIJACK';
-    const hIdx = findIdx('HIJACK');
-    if (hIdx !== -1 && !G.p2.stealUsedRound && G.p1.items.some(canStealItem)) {
+    // 2. FUSE: arm a shield against the rail once it is warming up (KNOX and CAUTIOUS arm early)
+    if (findIdx('FUSE') !== -1 && !G.p2.fuse && (G.rail >= 2 || id === 'KNOX' || id === 'VEX_CAUTIOUS')) {
       steps.push(() => {
-        const i = findIdx('HIJACK'); if (i === -1 || G.p2.stealUsedRound || !G.p1.items.some(canStealItem)) return;
-        G.p2.items.splice(i, 1); G.p2.stealUsedRound = true;
-        const prefsByOpp = id === 'KNOX'
-          ? ['PATCH', 'JAMMER', 'OVERCLOCK', 'SCANNER']
-          : id === 'MIRA'
-            ? ['SCANNER', 'DECOY', 'INVERT', 'OVERCLOCK']
-            : ['SCANNER', 'OVERCLOCK', 'JAMMER', 'INVERT'];
-        let pick = -1;
-        for (const want of prefsByOpp) {
-          if (want === 'PATCH' && G.p2.hp >= cap) continue;
-          const idx = G.p1.items.findIndex((x) => canStealItem(x) && x.type === want);
-          if (idx !== -1) { pick = idx; break; }
-        }
-        if (pick === -1) pick = G.p1.items.findIndex(canStealItem);
-        const stolen = G.p1.items.splice(pick, 1)[0];
-        G.p2.items.push(stolen);
-        chargeRail(1, 'STEAL');
-        Audio.sfx('item_steal');
-        toast(`${name} used STEAL → ${ITEM_LBL[stolen.type]}!`, 'err');
-        pushLog(`${name}: STEAL → ${ITEM_LBL[stolen.type]} (+1 RAIL)`, 'bad');
+        const i = findIdx('FUSE'); if (i === -1 || G.p2.fuse) return;
+        G.p2.items.splice(i, 1); G.p2.fuse = true;
+        Audio.sfx('item_cuff');
+        toast(`${name} armed a FUSE.`); pushLog(`${name}: FUSE armed`);
       });
     }
 
@@ -2604,21 +2597,13 @@
         return;
       }
       const tail = [];
-      const oddsPre = getAiOdds();
-      const scIdx = findIdx('SCRAMBLE');
-      const mixUseful = (G.p2.hp <= 2 && oddsPre.estL > oddsPre.estB) ||
-        (G.rail >= RAIL_MAX && G.p2.hp <= 2) ||
-        (oddsPre.sureBlank && G.p1.hp === 1) ||
-        (oddsPre.sureLive && oddsPre.rem >= 3);
-      if (scIdx !== -1 && oddsPre.rem >= 2 && mixUseful) {
+      // GROUND a hot rail before risking a blank (GAMBLER only bothers when hurt)
+      const gIdx = findIdx('GROUND');
+      if (gIdx !== -1 && railHotFor(G.p2) && (id !== 'VEX_GAMBLER' || G.p2.hp <= 2)) {
         tail.push(() => {
-          const i = findIdx('SCRAMBLE'); if (i === -1 || G.chamber.length < 2) return;
-          G.p2.items.splice(i, 1);
-          G.chamber = rerollChamber(G.chamber.length);
-          resetIntelOnMix();
-          chargeRail(-2, 'MIX');
-          G.decoyForP1 = false; G.invertedTop = false; G.p1Baited = false; G.p2Baited = false;
-          Audio.sfx('rack'); toast(`${name} used MIX (vented -2 RAIL)!`, 'good'); pushLog(`${name}: MIX (-2 RAIL)`);
+          const i = findIdx('GROUND'); if (i === -1 || !railHotFor(G.p2)) return;
+          G.p2.items.splice(i, 1); G.rail = 0;
+          Audio.sfx('sweep'); toast(`${name} used GROUND (rail drained).`, 'good'); pushLog(`${name}: GROUND (RAIL → 0)`);
         });
       }
 
@@ -2665,66 +2650,56 @@
           G.invertedTop = false;
           G.p1Baited = false; G.p2Baited = false;
           addCasing(ejected === 'LIVE', wasInv);
-          chargeRail(1, 'EJECT');
-          toast(`${name} used EJECT → ${ejected}`, 'good'); pushLog(`${name}: EJECT → ${ejected} (+1 RAIL)`);
+          toast(`${name} used EJECT → ${ejected}`, 'good'); pushLog(`${name}: EJECT → ${ejected}`);
           known = null;
           if (!G.chamber.length) { render(); schedule(pace(0.5), () => passTurnAndReload('P2', false)); return; }
           const nextOdds = getAiOdds();
           if (nextOdds.sureBlank) known = 'BLANK';
           else if (nextOdds.sureLive) known = 'LIVE';
           render();
-          schedule(pace(0.48), doFlipAndShoot);
+          schedule(pace(0.48), doSpliceAndShoot);
           return;
         }
-        doFlipAndShoot();
+        doSpliceAndShoot();
       };
 
-      const doFlipAndShoot = () => {
+      const doSpliceAndShoot = () => {
         if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
-        const odds = getAiOdds();
-        let flippedUncertainBlankHeavy = false;
-        const iIdx = findIdx('INVERT');
-        const willHaveSaw = G.overclock || G.forcedOverclock || (!G.forcedOverclock && findIdx('OVERCLOCK') !== -1);
-        const lethalFlip = known === 'BLANK' && (G.p1.hp <= (willHaveSaw ? 2 : 1));
-        const hasUsefulSaw = !G.forcedOverclock && findIdx('OVERCLOCK') !== -1 && G.p1.hp >= 2;
-        const wantFlip = iIdx !== -1 && (
-          lethalFlip ||
-          (id === 'VEX_CALC' && known === 'BLANK' && (hasUsefulSaw || odds.rem === 1)) ||
-          (id === 'MIRA' && (known === 'BLANK' || (known === null && odds.estB > odds.estL + 1))) ||
-          (id === 'ECHO' && playerPrefersSelf && known === 'BLANK')
-        );
-        if (wantFlip) {
-          G.p2.items.splice(iIdx, 1);
-          G.chamber[0] = G.chamber[0] === 'LIVE' ? 'BLANK' : 'LIVE';
-          applyFlipIntel();
-          if (known !== null) {
-            known = known === 'LIVE' ? 'BLANK' : 'LIVE';
-          } else if (odds.estB > odds.estL + 1) {
-            flippedUncertainBlankHeavy = true;
-          }
-          chargeRail(1, 'INVERT');
+        const spIdx = findIdx('SPLICE');
+        // A known BLANK on a hot rail jolts whoever fires it: splice it away.
+        const wantSplice = spIdx !== -1 && G.chamber.length >= 2 && known === 'BLANK' &&
+          (railHotFor(G.p2) || (id === 'MIRA' && G.p1.hp <= 2));
+        if (wantSplice) {
+          G.p2.items.splice(spIdx, 1);
+          [G.chamber[0], G.chamber[1]] = [G.chamber[1], G.chamber[0]];
+          G.p1Baited = false; G.p2Baited = false;
+          const odds = getAiOdds();
+          known = odds.sureBlank ? 'BLANK' : (odds.sureLive ? 'LIVE' : null);
           Audio.sfx('item_flip');
-          toast(`${name} used INVERT!`, 'good'); pushLog(`${name}: INVERT (+1 RAIL)`, 'good');
+          toast(`${name} used SPLICE!`, 'good'); pushLog(`${name}: SPLICE (top two shells swapped)`, 'good');
           render();
-          schedule(pace(0.46), () => doOffenseAndFire(flippedUncertainBlankHeavy));
+          schedule(pace(0.46), () => doOffenseAndFire());
           return;
         }
-        doOffenseAndFire(false);
+        doOffenseAndFire();
       };
 
-      const doOffenseAndFire = (flippedBlankHeavy) => {
+      const doOffenseAndFire = () => {
         if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
         const odds = getAiOdds();
         const pBlank = odds.rem > 0 ? odds.estB / odds.rem : 0;
         const pLive = odds.rem > 0 ? odds.estL / odds.rem : 0;
-        const railHot = G.rail >= RAIL_MAX;
+        const hot = railHotFor(G.p2);
         let target = 'OPP';
         if (known === 'BLANK' || odds.sureBlank) {
           target = 'SELF';
-        } else if (known === 'LIVE' || odds.sureLive || flippedBlankHeavy) {
+        } else if (known === 'LIVE' || odds.sureLive) {
+          target = 'OPP';
+        } else if (hot) {
+          // Any blank jolts us now, so only a LIVE shell can pay off: point it at P1.
           target = 'OPP';
         } else if (G.p2.hp <= 1) {
-          const safeBlankMin = railHot ? 0.80 : (id === 'VEX_GAMBLER' ? 0.66 : 0.72);
+          const safeBlankMin = id === 'VEX_GAMBLER' ? 0.66 : 0.72;
           target = pBlank >= safeBlankMin ? 'SELF' : 'OPP';
         } else if (G.p1.hp <= 1 && pLive >= 0.34) {
           target = 'OPP';
@@ -2738,35 +2713,30 @@
           target = odds.estB > odds.estL ? 'SELF' : 'OPP';
         }
 
-        const oIdx = findIdx('OVERCLOCK');
-        const railBonus = railHot ? 1 : 0;
-        const worthCoil = G.p1.hp > (1 + railBonus) && (
+        const offSteps = [];
+        const worthSurge = G.p1.hp > 1 && (
           known === 'LIVE' ||
-          flippedBlankHeavy ||
           odds.estL > odds.estB ||
           (id === 'VEX_GAMBLER' && odds.estL >= odds.estB) ||
           (id === 'KNOX' && odds.estL >= odds.estB)
         );
-        const planCoil = target === 'OPP' && oIdx !== -1 && !G.overclock && !G.forcedOverclock && worthCoil;
-        const plannedMult = Math.min(MAX_SHOT_DMG, ((G.overclock || G.forcedOverclock || planCoil) ? 2 : 1) + railBonus);
-        const lethalPlanned = target === 'OPP' && known === 'LIVE' && G.p1.hp <= plannedMult;
-
-        const offSteps = [];
-        if (target === 'OPP' && !lethalPlanned) {
-          const jIdx = findIdx('JAMMER');
-          if (jIdx !== -1 && !G.p2.jamUsedRound && !G.p1.jammed && !G.p1.lastJammed && (id === 'KNOX' || id === 'ECHO' || odds.estL >= odds.estB)) {
-            offSteps.push(() => {
-              const i = findIdx('JAMMER'); if (i === -1 || G.p2.jamUsedRound || G.p1.jammed || G.p1.lastJammed) return;
-              G.p2.items.splice(i, 1); G.p2.jamUsedRound = true; G.p1.jammed = true;
-              Audio.sfx('item_cuff'); toast(`${name} used JAM!`, 'err'); pushLog(`${name}: JAM on P1`, 'bad');
-            });
-          }
-        }
-        if (planCoil) {
+        // SURGE also cools a hot rail, so it is worth spending then too.
+        const planSurge = target === 'OPP' && findIdx('SURGE') !== -1 && !G.overclock && !G.forcedOverclock &&
+          G.rail >= SURGE_COST && (worthSurge || hot);
+        if (planSurge) {
           offSteps.push(() => {
-            const i = findIdx('OVERCLOCK'); if (i === -1 || G.overclock || G.forcedOverclock) return;
-            G.p2.items.splice(i, 1); G.overclock = true;
-            Audio.sfx('item_saw'); toast(`${name} armed COIL (2x)!`, 'err'); pushLog(`${name}: COIL armed (2x)`, 'bad');
+            const i = findIdx('SURGE'); if (i === -1 || G.overclock || G.forcedOverclock || G.rail < SURGE_COST) return;
+            G.p2.items.splice(i, 1); G.rail -= SURGE_COST; G.overclock = true;
+            Audio.sfx('item_saw'); toast(`${name} used SURGE (2x)!`, 'err'); pushLog(`${name}: SURGE armed (-${SURGE_COST} RAIL, 2x)`, 'bad');
+          });
+        }
+        // SHUNT right before a sure LIVE at P1: the turn passes and P1 inherits a hot rail.
+        const sureHit = target === 'OPP' && (known === 'LIVE' || odds.sureLive);
+        if (findIdx('SHUNT') !== -1 && (sureHit || (G.p2.fuse && target === 'OPP'))) {
+          offSteps.push(() => {
+            const i = findIdx('SHUNT'); if (i === -1 || G.rail >= RAIL_MAX - 1) return;
+            G.p2.items.splice(i, 1); G.rail = Math.min(RAIL_MAX - 1, G.rail + SHUNT_GAIN);
+            Audio.sfx('item_steal'); toast(`${name} used SHUNT — rail ${G.rail}/${RAIL_MAX}!`, 'err'); pushLog(`${name}: SHUNT (RAIL ${G.rail}/${RAIL_MAX})`, 'bad');
           });
         }
 
@@ -2802,17 +2772,18 @@
     if (it.locked) { toast('Locked by ROBOT rule.', 'err'); return; }
     const cap = G.is2P ? me.maxHp : Math.max(1, me.maxHp - 1);
     if (it.type === 'PATCH' && me.hp >= cap) { toast(G.is2P ? 'Charges full.' : 'CELL caps at max-1 HP.', 'err'); return; }
-    if (it.type === 'HIJACK' && me.stealUsedRound) { toast('STEAL limit: 1 per round.', 'err'); return; }
-    if (it.type === 'HIJACK' && !them.items.some(x => !x.locked && x.type !== 'HIJACK')) { toast('No stealable item (non-STEAL, unlocked).', 'err'); return; }
-    if (it.type === 'JAMMER' && me.jamUsedRound) { toast('JAM limit: 1 per round.', 'err'); return; }
-    if (it.type === 'JAMMER' && (them.jammed || them.lastJammed)) { toast('Cannot stack JAM back-to-back.', 'err'); return; }
-    if (it.type === 'OVERCLOCK' && (G.overclock || G.forcedOverclock)) { toast('COIL 2x is already active.', 'err'); return; }
+    if (it.type === 'SPLICE' && G.chamber.length < 2) { toast('SPLICE needs 2 shells left.', 'err'); return; }
+    if (it.type === 'SURGE' && (G.overclock || G.forcedOverclock)) { toast('SURGE 2x is already active.', 'err'); return; }
+    if (it.type === 'SURGE' && G.rail < SURGE_COST) { toast(`SURGE needs ${SURGE_COST} RAIL charge.`, 'err'); return; }
+    if (it.type === 'GROUND' && G.rail === 0) { toast('Rail is already empty.', 'err'); return; }
+    if (it.type === 'SHUNT' && G.rail >= RAIL_MAX - 1) { toast('Rail is already hot.', 'err'); return; }
+    if (it.type === 'FUSE' && me.fuse) { toast('FUSE is already armed.', 'err'); return; }
     if (it.type === 'DECOY' && (G.turn === 'P1' ? G.decoyForP1 : G.decoyForP2)) { toast('DECOY is already armed.', 'err'); return; }
 
     me.items.splice(idx, 1); vibrate(18);
     clearScanHolo();
     const who = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : 'P2');
-    if (it.type === 'SCANNER' || it.type === 'INVERT') unlockLore(3);
+    if (it.type === 'SCANNER' || it.type === 'SPLICE') unlockLore(3);
 
     if (it.type === 'SCANNER') {
       G.scannedThisTurn = true;
@@ -2835,48 +2806,39 @@
       syncIntelOnReveal(s, wasInv);
       G.invertedTop = false;
       G.p1Baited = false; G.p2Baited = false;
-      chargeRail(1, 'EJECT');
-      addCasing(s === 'LIVE', wasInv); G.lastAction = `${who} USED EJECT → ${s}`; toast(`EJECT: ${s} (+1 RAIL)`, 'good');
-      pushLog(`${who}: EJECT → ${s} (+1 RAIL)`, s === 'LIVE' ? 'bad' : '');
+      addCasing(s === 'LIVE', wasInv); G.lastAction = `${who} USED EJECT → ${s}`; toast(`EJECT: ${s}`, 'good');
+      pushLog(`${who}: EJECT → ${s}`, s === 'LIVE' ? 'bad' : '');
       if (!G.chamber.length) {
         phase = 'RESOLVING';
         render();
         schedule(pace(0.45), () => passTurnAndReload(G.turn, false));
         return;
       }
-    } else if (it.type === 'INVERT') {
+    } else if (it.type === 'SPLICE') {
       if (G.turn === 'P1' && !G.is2P) { stats.habits.flipUsed = (stats.habits.flipUsed || 0) + 1; saveStats(); }
-      G.chamber[0] = G.chamber[0] === 'LIVE' ? 'BLANK' : 'LIVE';
-      applyFlipIntel();
-      chargeRail(1, 'INVERT');
-      G.lastAction = `${who} USED INVERT`; Audio.sfx('item_flip'); toast('INVERT: Top shell inverted (+1 RAIL).', 'good');
-      pushLog(`${who}: INVERT (+1 RAIL)`);
-    } else if (it.type === 'JAMMER') {
-      me.jamUsedRound = true;
-      them.jammed = true; G.lastAction = `${who} USED JAM`; Audio.sfx('item_cuff'); toast('JAM: Opponent skips next turn.', 'good');
-      pushLog(`${who}: JAM`, 'good');
-    } else if (it.type === 'OVERCLOCK') {
-      G.overclock = true; G.lastAction = `${who} USED COIL (2x)`; Audio.sfx('item_saw'); toast('COIL: Next LIVE = 2 DMG.', 'good');
-      pushLog(`${who}: COIL (2x)`, 'bad');
+      [G.chamber[0], G.chamber[1]] = [G.chamber[1], G.chamber[0]];
+      G.p1Baited = false; G.p2Baited = false;
+      G.lastAction = `${who} USED SPLICE`; Audio.sfx('item_flip'); toast('SPLICE: Next two shells swapped.', 'good');
+      pushLog(`${who}: SPLICE`);
+    } else if (it.type === 'SURGE') {
+      G.rail -= SURGE_COST; G.overclock = true;
+      G.lastAction = `${who} USED SURGE (2x)`; Audio.sfx('item_saw'); toast(`SURGE: -${SURGE_COST} RAIL, next LIVE = 2 DMG.`, 'good');
+      pushLog(`${who}: SURGE (-${SURGE_COST} RAIL, 2x)`, 'bad');
+    } else if (it.type === 'GROUND') {
+      G.rail = 0;
+      G.lastAction = `${who} USED GROUND`; Audio.sfx('sweep'); toast('GROUND: Rail drained to 0.', 'good');
+      pushLog(`${who}: GROUND (RAIL → 0)`);
+    } else if (it.type === 'SHUNT') {
+      G.rail = Math.min(RAIL_MAX - 1, G.rail + SHUNT_GAIN);
+      G.lastAction = `${who} USED SHUNT`; Audio.sfx('item_steal'); toast(`SHUNT: Rail pushed to ${G.rail}/${RAIL_MAX}.`, 'good');
+      pushLog(`${who}: SHUNT (RAIL ${G.rail}/${RAIL_MAX})`, 'bad');
+    } else if (it.type === 'FUSE') {
+      me.fuse = true;
+      G.lastAction = `${who} ARMED FUSE`; Audio.sfx('item_cuff'); toast('FUSE armed: your next jolt is absorbed.', 'good');
+      pushLog(`${who}: FUSE armed`, 'good');
     } else if (it.type === 'PATCH') {
       me.hp = Math.min(cap, me.hp + 1); G.lastAction = `${who} USED CELL (+1)`; Audio.sfx('item_smoke'); toast('CELL: +1 charge restored.', 'good');
       pushLog(`${who}: CELL (+1 HP)`, 'good');
-    } else if (it.type === 'SCRAMBLE') {
-      G.invertedTop = false; G.p1Baited = false; G.p2Baited = false;
-      if (G.turn === 'P1') G.decoyForP2 = false; else G.decoyForP1 = false;
-      G.chamber = rerollChamber(G.chamber.length);
-      resetIntelOnMix();
-      chargeRail(-2, 'MIX');
-      G.lastAction = `${who} USED MIX`; Audio.sfx('rack');
-      toast('MIX: Fresh rack rolled, DECOY cleared & -2 RAIL.', 'good');
-      pushLog(`${who}: MIX (-2 RAIL)`);
-    } else if (it.type === 'HIJACK') {
-      me.stealUsedRound = true;
-      const i2 = them.items.findIndex(x => !x.locked && x.type !== 'HIJACK'), stolen = them.items.splice(i2, 1)[0];
-      me.items.push(stolen);
-      chargeRail(1, 'STEAL');
-      G.lastAction = `${who} USED STEAL → ${ITEM_LBL[stolen.type]}`; Audio.sfx('item_steal'); toast(`STEAL: ${ITEM_LBL[stolen.type]} (+1 RAIL)`, 'good');
-      pushLog(`${who}: STEAL → ${ITEM_LBL[stolen.type]} (+1 RAIL)`, 'good');
     } else if (it.type === 'DECOY') {
       if (G.turn === 'P1' && !G.is2P) { stats.habits.decoyUsed = (stats.habits.decoyUsed || 0) + 1; saveStats(); }
       if (G.turn === 'P1') G.decoyForP1 = true; else G.decoyForP2 = true;
@@ -2945,10 +2907,10 @@
       syncIntelOnReveal(shell, wasInverted);
       G.invertedTop = false;
       const mult = (G.overclock || G.forcedOverclock) ? 2 : 1;
-      const railOverload = shell === 'LIVE' && G.rail >= RAIL_MAX;
-      const dmg = shell === 'LIVE' ? Math.min(MAX_SHOT_DMG, mult + (railOverload ? 1 : 0)) : 0;
-      if (railOverload) G.rail = 0;
-      G.overclock = false; gun.recoil = 1;
+      const dmg = shell === 'LIVE' ? Math.min(MAX_SHOT_DMG, mult) : 0;
+      // SURGE stays armed until a LIVE shell is fired, whoever fires it.
+      if (shell === 'LIVE') G.overclock = false;
+      gun.recoil = 1;
       spawnSmoke(shell === 'LIVE');
 
       if (shooter === 'P1' && !G.is2P) {
@@ -2964,12 +2926,8 @@
 
       if (shell === 'LIVE') {
         gun.flash = 1; gun.flashCol = dmg === 2 ? '#ff5470' : '#f5c35e';
-        hitStop = railOverload ? 0.15 : (dmg >= 2 ? 0.11 : 0.06);
-        Audio.sfx(railOverload ? 'overload' : (dmg >= 2 ? 'live2x' : 'live')); vibrate(railOverload ? [80, 35, 110] : [55, 35, 85]);
-        if (railOverload) {
-          showBanner('⚡ RAIL OVERLOAD!', 1050);
-          logTurningPoint(5, `R${G.rounds} T${G.turns}: ${who} triggered RAIL OVERLOAD (${dmg} DMG)!`);
-        }
+        hitStop = dmg >= 2 ? 0.11 : 0.06;
+        Audio.sfx(dmg >= 2 ? 'live2x' : 'live'); vibrate([55, 35, 85]);
         if ((G.p1.hp <= 1 || G.p2.hp <= 1) && G.fxRng() < 0.45) Audio.sfx('thunder');
         const victim = isSelf ? (shooter === 'P1' ? G.p1 : G.p2) : (shooter === 'P1' ? G.p2 : G.p1);
         $('flashFx').classList.add(victim === G.p1 && !G.is2P ? 'hurt' : 'hit');
@@ -2980,14 +2938,19 @@
         if (victim.hp === 1) logTurningPoint(2, `R${G.rounds} T${G.turns}: ${who} pushed duel to 1-HP brink.`);
         updateBark(victim === G.p1 ? 'hit_p1' : 'hit_opp');
         drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', G.is2P || victim === G.p2);
-        G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • LIVE (-${dmg})${railOverload ? ' [OVERLOAD]' : ''}`;
-        toastMsg = railOverload ? `⚡ RAIL OVERLOAD! -${dmg} charge` : `LIVE! -${dmg} charge`;
+        G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • LIVE (-${dmg})`;
+        toastMsg = `LIVE! -${dmg} charge`;
         toastKind = 'err';
         pushLog(G.lastAction, 'bad');
       } else {
         gun.flash = 0.4; gun.flashCol = '#54c6ff'; Audio.sfx('blank'); vibrate(30);
-        chargeRail(1, 'BLANK');
-        if (isSelf && shooter === 'P1' && !G.is2P) {
+        const jolt = chargeRail(1, 'BLANK', shooter);
+        if (jolt === 'jolt') {
+          toastMsg = `⚡ BLANK FILLED THE RAIL — ${who} JOLTED -${JOLT_DMG}`;
+          toastKind = 'err';
+        } else if (jolt === 'fused') {
+          toastMsg = 'BLANK FILLED THE RAIL — FUSE BLOWN';
+        } else if (isSelf && shooter === 'P1' && !G.is2P) {
           if (G.p1.hp === 1 && !G.scannedThisTurn && !G.lastStandUsed) {
             G.lastStandUsed = true;
             let bonusTxt = '+30 CR';
@@ -3010,6 +2973,7 @@
         } else {
           toastMsg = isSelf ? 'BLANK — KEEP TURN' : 'BLANK — TURN PASSED';
         }
+        if (jolt) toastMsg += isSelf ? ' · KEEP TURN' : ' · TURN PASSED';
         updateBark(shooter === 'P1' ? (isSelf ? 'blank_self_p1' : 'blank_opp_p1') : 'deal_low');
         G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • BLANK` + (isSelf ? ' (KEPT)' : '');
         pushLog(G.lastAction, isSelf ? 'good' : '');
@@ -3144,8 +3108,11 @@
 
     // Diegetic tell badges paired with canvas visuals
     const tells = [];
-    if (G.twist) tells.push(`<span class="tell-chip">${G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x COIL'}</span>`);
-    tells.push(`<span class="tell-chip rail${G.rail >= RAIL_MAX ? ' hot' : ''}">RAIL ${G.rail}/${RAIL_MAX}${G.rail >= RAIL_MAX ? ' ⚡+1' : ''}</span>`);
+    if (G.twist) tells.push(`<span class="tell-chip">${G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x SURGE'}</span>`);
+    const railHotNow = G.rail >= RAIL_MAX - 1;
+    tells.push(`<span class="tell-chip rail${railHotNow ? ' hot' : ''}">RAIL ${G.rail}/${RAIL_MAX}${railHotNow ? ' ⚡ NEXT BLANK JOLTS' : ''}</span>`);
+    if (G.p1.fuse) tells.push(`<span class="tell-chip">FUSE: ${G.is2P ? 'P1' : 'YOU'}</span>`);
+    if (G.p2.fuse) tells.push(`<span class="tell-chip">FUSE: ${G.is2P ? 'P2' : G.oppDef.name}</span>`);
     const myDecoy = G.turn === 'P1' ? G.decoyForP1 : G.decoyForP2;
     if (G.is2P) {
       if (phase === 'TURN' && myDecoy) tells.push('<span class="tell-chip">YOUR DECOY SET</span>');
@@ -3154,7 +3121,7 @@
       if (G.decoyForP1) tells.push('<span class="tell-chip">YOUR DECOY SET</span>');
     }
     if (G.invertedTop) tells.push(`<span class="tell-chip flip">TOP INVERTED</span>`);
-    if (G.overclock || G.forcedOverclock) tells.push(`<span class="tell-chip saw">2x COIL HOT</span>`);
+    if (G.overclock || G.forcedOverclock) tells.push(`<span class="tell-chip saw">2x SURGE ARMED</span>`);
     $('tellRow').innerHTML = tells.join('');
 
     $('oppPips').innerHTML = Array.from({ length: them.maxHp }, (_, i) => `<span class="bat ${i < them.hp ? 'opp-on' : ''}">${i < them.hp ? '⚡' : ''}</span>`).join('');
@@ -3222,14 +3189,14 @@
     }
 
     const hot = G.overclock || G.forcedOverclock;
-    const railHot = G.rail >= RAIL_MAX;
-    const curDmg = (hot ? 2 : 1) + (railHot ? 1 : 0);
+    const joltNext = G.rail >= RAIL_MAX - 1 && !me.fuse;
+    const curDmg = Math.min(MAX_SHOT_DMG, hot ? 2 : 1);
     const lowHpEl = $('lowHpFx');
     const showLowHp = Boolean(phase !== 'HOME' && phase !== 'GAMEOVER' && me.hp === 1 && !(G.is2P && (phase === 'CURTAIN' || hide1v1Hand)));
     if (lowHpEl) { lowHpEl.classList.toggle('on', showLowHp); lowHpEl.classList.toggle('still', showLowHp && prefs.reducedMotion); }
     $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : `SHOOT ${seatThem}`;
-    $('subOpp').textContent = curDmg > 1 ? `LIVE = ${curDmg} DMG${railHot ? ' ⚡' : '!'}` : 'LIVE = 1 DMG';
-    $('subSelf').textContent = curDmg > 1 ? `LIVE = ${curDmg} DMG${railHot ? ' ⚡' : '!'}` : 'BLANK = KEEP TURN';
+    $('subOpp').textContent = joltNext ? `BLANK = JOLT YOU ⚡` : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'LIVE = 1 DMG');
+    $('subSelf').textContent = joltNext ? 'BLANK = JOLT + KEEP ⚡' : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'BLANK = KEEP TURN');
   }
 
   function cancelHold(pointerId = null, firing = false) {
@@ -3370,8 +3337,8 @@
 
   const TUT_STEPS = [
     { t: 'QUICK BRIEFING · 1/3', b: '<b>CHAMBER &amp; TRIGGERS:</b> Every rack loads 3–6 shells (at least 1 LIVE &amp; 1 BLANK). <b>SHOOT RIVAL</b> to deal damage; <b>SHOOT SELF</b> on a BLANK to keep your turn. Hold trigger 0.4s to fire, or toggle <b>HOLD → TAP</b>.' },
-    { t: 'QUICK BRIEFING · 2/3', b: '<b>ITEMS &amp; TELLS:</b> Tap an item to use it (hold or right-click to inspect). <b>SCAN</b> peeks, <b>EJECT</b> clears, <b>INVERT</b> flips top shell, <b>JAM</b> skips opponent (1/round), <b>COIL</b> boosts next LIVE to 2 DMG, <b>STEAL</b> grabs 1 non-STEAL item (1/round), <b>DECOY</b> corrupts enemy scans.' },
-    { t: 'QUICK BRIEFING · 3/3', b: '<b>SHARED ARC RAIL (0/4):</b> Both players share the energy bar on the table. <b>+1</b> on BLANK shots, EJECT, INVERT, or STEAL. <b>MIX</b> vents <b>-2</b>. At <b>4/4</b>, the next LIVE shell triggers <b>OVERLOAD (+1 DMG, max 2 DMG per shot)</b>!' }
+    { t: 'QUICK BRIEFING · 2/3', b: '<b>ITEMS &amp; TELLS:</b> Tap an item to use it (hold or right-click to inspect). <b>SCAN</b> peeks, <b>EJECT</b> clears the top shell, <b>CELL</b> heals, <b>SPLICE</b> swaps the next two shells, <b>DECOY</b> corrupts enemy scans. Rail items come later: <b>GROUND</b>, <b>SURGE</b>, <b>SHUNT</b>, <b>FUSE</b>.' },
+    { t: 'QUICK BRIEFING · 3/3', b: '<b>HOT RAIL (0/4):</b> You share the energy rail on the table. Every <b>BLANK</b> fired adds <b>+1</b>, whoever fires it. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1 HP)</b>. At <b>3/4</b> a blank hurts you, so the safe self-shot is gone: watch the rail before you pull.' }
   ];
   function launchSoloNow() {
     const startItems = [];
@@ -3445,7 +3412,7 @@
   });
   $('btnRecHome').addEventListener('click', goHome);
   $('btnCopyRec').addEventListener('click', () => {
-    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v15.3'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v16.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
     const done = () => {
       $('btnCopyRec').textContent = 'COPIED ✓';
       if (copyBtnTimer) clearTimeout(copyBtnTimer);
