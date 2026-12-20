@@ -177,14 +177,17 @@ test('beating the boss wins the run with the campaign bonus', async () => {
     const rest = run.map[6][0];
     run.at = rest.id; run.visited = [rest.id];
     C.enter('BOSS');
+    const intro = document.getElementById('choiceTitle').textContent;
+    [...document.querySelectorAll('#choiceOpts .choice-opt')].find((b) => /SIT DOWN/.test(b.textContent)).click();
     const G = T.cb.G;
-    const boss = { hp: G.p2.maxHp, stage: G.stage, twist: G.twist, tag: G.sectorTag };
+    const def = T.cb.BOSSES[G.boss];
+    const boss = { hp: G.p2.maxHp, stage: G.stage === def.stage, twist: G.twist, tag: G.sectorTag, name: G.oppDef.name === def.name, intro: intro === `BOSS · ${def.name}` };
     G.runCr = 100; G.p2.hp = 0;
     T.cb.endMatch(true);
     return { boss, run: C.run, bank: T.cb.stats.bank, wins: T.cb.stats.wins - wins, stamp: document.getElementById('recStamp').textContent,
       rows: document.getElementById('recRows').textContent, bonus: T.cb.campaignConsts.CAMPAIGN_WIN_BONUS };
   });
-  assert.deepEqual(r.boss, { hp: 6, stage: 'CLUB', twist: 'BLIND_MANIFEST', tag: 'FLOOR 8/8 · BOSS' });
+  assert.deepEqual(r.boss, { hp: 6, stage: true, twist: null, tag: 'FLOOR 8/8 · BOSS', name: true, intro: true });
   assert.equal(r.run, null);
   assert.equal(r.bank, 100 + r.bonus);
   assert.equal(r.wins, 1);

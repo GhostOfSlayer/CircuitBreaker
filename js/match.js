@@ -180,7 +180,10 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     if (cfg.is2P && !keepSeries) { series = { p1: 0, p2: 0 }; swapped1v1 = false; }
   }
   lastConfig = Object.assign({}, cfg);
-  const opp = OPPONENTS[cfg.oppId] || OPPONENTS.VEX_CAUTIOUS;
+  const boss = (!cfg.is2P && cfg.boss && BOSSES[cfg.boss]) || null;
+  const baseOpp = OPPONENTS[boss ? boss.oppId : cfg.oppId] || OPPONENTS.VEX_CAUTIOUS;
+  // A boss keeps its rival's AI, voice and portrait (same id) under its own name.
+  const opp = boss ? Object.assign({}, baseOpp, { name: boss.name, tag: `BOSS · ${boss.rule}` }) : baseOpp;
   const maxHp = cfg.hp || (cfg.is2P ? 4 : opp.hp);
   // Campaign runs keep their own max HP; every other mode shares one value.
   const p1Max = cfg.p1MaxHp || maxHp;
@@ -193,7 +196,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     carriedItems.forEach(x => { if (x.type === 'SURGE') { x.type = 'SCANNER'; convertedSaws++; } });
   }
   const mem = stats.mem[opp.id];
-  const bark = cfg.is2P ? 'Local 1v1 party duel.' : (mem === 'loss' ? 'Back so soon? Same chamber.' : (mem === 'win' ? 'Lucky click last time.' : 'Bench armed. Steady iron.'));
+  const bark = boss ? boss.intro : cfg.is2P ? 'Local 1v1 party duel.' : (mem === 'loss' ? 'Back so soon? Same chamber.' : (mem === 'win' ? 'Lucky click last time.' : 'Bench armed. Steady iron.'));
 
   G = {
     mode: cfg.mode, is2P: !!cfg.is2P, stage: cfg.stage, oppDef: opp,
@@ -211,6 +214,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     turnGraceUsed: 0,
     pendingCurtainAfterDeal: false,
     campaignNode: cfg.campaignNode || null,
+    boss: boss ? boss.id : null, bossArmor: 0,
     p1: { hp: p1Hp, maxHp: p1Max, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
     p2: { hp: maxHp, maxHp, items: [], fuse: false, jammed: false, lastJammed: false },
     rail: 0,
@@ -237,9 +241,25 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     // Shown on the player's first turn (dealRound() clears toasts before the manifest).
     G.introMsg = `NEW: ${names} · hold an item to inspect`;
   }
+  if (boss) {
+    pushLog(`BOSS: ${boss.name} — ${boss.desc}`, 'bad');
+    G.introMsg = `BOSS RULE · ${boss.short}`;
+  }
   // A campaign duel cannot be restarted (that would undo a loss); exit keeps the run.
   $('btnRestart').classList.toggle('hidden', cfg.mode === 'CAMPAIGN');
   showScreen('gameScreen'); Audio.play(G.stage); drawFace('idle'); dealRound();
+}
+
+// Boss rules that trigger on every reload (dealRound).
+function applyBossReload() {
+  if (!G || !G.boss) return;
+  if (G.boss === 'WARDEN') {
+    if (!G.bossArmor) pushLog('WARDEN: plate restored.', 'bad');
+    G.bossArmor = 1;
+  } else if (G.boss === 'OVERSEER') {
+    if (G.rail !== BOSS_HOT_HOUSE_RAIL) pushLog(`HOT HOUSE: rail set to ${BOSS_HOT_HOUSE_RAIL}/${RAIL_MAX}.`, 'bad');
+    G.rail = BOSS_HOT_HOUSE_RAIL;
+  }
 }
 
 function logTurningPoint(priority, text) {
@@ -322,6 +342,7 @@ function dealRound() {
   while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
   for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(cRng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
   G.chamber = arr; G.overclock = false;
+  applyBossReload();
 
   for (let i = 0; i < 2; i++) {
     if (G.p1.items.length < 6) G.p1.items.push({ type: rollItem(G.p1), locked: false });

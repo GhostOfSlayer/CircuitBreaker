@@ -102,6 +102,25 @@ function buyPerk(id) {
   return true;
 }
 
+// Campaign bosses. Each keeps a rival's AI and portrait but plays by one rule of its own
+// (applied in match.js / actions.js wherever G.boss is checked).
+const BOSSES = {
+  WARDEN:   { id: 'WARDEN',   name: 'WARDEN',   oppId: 'KNOX',     stage: 'STD',    hp: 6, rule: 'PLATED',
+    short: 'PLATED: the first LIVE that hits it each round is blocked.',
+    desc: 'The first LIVE shell that hits the Warden each round is blocked by its plate (0 damage). Strip the plate with a cheap shot, then hit for real.',
+    intro: 'Plate up. Come and dent it.' },
+  MIMIC:    { id: 'MIMIC',    name: 'MIMIC',    oppId: 'ECHO',     stage: 'MIRAGE', hp: 6, rule: 'MIRROR',
+    short: 'MIRROR: copies every item you use.',
+    desc: 'Every item you use, the Mimic copies into its own tray while it has room. Use items when its tray is full, or win with fewer of them.',
+    intro: 'Show me your tools. I will keep a copy.' },
+  OVERSEER: { id: 'OVERSEER', name: 'OVERSEER', oppId: 'VEX_CALC', stage: 'STD',    hp: 6, rule: 'HOT HOUSE',
+    short: 'HOT HOUSE: every reload sets the rail to 2/4.',
+    desc: 'Every time the chamber reloads, the rail is set to 2/4, so two blanks jolt someone. GROUND and FUSE matter more than ever.',
+    intro: 'The house runs hot. Mind the rail.' }
+};
+const BOSS_IDS = Object.keys(BOSSES);
+const BOSS_HOT_HOUSE_RAIL = 2;
+
 const IRON_STAGES = [
   { idx: 0, stage: 'ROBOT',  oppId: 'VEX_CALC', hp: 5, label: 'IRON 1/4', twist: null, mercyNext: 1 },
   { idx: 1, stage: 'FREQ',   oppId: 'MIRA',     hp: 5, label: 'IRON 2/4', twist: null, mercyNext: 1 },

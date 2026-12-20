@@ -41,7 +41,7 @@ function campaignPool(floor) {
 
 function campaignFight(floor, type, rng) {
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
-  if (type === 'BOSS') return { oppId: pick(['KNOX', 'VEX_CALC']), stage: 'CLUB', hp: 6, twist: 'BLIND_MANIFEST' };
+  if (type === 'BOSS') { const b = BOSSES[pick(BOSS_IDS)]; return { boss: b.id, oppId: b.oppId, stage: b.stage, hp: b.hp, twist: null }; }
   if (type === 'ELITE') {
     return floor < 4
       ? { oppId: pick(['VEX_GAMBLER', 'MIRA', 'KNOX']), stage: pick(['MIRAGE', 'FREQ']), hp: 4, twist: null }
@@ -168,6 +168,12 @@ const CAMPAIGN_EVENTS = [
 ];
 
 // Adds items to the run tray up to its size; returns the labels that fit.
+// The boss on a map node. Runs saved before bosses had rules only stored the rival.
+function campaignBossOf(n) {
+  if (n.boss && BOSSES[n.boss]) return BOSSES[n.boss];
+  return BOSSES[{ KNOX: 'WARDEN', VEX_CALC: 'OVERSEER', ECHO: 'MIMIC' }[n.oppId]] || BOSSES.WARDEN;
+}
+
 function campaignAddItems(run, types) {
   const got = [];
   for (const t of types) {
@@ -243,6 +249,7 @@ const Campaign = {
     const n = this.node(id);
     if (!r || !n || !this.available().some((x) => x.id === id)) return false;
     Audio.sfx('card');
+    if (n.type === 'BOSS') { this.openBossIntro(n); return true; }
     if (FIGHT_TYPES.includes(n.type)) { this.startFight(n); return true; }
     if (n.type === 'SHOP') this.openShop(n);
     else if (n.type === 'REST') this.openRest(n);
@@ -263,13 +270,27 @@ const Campaign = {
     r.seen = [...r.seen, ...newItems];
     this.save();
     const t = NODE_TYPES[n.type];
+    const boss = n.type === 'BOSS' ? campaignBossOf(n) : null;
     const cfg = {
-      mode: 'CAMPAIGN', stage: n.stage, oppId: n.oppId, hp: n.hp, p1MaxHp: r.maxHp,
+      mode: 'CAMPAIGN', stage: boss ? boss.stage : n.stage, oppId: boss ? boss.oppId : n.oppId, hp: boss ? boss.hp : n.hp, p1MaxHp: r.maxHp,
       sectorIndex: n.floor, sectorTag: `FLOOR ${n.floor + 1}/${CAMPAIGN_FLOORS}${n.type === 'DUEL' ? '' : ' · ' + t.label}`,
-      twist: n.twist || null, itemPool: pool === ITEMS ? null : pool, newItems, campaignNode: n.id
+      twist: boss ? null : (n.twist || null), itemPool: pool === ITEMS ? null : pool, newItems, campaignNode: n.id, boss: boss ? boss.id : null
     };
     const carry = Object.assign({ p1Hp: r.hp, p1Items: r.items.map((type) => ({ type })), runCr: r.cr }, r.tally);
     startMatch(cfg, false, carry);
+  },
+  // The boss shows its rule before you sit down, so you can plan around it.
+  openBossIntro(n) {
+    const b = campaignBossOf(n);
+    const r = this.run;
+    showChoice({
+      title: `BOSS · ${b.name}`,
+      text: `<b>${b.rule}</b> — ${escapeHtml(b.desc)}<br><br>${b.hp} HP · You: HP ${r.hp}/${r.maxHp} · tray ${r.items.length}/${CAMPAIGN_TRAY}.`,
+      options: [
+        { label: 'SIT DOWN', sub: 'Start the boss duel', kind: 'rose', fn: () => { closeModal('choiceModal'); this.startFight(n); } },
+        { label: 'NOT YET', kind: 'cyan', fn: () => closeModal('choiceModal') }
+      ]
+    });
   },
   isBossFight() { return Boolean(G && G.mode === 'CAMPAIGN' && G.campaignNode === 'BOSS'); },
 
@@ -412,14 +433,15 @@ const Campaign = {
     const nodesHtml = this.nodes().map((n) => {
       const t = NODE_TYPES[n.type];
       const state = r.visited.includes(n.id) ? 'done' : (avail.has(n.id) ? 'open' : 'locked');
-      const who = FIGHT_TYPES.includes(n.type) ? OPPONENTS[n.oppId].name : t.label;
+      const who = n.type === 'BOSS' ? campaignBossOf(n).name : (FIGHT_TYPES.includes(n.type) ? OPPONENTS[n.oppId].name : t.label);
       const aria = `${t.label}${FIGHT_TYPES.includes(n.type) ? ' vs ' + who : ''}, floor ${n.floor + 1}${state === 'open' ? ', available' : (state === 'done' ? ', cleared' : '')}`;
-      return `<button type="button" class="map-node t-${n.type.toLowerCase()} ${state}${n.id === r.at ? ' here' : ''}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(t.desc)}"><span class="mn-ico">${t.icon}</span><span class="mn-lbl">${who}</span></button>`;
+      return `<button type="button" class="map-node t-${n.type.toLowerCase()} ${state}${n.id === r.at ? ' here' : ''}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(n.type === 'BOSS' ? campaignBossOf(n).short : t.desc)}"><span class="mn-ico">${t.icon}</span><span class="mn-lbl">${who}</span></button>`;
     }).join('');
     $('mapBoard').classList.toggle('still', Boolean(prefs.reducedMotion));
     $('mapBoard').innerHTML = `<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodesHtml}`;
     $('mapBoard').querySelectorAll('.map-node.open').forEach((b) => b.addEventListener('click', () => this.enter(b.dataset.node)));
-    $('mapHint').textContent = r.pending ? 'Your last duel was interrupted. Tap it to sit back down.' : 'Tap a glowing node to move. Paths only go up.';
+    const boss = campaignBossOf(r.map[CAMPAIGN_FLOORS - 1][0]);
+    $('mapHint').textContent = r.pending ? 'Your last duel was interrupted. Tap it to sit back down.' : `Boss: ${boss.name} · ${boss.short}`;
     const first = $('mapBoard').querySelector('.map-node.open');
     if (first && first.scrollIntoView) { try { first.scrollIntoView({ block: 'center' }); } catch {} }
   }
