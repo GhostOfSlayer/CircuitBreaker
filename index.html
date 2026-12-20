@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0c0914" />
+<meta name="description" content="CIRCUIT BREAKER — A neo-noir turn-based tactical chamber duel with Shared Energy Rail, Solo ladder, Ironman, Daily contracts, and local 1v1." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" id="cbManifestLink" href="./manifest.json" />
+<link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<title>CIRCUIT BREAKER v15.0 — Director's Cut</title>
+<style>
+  :root {
+    --bg0: #0c0914;
+    --bg1: #161024;
+    --panel: rgba(20, 14, 34, 0.96);
+    --border: rgba(102, 185, 255, 0.30);
+    --border-hi: rgba(102, 185, 255, 0.62);
+    --cyan: #54c6ff;
+    --cyan-hi: #b5e8ff;
+    --magenta: #cf4fb5;
+    --rose: #ff5470;
+    --amber: #f5c35e;
+    --text: #f3effa;
+    --muted: #c9c0db;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--bg0); color: var(--text); font-family: var(--font-mono);
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+  button {
+    font-family: inherit; color: inherit; background: none; border: none; padding: 0;
+    cursor: pointer; touch-action: manipulation;
+  }
+  button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  button:disabled, [aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 95; opacity: 0.11;
+    background:
+      repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at 50% 45%, transparent 56%, rgba(8,5,14,0.82) 100%);
+  }
+  .flash-fx {
+    position: fixed; inset: 0; pointer-events: none; z-index: 92; opacity: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(245,195,94,0.72), rgba(255,84,112,0.40) 54%, transparent 100%);
+    transition: opacity 0.16s ease-out;
+  }
+  .flash-fx.telegraph { opacity: 0.36; transition: opacity 0.04s linear; }
+  .flash-fx.hit { opacity: 1; transition: opacity 0.02s linear; }
+  .low-hp-fx {
+    position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(255,84,112,0.52) 100%);
+    transition: opacity 0.25s ease;
+  }
+  .low-hp-fx.on { opacity: 0.72; animation: lowHpPulse 1.15s ease-in-out infinite; }
+  .low-hp-fx.on.still { animation: none; opacity: 0.45; }
+  @keyframes lowHpPulse {
+    0%, 100% { opacity: 0.24; }
+    50% { opacity: 0.86; }
+  }
+
+  .shell-frame {
+    width: 100%; height: 100vh; height: 100dvh;
+    display: flex; align-items: stretch; justify-content: center;
+    background: radial-gradient(circle at 50% 25%, #1c1330 0%, #09060f 70%);
+  }
+  .app {
+    position: relative; width: 100%; max-width: 480px; height: 100vh; height: 100dvh;
+    overflow: hidden; background: var(--bg1); box-shadow: 0 0 64px rgba(0,0,0,0.94);
+    flex-shrink: 0;
+  }
+  .app.shake { animation: appShake 0.24s ease; }
+  @keyframes appShake {
+    0%, 100% { transform: translate(0,0); }
+    20% { transform: translate(-5px, 2px); }
+    45% { transform: translate(5px, -2px); }
+    70% { transform: translate(-3px, 1px); }
+  }
+
+  /* WIDESCREEN SIDE RAIL (desktop/tablet landscape only) */
+  .side-rail {
+    display: none; width: 256px; margin-left: 14px; padding: 16px 14px;
+    flex-direction: column; gap: 10px;
+    background: rgba(16, 11, 28, 0.92); border: 1px solid var(--border);
+    border-radius: 12px; align-self: center; max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+  .rail-title { font-family: var(--font-ui); font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: var(--amber); }
+  .rail-card {
+    padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: rgba(10, 7, 18, 0.85); font-size: 11px; line-height: 1.45; color: var(--muted);
+  }
+  .rail-log { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
+  .log-line {
+    font-size: 11px; padding: 4px 6px; border-radius: 4px; line-height: 1.3;
+    background: rgba(24, 16, 40, 0.72); border-left: 2px solid var(--cyan); color: var(--text);
+  }
+  .log-line.bad { border-left-color: var(--rose); color: #ffd4dc; }
+  .log-line.good { border-left-color: var(--amber); color: #ffe8b0; }
+  .kbd {
+    display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 11px; font-weight: 800;
+    border: 1px solid var(--border-hi); background: #1d1430; color: var(--cyan-hi);
+  }
+  @media (min-width: 900px) {
+    .shell-frame { padding: 12px; align-items: center; }
+    .app { height: calc(100dvh - 24px); max-height: 920px; border-radius: 14px; border: 1px solid var(--border-hi); }
+    .side-rail { display: flex; }
+  }
+
+  .screen { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* HOME SCREEN */
+  #homeScreen { background: var(--bg0); }
+  #homeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .home-scroll {
+    position: relative; z-index: 2; flex: 1; overflow-y: auto;
+    padding: max(14px, var(--safe-t)) max(12px, var(--safe-r)) max(24px, var(--safe-b)) max(12px, var(--safe-l));
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .brand {
+    padding: 13px 12px; border-radius: 10px;
+    background: linear-gradient(160deg, rgba(44,24,62,0.95), rgba(14,10,24,0.97));
+    border: 1px solid var(--border-hi); box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px;
+    border: 1px solid rgba(245,195,94,0.65); background: rgba(245,195,94,0.16); color: var(--amber); white-space: nowrap;
+  }
+  .badge.cyan { border-color: rgba(84,198,255,0.6); background: rgba(84,198,255,0.14); color: var(--cyan-hi); }
+  .home-title {
+    margin: 0; font-family: var(--font-ui); font-size: 26px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.05;
+    color: #fff; text-shadow: 0 0 18px rgba(207,79,181,0.68);
+  }
+  .home-sub { margin: 4px 0 0; font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); font-weight: 700; }
+  .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 10px; }
+  .stat-box { background: rgba(12,9,20,0.9); border: 1px solid var(--border); border-radius: 6px; padding: 5px 2px; text-align: center; }
+  .stat-val { font-size: 13px; font-weight: 900; color: var(--amber); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 0.02em; }
+
+  .mode-card {
+    width: 100%; text-align: left; padding: 10px 11px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(36,24,56,0.93), rgba(18,12,28,0.97));
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+  .mode-card:active { transform: scale(0.99); }
+  .mode-card.primary { border-color: rgba(245,195,94,0.75); background: linear-gradient(180deg, rgba(64,30,68,0.96), rgba(20,12,30,0.98)); }
+  .mode-title { font-family: var(--font-ui); font-size: 12.5px; font-weight: 900; letter-spacing: 0.06em; color: #fff; }
+  .mode-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .mode-pill {
+    font-size: 11px; font-weight: 800; padding: 3px 6px; border-radius: 4px; white-space: nowrap; flex-shrink: 0;
+    border: 1px solid var(--border-hi); color: var(--cyan-hi); background: rgba(84,198,255,0.14);
+  }
+  .mode-pill.rose { border-color: rgba(255,84,112,0.65); color: #ffc8d2; background: rgba(255,84,112,0.18); }
+  .mode-pill.amber { border-color: rgba(245,195,94,0.65); color: var(--amber); background: rgba(245,195,94,0.16); }
+
+  .drawer {
+    display: none; flex-direction: column; gap: 8px; padding: 10px;
+    border-radius: 8px; border: 1px solid var(--amber); background: rgba(12,9,20,0.97);
+  }
+  .drawer.open { display: flex; }
+  .drawer-lbl { font-size: 11px; font-weight: 900; letter-spacing: 0.1em; color: var(--amber); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    padding: 6px 8px; border-radius: 5px; font-size: 11px; font-weight: 800;
+    border: 1px solid var(--border); background: #1d142c; color: var(--muted);
+  }
+  .chip.on { border-color: var(--cyan); background: rgba(84,198,255,0.22); color: #fff; }
+  .chip.amber.on { border-color: var(--amber); background: rgba(245,195,94,0.22); color: var(--amber); }
+
+  .opp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .opp-pick {
+    text-align: left; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--border); background: #1d142c;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .opp-pick.on { border-color: var(--amber); background: rgba(245,195,94,0.16); }
+  .opp-pick strong { font-size: 11px; color: #fff; }
+  .opp-pick span { font-size: 11px; color: var(--muted); }
+
+  .btn-main {
+    width: 100%; padding: 10px; border-radius: 6px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+    border: 1px solid var(--border-hi); background: rgba(40,28,62,0.92); color: #fff; text-align: center;
+  }
+  .btn-main.amber { border-color: var(--amber); background: rgba(245,195,94,0.18); color: var(--amber); }
+  .btn-main.cyan { border-color: var(--cyan); background: rgba(84,198,255,0.18); color: var(--cyan-hi); }
+  .btn-main.rose { border-color: var(--rose); background: rgba(255,84,112,0.18); color: #ffc6d0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .credit-note {
+    font-size: 11px; color: var(--muted); text-align: center; line-height: 1.35;
+    padding: 4px 6px; border-top: 1px solid rgba(102,185,255,0.16);
+  }
+
+  /* GAME SCREEN */
+  #gameScreen { background: #0c0914; }
+  .scene-wrap { position: relative; flex: 1 1 auto; min-height: 225px; width: 100%; overflow: hidden; background: #0c0914; }
+  #arenaCanvas { width: 100%; height: 100%; display: block; }
+
+  .hud-top {
+    position: absolute; top: max(16px, calc(var(--safe-t) + 12px)); left: max(8px, var(--safe-l)); right: max(8px, var(--safe-r)); z-index: 6;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none;
+  }
+  .hud-top > * { pointer-events: auto; }
+  .dealer-card {
+    display: flex; align-items: center; gap: 7px; padding: 5px 8px 5px 5px;
+    background: rgba(14, 10, 26, 0.90); border: 1.5px solid var(--opp-accent, var(--magenta));
+    border-radius: 8px; box-shadow: 0 0 14px rgba(207,79,181,0.28);
+    flex: 1 1 auto; max-width: calc(100% - 178px); min-width: 0;
+  }
+  .portrait-box {
+    width: 46px; height: 46px; flex-shrink: 0; border-radius: 6px;
+    background: radial-gradient(circle at 50% 35%, #2b1d45, #0e0a18);
+    border: 1.5px solid var(--opp-accent, var(--cyan)); display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .portrait-box.corrupt { border-color: var(--amber); box-shadow: 0 0 12px rgba(245,195,94,0.85); }
+  .portrait-box.desperate { animation: crtJitter 0.16s steps(2, end) infinite; border-color: var(--rose); }
+  .portrait-box.hit-recoil { animation: hitRecoil 0.18s ease; }
+  @keyframes crtJitter {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(1px, -0.5px); }
+    100% { transform: translate(-1px, 0.5px); }
+  }
+  @keyframes hitRecoil {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-3px) scale(0.94); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .dealer-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .dealer-name { font-family: var(--font-ui); font-size: 11px; font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dealer-bark {
+    font-size: 11px; line-height: 1.25; color: var(--muted); max-width: 100%;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+
+  .bat-row { display: inline-flex; gap: 3px; align-items: center; }
+  .bat {
+    position: relative; width: 13px; height: 17px; border-radius: 2px;
+    background: rgba(12, 9, 20, 0.9); border: 1.5px solid rgba(155, 180, 232, 0.34);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; color: transparent;
+  }
+  .bat::before {
+    content: ''; position: absolute; top: -3px; left: 3px; right: 3px; height: 2px;
+    background: rgba(155, 180, 232, 0.45); border-radius: 1px 1px 0 0;
+  }
+  .bat.opp-on { background: linear-gradient(180deg, #c92447, #8a1230); border-color: #ffb8c5; color: #fff; box-shadow: 0 0 8px rgba(255, 84, 112, 0.55); }
+  .bat.p1-on { background: linear-gradient(180deg, #6af7b6, #2cc87f); border-color: #b8ffdc; color: #0b1c14; box-shadow: 0 0 8px rgba(66, 230, 149, 0.45); }
+  .bat.p1-low { background: linear-gradient(180deg, #c92447, #8a1230); border-color: #ffb8c5; color: #fff; box-shadow: 0 0 10px rgba(255, 84, 112, 0.8); }
+
+  .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .ico-row { display: flex; gap: 4px; }
+  .ico-btn {
+    width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 6px; border: 1.5px solid var(--border-hi);
+    background: rgba(18, 12, 32, 0.92); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: var(--cyan-hi);
+  }
+  @media (max-width: 390px) {
+    .ico-btn { width: 38px; height: 38px; min-width: 38px; min-height: 38px; font-size: 13px; }
+    .dealer-card { max-width: calc(100% - 168px); }
+  }
+  .m-head .ico-btn { width: 38px; height: 38px; }
+  .ico-btn.muted { border-color: var(--rose); color: var(--rose); }
+  .tally-box {
+    background: rgba(14, 10, 26, 0.92); border: 1.5px solid var(--cyan);
+    border-radius: 6px; padding: 4px 8px; text-align: right; box-shadow: 0 0 12px rgba(84,198,255,0.28);
+  }
+  .tally-top { font-size: 11px; font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; }
+  .tally-shells { font-size: 11px; font-weight: 900; margin-top: 2px; display: flex; gap: 6px; justify-content: flex-end; }
+  .t-live { color: var(--rose); }
+  .t-blank { color: var(--cyan); }
+  .t-unk { color: var(--amber); }
+
+  .timer-chip {
+    font-size: 11px; font-weight: 900; letter-spacing: 0.06em; padding: 2px 8px;
+    border-radius: 999px; border: 1.5px solid var(--amber);
+    background: rgba(14, 10, 26, 0.92); color: var(--amber);
+    font-variant-numeric: tabular-nums; box-shadow: 0 0 10px rgba(245,195,94,0.28);
+  }
+  .timer-chip.urgent {
+    border-color: var(--rose); color: #ffc6d0; background: rgba(74, 16, 32, 0.94);
+    box-shadow: 0 0 12px rgba(255,84,112,0.58);
+  }
+
+  .tell-row {
+    position: absolute; bottom: 8px; left: 8px; right: 8px; z-index: 6;
+    display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; align-items: center;
+  }
+  .tell-chip {
+    padding: 3px 7px; border-radius: 4px; font-size: 11px; font-weight: 900; letter-spacing: 0.05em;
+    background: rgba(14,10,26,0.9); border: 1px solid var(--amber); color: var(--amber);
+  }
+  .tell-chip.saw { border-color: var(--rose); color: #ffc8d2; background: rgba(74,16,32,0.92); }
+  .tell-chip.flip { border-color: #fff; color: #fff; background: rgba(24,42,72,0.9); }
+  .tell-chip.rail { border-color: var(--cyan); color: var(--cyan-hi); background: rgba(16,38,60,0.92); }
+  .tell-chip.rail.hot { border-color: var(--amber); color: #fff; background: rgba(108,24,48,0.95); box-shadow: 0 0 12px rgba(255,84,112,0.72); animation: softPulse 0.9s ease-in-out infinite; }
+
+  .timer-bar {
+    position: absolute; top: max(6px, var(--safe-t)); left: 10px; right: 10px; height: 6px;
+    border-radius: 999px; overflow: hidden; z-index: 8;
+    background: rgba(12,9,20,0.88); border: 1px solid rgba(102,185,255,0.28);
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
+  .timer-fill {
+    height: 100%; width: 100%; border-radius: 999px;
+    transform: scaleX(1); transform-origin: left center; will-change: transform;
+    background: linear-gradient(90deg, var(--rose), var(--amber) 55%, var(--cyan));
+  }
+  .timer-fill.urgent { filter: brightness(1.35) saturate(1.4); box-shadow: 0 0 10px rgba(255,84,112,0.8); }
+
+  .center-banner {
+    position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+    padding: 7px 14px; border-radius: 6px; border: 2px solid var(--amber);
+    background: rgba(20,12,30,0.97); color: var(--amber); font-size: 11px; font-weight: 900; letter-spacing: 0.12em;
+    box-shadow: 0 0 24px rgba(255,84,112,0.58); pointer-events: none; z-index: 15; text-align: center;
+  }
+
+  .card-overlay {
+    position: absolute; inset: 0; z-index: 12; background: rgba(12,9,20,0.93);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px;
+  }
+  .card-overlay.open { display: flex; }
+  .card-title { font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: var(--amber); text-align: center; }
+  .card-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .shell-card {
+    width: 48px; height: 68px; border-radius: 6px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 11px; font-weight: 900; box-shadow: 0 6px 16px rgba(0,0,0,0.65);
+    transition: transform 0.28s ease, opacity 0.24s ease;
+  }
+  .shell-card.live { background: linear-gradient(160deg, #541b2e, #1f0d1b); border: 1.5px solid var(--rose); color: #ffc6d0; }
+  .shell-card.blank { background: linear-gradient(160deg, #1b3656, #11182c); border: 1.5px solid var(--cyan); color: #d6f2ff; }
+  .shell-card.mirage { background: linear-gradient(160deg, #352148, #1b1326); border: 1.5px dashed var(--amber); color: var(--amber); }
+  .shell-card .back { position: absolute; inset: 0; display: none; }
+  .shell-card.facedown { transform: rotateY(180deg) scale(0.95); border-color: var(--border-hi) !important; }
+  .shell-card.facedown .front { display: none; }
+  .shell-card.facedown .back { display: block; }
+  .shell-card.absorb { transform: scale(0.2) translateY(34px); opacity: 0; }
+  .skip-btn {
+    padding: 7px 15px; border-radius: 5px; font-size: 11px; font-weight: 900; letter-spacing: 0.1em;
+    border: 1px solid var(--amber); background: rgba(245,195,94,0.18); color: var(--amber);
+  }
+
+  .scan-holo {
+    position: absolute; inset: 0; z-index: 14; background: rgba(12,9,20,0.72);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none;
+  }
+  .scan-holo.open { display: flex; }
+  .holo-card {
+    width: 82px; height: 110px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-size: 11px; font-weight: 900; letter-spacing: 0.1em;
+  }
+  .holo-card.live { background: rgba(64,20,36,0.96); border: 2px solid var(--rose); color: #ffc6d0; box-shadow: 0 0 24px rgba(255,84,112,0.6); }
+  .holo-card.blank { background: rgba(20,42,68,0.96); border: 2px solid var(--cyan); color: #d6f2ff; box-shadow: 0 0 24px rgba(84,198,255,0.55); }
+
+  /* LOWER CONSOLE */
+  .console {
+    flex-shrink: 0; display: flex; flex-direction: column; gap: 6px;
+    padding: 6px max(8px, var(--safe-r)) max(8px, var(--safe-b)) max(8px, var(--safe-l));
+    background: linear-gradient(180deg, rgba(16,11,28,0.98), rgba(10,7,18,1));
+    border-top: 2px solid var(--seat-col, var(--border-hi));
+    transition: border-color 0.2s ease, opacity 0.15s ease;
+  }
+  .console.is-locked .trig, .console.is-locked .it-slot { opacity: 0.56; pointer-events: none; }
+  .turn-pill-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .turn-banner {
+    padding: 3px 14px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: 0.1em;
+    border: 1.5px solid var(--magenta); background: rgba(207,79,181,0.18); color: #fff; box-shadow: 0 0 12px rgba(207,79,181,0.34);
+  }
+  .turn-banner.opp { border-color: var(--rose); background: rgba(255,84,112,0.2); color: #ffc6d0; }
+  .turn-banner.p2seat { border-color: var(--cyan); background: rgba(84,198,255,0.18); color: var(--cyan-hi); box-shadow: 0 0 12px rgba(84,198,255,0.34); }
+
+  .triggers { display: flex; gap: 7px; height: 52px; min-height: 52px; }
+  .triggers.left { flex-direction: row-reverse; }
+  .trig {
+    position: relative; flex: 1; border-radius: 8px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+  .trig.charging { transform: scale(0.985); filter: brightness(1.12); }
+  .trig.opp { border: 2px solid var(--rose); background: linear-gradient(180deg, rgba(104,22,46,0.95), rgba(44,12,24,0.98)); box-shadow: 0 0 12px rgba(255,84,112,0.28); }
+  .trig.self { border: 2px solid var(--cyan); background: linear-gradient(180deg, rgba(22,64,96,0.95), rgba(12,28,48,0.98)); box-shadow: 0 0 12px rgba(84,198,255,0.28); }
+  .trig.opp.charging { box-shadow: 0 0 20px rgba(255,84,112,0.68); }
+  .trig.self.charging { box-shadow: 0 0 20px rgba(84,198,255,0.62); }
+  .trig-fill {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 100%; pointer-events: none;
+    transform: scaleX(0); transform-origin: left center; will-change: transform;
+    border-right: 2px solid transparent;
+  }
+  .trig.self .trig-fill {
+    background: linear-gradient(90deg, rgba(24,108,158,0.42), rgba(84,198,255,0.56) 78%, rgba(181,232,255,0.82));
+  }
+  .trig.opp .trig-fill {
+    background: linear-gradient(90deg, rgba(164,28,62,0.46), rgba(255,84,112,0.64) 78%, rgba(245,195,94,0.84));
+  }
+  .trig.self.charging .trig-fill { border-right-color: rgba(181,232,255,0.92); }
+  .trig.opp.charging .trig-fill { border-right-color: rgba(245,195,94,0.95); }
+  .trig-t { position: relative; z-index: 1; font-family: var(--font-ui); font-size: 12px; font-weight: 900; letter-spacing: 0.05em; color: #fff; }
+  .trig-s { position: relative; z-index: 1; font-size: 11px; font-weight: 700; color: rgba(243,239,250,0.92); }
+  .key-hint { display: none; font-size: 11px; color: var(--amber); margin-left: 3px; }
+  @media (hover: hover) and (pointer: fine) { .key-hint { display: inline; } }
+
+  .toast {
+    min-height: 20px; padding: 3px 7px; border-radius: 5px; font-size: 11px; color: var(--cyan-hi);
+    background: rgba(12,9,20,0.92); border: 1px solid var(--border);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  }
+  .toast.err { border-color: var(--rose); color: #ffc6d0; background: rgba(255,84,112,0.14); }
+  .toast.good { border-color: var(--amber); color: var(--amber); background: rgba(245,195,94,0.14); }
+
+  /* ALL 6 SLOTS FIT CLEANLY ON 360px–480px PHONES */
+  .item-row { display: flex; gap: 4px; width: 100%; }
+  .it-slot {
+    position: relative; flex: 1 1 0; min-width: 0; height: 60px; border-radius: 7px; padding: 3px 2px;
+    border: 1.5px solid var(--border-hi); background: linear-gradient(180deg, rgba(40,28,62,0.95), rgba(18,12,30,0.98));
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center;
+  }
+  .it-slot.cat-off { border-color: rgba(255, 84, 112, 0.72); }
+  .it-slot.cat-intel { border-color: rgba(84, 198, 255, 0.72); }
+  .it-slot.cat-ctrl { border-color: rgba(207, 79, 181, 0.72); }
+  .it-slot.cat-heal { border-color: rgba(66, 230, 149, 0.72); }
+  .it-slot.empty { border-style: dashed; border-color: var(--border); background: rgba(14,10,24,0.55); color: var(--muted); font-size: 11px; }
+  .it-slot.locked { border-color: var(--amber); background: rgba(245,195,94,0.14); }
+  .it-slot svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .it-nm { font-size: 11px; font-weight: 900; color: #fff; line-height: 1; letter-spacing: 0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it-sub { font-size: 11px; color: var(--muted); line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it-lock { position: absolute; top: 1px; right: 2px; font-size: 11px; }
+  .it-key { position: absolute; top: 1px; left: 3px; font-size: 11px; color: var(--muted); display: none; }
+  @media (hover: hover) and (pointer: fine) { .it-key { display: block; } }
+
+  .player-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 1px; }
+  .p-left { display: flex; flex-direction: column; gap: 2px; }
+  .p-lbl { font-family: var(--font-ui); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: var(--cyan-hi); }
+  .chamber-ind {
+    display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 5px;
+    border: 1.5px solid var(--rose); background: rgba(255,84,112,0.12); font-size: 11px; font-weight: 900; color: #fff;
+  }
+  .mode-mini {
+    font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 4px;
+    border: 1px solid var(--amber); color: var(--amber); background: rgba(245,195,94,0.14);
+  }
+
+  @media (max-height: 680px) {
+    .console { gap: 4px; padding: 4px 6px max(5px, var(--safe-b)) 6px; }
+    .triggers { height: 42px; }
+    .it-slot { height: 56px; }
+    .it-sub { display: none; }
+  }
+
+  /* MODALS */
+  .overlay {
+    position: fixed; inset: 0; z-index: 80; background: rgba(12,9,20,0.96);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 396px; max-height: 86dvh; overflow-y: auto; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    background: var(--panel); border: 1px solid var(--border-hi); border-radius: 10px;
+    box-shadow: 0 12px 42px rgba(0,0,0,0.75);
+  }
+  .m-head { display: flex; justify-content: space-between; align-items: center; }
+  .m-title { font-family: var(--font-ui); font-size: 13px; font-weight: 900; letter-spacing: 0.1em; color: var(--amber); }
+  .last-act-box {
+    padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+    border: 1px dashed rgba(84,198,255,0.6); background: rgba(12,9,20,0.92); color: var(--cyan-hi);
+  }
+  .turning-box {
+    padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    border: 1px solid rgba(245,195,94,0.5); background: rgba(245,195,94,0.1); color: var(--amber);
+  }
+  .set-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 9px; border-radius: 6px; border: 1px solid var(--border); background: rgba(12,9,20,0.85); font-size: 11px;
+  }
+  .set-row input[type="range"] { width: 112px; accent-color: var(--amber); }
+  .rec-rows { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 6px; background: rgba(12,9,20,0.9); border: 1px solid var(--border); }
+  .rec-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .rec-row b { color: var(--text); }
+  .stamp {
+    display: inline-block; padding: 4px 9px; border-radius: 4px; font-size: 11px; font-weight: 900; letter-spacing: 0.1em;
+    border: 2px solid var(--cyan); color: var(--cyan-hi); background: rgba(84,198,255,0.12);
+  }
+  .stamp.lost { border-color: var(--rose); color: #ffc6d0; background: rgba(255,84,112,0.14); }
+  .rank {
+    min-width: 34px; height: 34px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 900; border: 2px solid var(--amber); color: var(--amber); background: rgba(245,195,94,0.14);
+  }
+  .first-pulse { animation: softPulse 1.3s ease-in-out 2; }
+  @keyframes softPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(245,195,94,0); }
+    50% { box-shadow: 0 0 18px rgba(245,195,94,0.75); }
+  }
+  .drawer-lbl, .opp-pick span, .shell-card, .it-key, .mode-mini { font-size: 11px; }
+  .ico-btn { min-width: 42px; min-height: 42px; width: 42px; height: 42px; }
+  .dealer-card { max-width: calc(100% - 186px); }
+  @media (max-width: 390px) {
+    .ico-btn { min-width: 40px; min-height: 40px; width: 40px; height: 40px; }
+    .dealer-card { max-width: calc(100% - 178px); }
+  }
+  .chip { min-height: 36px; padding: 7px 10px; }
+  .skip-btn { min-height: 38px; padding: 8px 16px; }
+  .mode-mini { min-height: 28px; padding: 4px 9px; }
+  .chip.rose-btn { border-color: rgba(255,84,112,0.72); color: #ffc6d0; background: rgba(74,16,32,0.72); }
+  .chip.rose-btn.armed { border-color: var(--rose); background: rgba(154,28,58,0.95); color: #fff; }
+  .flash-fx.hurt {
+    opacity: 0.78;
+    background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(255,84,112,0.85) 100%);
+    transition: opacity 0.04s linear;
+  }
+  @media (max-height: 500px) and (max-width: 899px) {
+    .scene-wrap { min-height: 150px; }
+    .hud-top { top: max(8px, var(--safe-t)); }
+    .portrait-box { width: 34px; height: 34px; }
+    .console { gap: 3px; padding: 4px max(8px, var(--safe-r)) max(4px, var(--safe-b)) max(8px, var(--safe-l)); }
+    .triggers { height: 52px; min-height: 52px; }
+    .it-slot { height: 44px; }
+    .it-sub, .dealer-bark { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="flash-fx" id="flashFx"></div>
+<div class="low-hp-fx" id="lowHpFx"></div>
+
+<div class="shell-frame">
+  <div class="app" id="appRoot">
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="screen active">
+      <canvas id="homeCanvas"></canvas>
+      <div class="home-scroll">
+        <div class="brand">
+          <div class="brand-row">
+            <span class="badge">v15.0 · DIRECTOR'S CUT</span>
+            <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
+          </div>
+          <h1 class="home-title">CIRCUIT BREAKER</h1>
+          <p class="home-sub">NEO-NOIR TACTICAL CHAMBER DUEL</p>
+          <div class="stat-strip">
+            <div class="stat-box"><div class="stat-val" id="stCr">0</div><div class="stat-lbl">BANK CR</div></div>
+            <div class="stat-box"><div class="stat-val" id="stWin">0</div><div class="stat-lbl">WINS</div></div>
+            <div class="stat-box"><div class="stat-val" id="stIron">0</div><div class="stat-lbl">IRONMAN</div></div>
+            <div class="stat-box"><div class="stat-val" id="stBluff">0</div><div class="stat-lbl">BLUFFS</div></div>
+          </div>
+        </div>
+
+        <button class="mode-card primary" type="button" id="btnSolo">
+          <div><div class="mode-title">SOLO RUN</div><div class="mode-desc">3 Sectors vs VEX-9 · +1 HP between sectors · Finale: Blind Manifest</div></div>
+          <span class="mode-pill amber">START</span>
+        </button>
+
+        <button class="mode-card" type="button" id="btnIron">
+          <div><div class="mode-title">IRONMAN</div><div class="mode-desc">4 Stages · Forced 2x COIL Finale · Mercy +1 (2/4, 3/4) &amp; +2 (4/4)</div></div>
+          <span class="mode-pill rose">ENDURANCE</span>
+        </button>
+
+        <button class="mode-card" type="button" id="btnDaily">
+          <div><div class="mode-title">DAILY CONTRACT</div><div class="mode-desc" id="dailyLabel">CASE #0000 // MIRAGE</div></div>
+          <span class="mode-pill amber">SEEDED</span>
+        </button>
+
+        <button class="mode-card" type="button" id="btnP2Toggle" aria-expanded="false" aria-controls="p2Drawer">
+          <div><div class="mode-title">2P PASS &amp; PLAY (LOCAL 1v1)</div><div class="mode-desc">Privacy curtain · Last Action · Turn clock · Seat swap</div></div>
+          <span class="mode-pill" id="p2Arrow">OPEN ▾</span>
+        </button>
+        <div class="drawer" id="p2Drawer">
+          <div class="drawer-lbl">SELECT 1v1 STAGE</div>
+          <div class="chip-row" id="p2StageChips">
+            <button class="chip" type="button" data-s="STD">STD</button>
+            <button class="chip" type="button" data-s="ROBOT">ROBOT</button>
+            <button class="chip" type="button" data-s="FREQ">FREQ</button>
+            <button class="chip" type="button" data-s="CLUB">CLUB 5s</button>
+            <button class="chip on" type="button" data-s="MIRAGE">MIRAGE</button>
+          </div>
+          <div class="drawer-lbl">HOUSE RULE TURN CLOCK</div>
+          <div class="chip-row" id="p2ClockChips">
+            <button class="chip amber on" type="button" data-c="0">CLOCK: OFF</button>
+            <button class="chip amber" type="button" data-c="10">10s</button>
+            <button class="chip amber" type="button" data-c="15">15s</button>
+          </div>
+          <button class="btn-main cyan" type="button" id="btnStart1v1">START 1v1 PARTY DUEL</button>
+        </div>
+
+        <button class="mode-card" type="button" id="btnFreeToggle" aria-expanded="false" aria-controls="freeDrawer">
+          <div><div class="mode-title">FREE DUEL</div><div class="mode-desc">Pick stage rule &amp; rival AI profile</div></div>
+          <span class="mode-pill" id="freeArrow">OPEN ▾</span>
+        </button>
+        <div class="drawer" id="freeDrawer">
+          <div class="drawer-lbl">STAGE RULE</div>
+          <div class="chip-row" id="freeStageChips">
+            <button class="chip" type="button" data-s="STD">STD</button>
+            <button class="chip" type="button" data-s="ROBOT">ROBOT</button>
+            <button class="chip" type="button" data-s="FREQ">FREQ</button>
+            <button class="chip" type="button" data-s="CLUB">CLUB 5s</button>
+            <button class="chip on" type="button" data-s="MIRAGE">MIRAGE</button>
+          </div>
+          <div class="drawer-lbl">OPPONENT</div>
+          <div class="opp-grid" id="freeOppGrid">
+            <button class="opp-pick on" type="button" data-o="VEX_CAUTIOUS"><strong>VEX-9 CAUTIOUS</strong><span>Heals &amp; sheds risk</span></button>
+            <button class="opp-pick" type="button" data-o="VEX_GAMBLER"><strong>VEX-9 GAMBLER</strong><span>Over-commits COIL</span></button>
+            <button class="opp-pick" type="button" data-o="VEX_CALC"><strong>VEX-9 CALC</strong><span>INVERT + COIL combos</span></button>
+            <button class="opp-pick" type="button" data-o="MIRA"><strong>MIRA-0</strong><span>DECOY, STEAL &amp; INVERT</span></button>
+            <button class="opp-pick" type="button" data-o="KNOX"><strong>KNOX</strong><span>Armored bruiser</span></button>
+            <button class="opp-pick" type="button" data-o="ECHO"><strong>ECHO</strong><span>Counters your habits</span></button>
+          </div>
+          <button class="btn-main amber" type="button" id="btnStartFree">LAUNCH DUEL</button>
+        </div>
+
+        <div class="row2">
+          <button class="btn-main" type="button" id="btnLore">LORE LOGS (<span id="loreCnt">1/8</span>)</button>
+          <button class="btn-main" type="button" id="btnHomeSet">SETTINGS</button>
+        </div>
+        <div class="credit-note">Original indie neo-noir tactical chamber duel with Shared Energy Rail. Solo ladder, Ironman, Daily contracts, and local 1v1.</div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN (TABLE POV) -->
+    <section id="gameScreen" class="screen">
+      <section class="scene-wrap" id="arenaBox">
+        <div class="timer-bar hidden" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
+        <canvas id="arenaCanvas"></canvas>
+
+        <div class="hud-top">
+          <div class="dealer-card" id="dealerCard">
+            <div class="portrait-box" id="crtBox"></div>
+            <div class="dealer-info">
+              <span class="dealer-name" id="oppName">THE RIVAL</span>
+              <div class="bat-row" id="oppPips"></div>
+              <div class="dealer-bark" id="oppBark">Bench armed. Steady iron.</div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="ico-row">
+              <button class="ico-btn" type="button" id="btnHome" title="Home" aria-label="Home">⌂</button>
+              <button class="ico-btn" type="button" id="btnMute" title="Mute (M)" aria-label="Mute">♪</button>
+              <button class="ico-btn" type="button" id="btnHelp" title="Manual (?)" aria-label="Help">?</button>
+              <button class="ico-btn" type="button" id="btnPause" title="Pause (P)" aria-label="Pause">❚❚</button>
+            </div>
+            <div class="tally-box">
+              <div class="tally-top" id="tallyTop">R1 · MIRAGE</div>
+              <div class="tally-shells" id="tallyShells">
+                <span class="t-live">L:0</span>
+                <span class="t-blank">B:0</span>
+              </div>
+            </div>
+            <span class="timer-chip hidden" id="timerChip">0.0s</span>
+          </div>
+        </div>
+
+        <div class="tell-row" id="tellRow"></div>
+        <div class="center-banner hidden" id="centerBanner" aria-live="polite">READ: CORRUPT</div>
+
+        <div class="card-overlay" id="cardOverlay">
+          <div class="card-title" id="cardTitle">CHAMBER MANIFEST</div>
+          <div class="card-row" id="cardRow"></div>
+          <button class="skip-btn" type="button" id="btnSkipCards">TAP TO LOAD</button>
+        </div>
+
+        <div class="scan-holo" id="scanHolo">
+          <div class="holo-card" id="holoCard"></div>
+          <div class="badge cyan" id="holoTxt">NEXT: LIVE</div>
+        </div>
+      </section>
+
+      <section class="console" id="consolePanel">
+        <div class="turn-pill-row">
+          <span class="turn-banner" id="turnBadge" aria-live="polite">⚠ YOUR TURN ⚠</span>
+          <button class="mode-mini" type="button" id="btnModeToggle" aria-label="Toggle hold or tap firing">HOLD</button>
+        </div>
+
+        <div class="triggers" id="triggerRow">
+          <button class="trig opp" type="button" id="btnOpp">
+            <div class="trig-fill" id="fillOpp"></div>
+            <span class="trig-t"><span id="txtOpp">SHOOT RIVAL</span><span class="key-hint">[F]</span></span>
+            <span class="trig-s" id="subOpp">LIVE = 1 DMG</span>
+          </button>
+          <button class="trig self" type="button" id="btnSelf">
+            <div class="trig-fill" id="fillSelf"></div>
+            <span class="trig-t">SHOOT SELF<span class="key-hint">[S]</span></span>
+            <span class="trig-s" id="subSelf">BLANK = KEEP TURN</span>
+          </button>
+        </div>
+
+        <div class="toast" id="toastBar" aria-live="polite">Tap item to use · Hold (or right-click) to inspect.</div>
+        <div class="item-row" id="itemRow"></div>
+
+        <div class="player-foot">
+          <div class="p-left">
+            <span class="p-lbl" id="p1Label">PLAYER</span>
+            <div class="bat-row" id="p1Pips"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge" id="crBadge">0 CR</span>
+            <div class="chamber-ind" id="chamberInd">[?]</div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- WIDESCREEN SIDE RAIL -->
+  <aside class="side-rail" id="sideRail">
+    <div class="rail-title">FIELD CONSOLE</div>
+    <div class="rail-card" id="railMode">MODE: MENU · Select a contract to begin.</div>
+    <div class="rail-title">ACTION LOG</div>
+    <div class="rail-log" id="railLog"><div class="log-line">Terminal standing by.</div></div>
+    <div class="rail-title">SHORTCUTS</div>
+    <div class="rail-card" style="display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;">
+      <span class="kbd">F</span><span>Fire opponent</span>
+      <span class="kbd">S</span><span>Fire self</span>
+      <span class="kbd">1–6</span><span>Use item slot</span>
+      <span class="kbd">Space</span><span>Skip manifest / reveal</span>
+      <span class="kbd">P</span><span>Pause match</span>
+      <span class="kbd">M</span><span>Mute all audio</span>
+      <span class="kbd">?</span><span>Field Manual</span>
+      <span class="kbd">Esc</span><span>Close modal</span>
+    </div>
+    <div class="rail-title">TABLE TELLS</div>
+    <div class="rail-card">
+      <div><b style="color:var(--amber)">Lamp flicker:</b> DECOY armed</div>
+      <div><b style="color:#fff">Tray glint:</b> Top shell INVERTED</div>
+      <div><b style="color:var(--rose)">Crimson glow:</b> COIL 2x active</div>
+      <div><b style="color:var(--cyan)">Arc rail (0/4):</b> +1 BLANK/EJECT/INVERT/STEAL · MIX -2 · 4/4 = +1 DMG</div>
+    </div>
+  </aside>
+</div>
+
+<!-- 1v1 PRIVACY CURTAIN -->
+<div class="overlay" id="curtainOverlay" role="dialog" aria-modal="true" aria-labelledby="curtainTitle">
+  <div class="modal" style="text-align:center;">
+    <div class="m-title" id="curtainTitle">PASS TO PLAYER 2</div>
+    <div class="last-act-box" id="curtainLastAct">P1 FIRED • READY</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.4;">Private items and Scanner intel are hidden until you tap.</div>
+    <button class="btn-main amber" type="button" id="btnCurtainReveal">TAP TO REVEAL</button>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div class="overlay" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="pauseTitle">PAUSED</span><button class="ico-btn" type="button" id="btnPauseClose" aria-label="Close">✕</button></div>
+    <button class="btn-main cyan" type="button" id="btnResume">RESUME</button>
+    <button class="btn-main" type="button" id="btnPauseLog">ACTION LOG</button>
+    <button class="btn-main" type="button" id="btnPauseSet">SETTINGS</button>
+    <button class="btn-main amber" type="button" id="btnRestart">RESTART RUN</button>
+    <button class="btn-main rose" type="button" id="btnExitMenu">EXIT TO MENU</button>
+  </div>
+</div>
+
+<!-- LOG MODAL (mobile) -->
+<div class="overlay" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="logTitle">ACTION LOG</span><button class="ico-btn" type="button" id="btnLogClose" aria-label="Close">✕</button></div>
+    <div class="rail-log" id="logModalBody" style="max-height:55dvh;"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="setTitle">SETTINGS</span><button class="ico-btn" type="button" id="btnSetClose" aria-label="Close">✕</button></div>
+    <div class="set-row"><label for="rngMaster">Master Volume</label><input type="range" min="0" max="1" step="0.05" id="rngMaster" aria-label="Master Volume" /></div>
+    <div class="set-row"><label for="rngMusic">Music Volume</label><input type="range" min="0" max="1" step="0.05" id="rngMusic" aria-label="Music Volume" /></div>
+    <div class="set-row"><label for="rngSfx">SFX Volume</label><input type="range" min="0" max="1" step="0.05" id="rngSfx" aria-label="SFX Volume" /></div>
+    <div class="set-row"><label for="rngAmb">Ambience Drone</label><input type="range" min="0" max="1" step="0.05" id="rngAmb" aria-label="Ambience Drone" /></div>
+    <div class="set-row"><span>Speed</span><button class="chip on" type="button" id="btnSpeed">1x</button></div>
+    <div class="set-row"><span>Haptics</span><button class="chip on" type="button" id="btnHaptics">ON</button></div>
+    <div class="set-row"><span>Reduced Motion</span><button class="chip" type="button" id="btnMotion">OFF</button></div>
+    <div class="set-row"><span>Button Layout</span><button class="chip on" type="button" id="btnHand">Right-Handed</button></div>
+    <div class="set-row"><span>Offline Cache</span><button class="chip amber on" type="button" id="btnUpdateSW">CHECK UPDATE</button></div>
+    <div class="set-row"><span>Save Data</span><button class="chip rose-btn" type="button" id="btnResetData">RESET DATA</button></div>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="helpTitle">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
+    <div id="helpBody" style="font-size:11px;line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
+    <div style="font-size:11px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
+      Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>INVERT</b> glints casing tray (counts masked in 1v1) · <b>COIL</b> glows crimson/amber · <b>ARC RAIL</b> charges +1 on BLANK, EJECT, INVERT, or STEAL (MIX vents -2); at <b>4/4</b> next LIVE deals +1 DMG (up to 3 DMG with COIL) · JAM &amp; STEAL capped at 1/round · Risk CR pays only on unscanned self-blanks.
+    </div>
+    <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
+  </div>
+</div>
+
+<!-- LORE MODAL -->
+<div class="overlay" id="loreModal" role="dialog" aria-modal="true" aria-labelledby="loreTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="loreTitle">ENCRYPTED LORE LOGS</span><button class="ico-btn" type="button" id="btnLoreClose" aria-label="Close">✕</button></div>
+    <div id="loreBody" style="font-size:11px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- CASE CLOSED RECEIPT -->
+<div class="overlay" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="recStamp">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="stamp" id="recStamp">CASE CLOSED</span>
+      <span class="rank" id="recRank">A</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);" id="recMeta">STAGE: MIRAGE</div>
+    <div class="turning-box" id="recTurnPoint">TURNING POINT: —</div>
+    <div class="rec-rows" id="recRows"></div>
+    <button class="btn-main amber hidden" type="button" id="btnCopyRec">COPY CASE FILE</button>
+    <button class="btn-main cyan hidden" type="button" id="btnSwapSides">SWAP SEATS &amp; REMATCH</button>
+    <div class="row2">
+      <button class="btn-main cyan" type="button" id="btnRecAgain">PLAY AGAIN</button>
+      <button class="btn-main" type="button" id="btnRecHome">EXIT TO MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIRST-RUN TUTORIAL MODAL -->
+<div class="overlay" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="tutTitle">QUICK BRIEFING · 1/3</span><button class="ico-btn" type="button" id="btnTutSkipX" aria-label="Skip tutorial">✕</button></div>
+    <div id="tutBody" style="font-size:11px;line-height:1.48;color:var(--text);padding:8px;border:1px solid var(--border);border-radius:6px;background:rgba(12,9,20,0.88);"></div>
+    <div class="row2">
+      <button class="btn-main" type="button" id="btnTutSkip">SKIP</button>
+      <button class="btn-main cyan" type="button" id="btnTutNext">NEXT</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'circuit_breaker_save_v14_3';
+  const LEGACY_KEYS = ['circuit_breaker_save_v14_2', 'circuit_breaker_save_v14_1', 'circuit_breaker_save_v14_0', 'circuit_breaker_save_v13_2'];
+  const SCHEMA_VER = 14.3;
+  let persistedStorage = false;
+  let userApprovedUpdate = false;
+  let updateBtnTimer = null;
+  const DEFAULT_TOAST = 'Tap item to use · Hold (or right-click) to inspect.';
+  const AIM_UP = -Math.PI / 2;
+  const AIM_DOWN = Math.PI / 2;
+  const AIM_REST = -0.18;
+  const $ = (id) => document.getElementById(id);
+
+  window.CBStorage = {
+    read(fallback = null) {
+      try {
+        for (const key of [STORAGE_KEY, ...LEGACY_KEYS]) {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && [14.3, 14.2, 14.1, 14.0, 13.3, 13.2].includes(parsed.version)) {
+            return parsed.data ?? fallback;
+          }
+        }
+        return fallback;
+      } catch { return fallback; }
+    },
+    write(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: SCHEMA_VER, data }));
+        return true;
+      } catch { return false; }
+    }
+  };
+
+  (function migrateStorageOnce() {
+    try {
+      const cur = window.CBStorage.read({}) || {};
+      let dirty = !localStorage.getItem(STORAGE_KEY);
+      for (const k of ['cb13_prefs', 'cb13_stats']) {
+        if (!cur[k]) {
+          const raw = localStorage.getItem(k);
+          if (raw) { cur[k] = JSON.parse(raw); dirty = true; }
+        }
+      }
+      if (!dirty || window.CBStorage.write(cur)) {
+        ['cb13_prefs', 'cb13_stats', ...LEGACY_KEYS].forEach(k => localStorage.removeItem(k));
+      }
+    } catch {}
+  })();
+
+  function requestPersistOnce() {
+    if (persistedStorage) return;
+    persistedStorage = true;
+    try { navigator.storage?.persist?.().catch(() => {}); } catch {}
+  }
+
+  function readStore(key, fallback) {
+    try {
+      const bundle = window.CBStorage.read(null);
+      if (bundle && bundle[key] && typeof bundle[key] === 'object') {
+        return Object.assign({}, fallback, bundle[key]);
+      }
+    } catch {}
+    return Object.assign({}, fallback);
+  }
+  function writeStore(key, value) {
+    const cur = window.CBStorage.read({}) || {};
+    cur[key] = value;
+    window.CBStorage.write(cur);
+  }
+
+  // Only synthesize a blob manifest when opened from file:// (never hijack HTTPS GitHub Pages manifest.json)
+  if (location.protocol === 'file:') {
+    try {
+      const link = $('cbManifestLink');
+      const iconSvg = encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='#0c0914'/><circle cx='96' cy='96' r='50' fill='none' stroke='#54c6ff' stroke-width='10'/><path d='M96 42v108M42 96h108' stroke='#f5c35e' stroke-width='8'/></svg>");
+      const blob = new Blob([JSON.stringify({
+        name: 'CIRCUIT BREAKER', short_name: 'CircuitBreaker', start_url: './',
+        display: 'standalone', background_color: '#0c0914', theme_color: '#0c0914',
+        icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: 'any', type: 'image/svg+xml' }]
+      })], { type: 'application/manifest+json' });
+      if (link) link.href = URL.createObjectURL(blob);
+    } catch {}
+  }
+
+  let swReg = null;
+  function markUpdateReady() {
+    const b = $('btnUpdateSW');
+    if (b) { b.textContent = 'APPLY UPDATE'; b.classList.add('amber', 'on'); }
+    if (phase === 'HOME') toast('Update ready — tap Settings → APPLY UPDATE.', 'good');
+  }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        swReg = reg;
+        if (reg.waiting && hadController) markUpdateReady();
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) markUpdateReady();
+          });
+        });
+      }).catch(() => {});
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || !userApprovedUpdate || window.__cbReloading) return;
+      window.__cbReloading = true;
+      location.reload();
+    });
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  const ITEMS = ['SCANNER', 'EJECT', 'INVERT', 'JAMMER', 'OVERCLOCK', 'PATCH', 'SCRAMBLE', 'HIJACK', 'DECOY'];
+  const ITEM_WEIGHTS = { SCANNER: 1.15, EJECT: 1.10, INVERT: 1.10, DECOY: 1.00, PATCH: 0.95, OVERCLOCK: 0.90, SCRAMBLE: 0.85, JAMMER: 0.60, HIJACK: 0.60 };
+  const RAIL_MAX = 4;
+  const ITEM_CAT = {
+    SCANNER: 'intel', DECOY: 'intel',
+    EJECT: 'ctrl', INVERT: 'ctrl', SCRAMBLE: 'ctrl',
+    JAMMER: 'off', OVERCLOCK: 'off', HIJACK: 'off',
+    PATCH: 'heal'
+  };
+  const ITEM_LBL = { SCANNER: 'SCAN', EJECT: 'EJECT', INVERT: 'INVERT', JAMMER: 'JAM', OVERCLOCK: 'COIL', PATCH: 'CELL', SCRAMBLE: 'MIX', HIJACK: 'STEAL', DECOY: 'DECOY' };
+  const ITEM_SUB = { SCANNER: 'Peek', EJECT: 'Eject', INVERT: 'Invert', JAMMER: 'Skip', OVERCLOCK: '2x dmg', PATCH: '+1 HP', SCRAMBLE: 'Vent -2', HIJACK: 'Steal', DECOY: 'Trap' };
+  const ITEM_DESC = {
+    SCANNER: 'SCAN — Peek next shell (trapped by enemy DECOY).',
+    EJECT: 'EJECT — Rack out & reveal top shell (+1 RAIL).',
+    INVERT: 'INVERT — Invert top shell polarity (tray glint, +1 RAIL).',
+    JAMMER: 'JAM — Opponent skips next turn (1/round, no stacking).',
+    OVERCLOCK: 'COIL — Next LIVE shell deals 2 DMG (crimson glow).',
+    PATCH: 'CELL — Restore +1 charge (max-1 cap solo; full in 1v1).',
+    SCRAMBLE: 'MIX — Fresh random rack, clears enemy DECOY & vents -2 RAIL.',
+    HIJACK: 'STEAL — Take 1 unlocked non-STEAL item (1/round, +1 RAIL).',
+    DECOY: 'DECOY — Corrupts next enemy scan (persists until triggered or mixed; lamp flickers amber).'
+  };
+
+  const OPPONENTS = {
+    VEX_CAUTIOUS: { id: 'VEX_CAUTIOUS', name: 'VEX-9',  tag: 'CAUTIOUS', hp: 4, accent: '#54c6ff', blip: [420, 360], wave: 'triangle' },
+    VEX_GAMBLER:  { id: 'VEX_GAMBLER',  name: 'VEX-9',  tag: 'GAMBLER',  hp: 4, accent: '#f5c35e', blip: [520, 700], wave: 'sawtooth' },
+    VEX_CALC:     { id: 'VEX_CALC',     name: 'VEX-9',  tag: 'CALC',     hp: 5, accent: '#a8b8ff', blip: [740, 740], wave: 'square' },
+    MIRA:         { id: 'MIRA',         name: 'MIRA-0', tag: 'SWAPPER',  hp: 4, accent: '#cf4fb5', blip: [620, 980], wave: 'sine' },
+    KNOX:         { id: 'KNOX',         name: 'KNOX',   tag: 'ARMORED',  hp: 5, accent: '#ff5470', blip: [155, 96],  wave: 'sawtooth' },
+    ECHO:         { id: 'ECHO',         name: 'ECHO',   tag: 'MIMIC',    hp: 4, accent: '#42e695', blip: [580, 440], wave: 'square' }
+  };
+
+  const STAGES = {
+    STD:    { label: 'STD',     bpm: 84,  bass: 55, win1: '#cf4fb5', win2: '#54c6ff', desk: '#231b35' },
+    ROBOT:  { label: 'ROBOT',   bpm: 112, bass: 69, win1: '#54c6ff', win2: '#a8b8ff', desk: '#1b2438' },
+    FREQ:   { label: 'FREQ',    bpm: 96,  bass: 73, win1: '#d948b8', win2: '#f5c35e', desk: '#261a36' },
+    CLUB:   { label: 'CLUB 5s', bpm: 124, bass: 82, win1: '#ff5470', win2: '#f5c35e', desk: '#2c172c' },
+    MIRAGE: { label: 'MIRAGE',  bpm: 78,  bass: 62, win1: '#b5528d', win2: '#54c6ff', desk: '#201836' }
+  };
+
+  const SOLO_SECTORS = [
+    { sector: 1, stage: 'MIRAGE', oppId: 'VEX_CAUTIOUS', hp: 4, label: 'SEC 1/3', twist: null },
+    { sector: 2, stage: 'FREQ',   oppId: 'VEX_GAMBLER',  hp: 4, label: 'SEC 2/3', twist: null },
+    { sector: 3, stage: 'CLUB',   oppId: 'VEX_CALC',     hp: 5, label: 'SEC 3/3', twist: 'BLIND_MANIFEST' }
+  ];
+
+  const IRON_STAGES = [
+    { idx: 0, stage: 'ROBOT',  oppId: 'VEX_CALC', hp: 5, label: 'IRON 1/4', twist: null, mercyNext: 1 },
+    { idx: 1, stage: 'FREQ',   oppId: 'MIRA',     hp: 5, label: 'IRON 2/4', twist: null, mercyNext: 1 },
+    { idx: 2, stage: 'CLUB',   oppId: 'KNOX',     hp: 5, label: 'IRON 3/4', twist: null, mercyNext: 2 },
+    { idx: 3, stage: 'MIRAGE', oppId: 'ECHO',     hp: 5, label: 'IRON 4/4', twist: 'FORCED_OVERCLOCK', mercyNext: 0 }
+  ];
+
+  const LORE = [
+    { id: 1, title: 'LOG 01 · NEON DOCK', req: 'DEFAULT', text: 'Violet neon pools across wet steel. VEX-9 keeps score in brass casings.' },
+    { id: 2, title: 'LOG 02 · FIRST SHUNT', req: 'WIN 1 DUEL', text: 'A blank against your own jaw buys one more heartbeat in the rain.' },
+    { id: 3, title: 'LOG 03 · POLARITY', req: 'USE SCAN/INVERT', text: 'Magnetic spin never lies—until an operator inverts the charge.' },
+    { id: 4, title: 'LOG 04 · CHROME DEN', req: 'CLEAR SECTOR 1', text: 'Below the dock, gamblers wire overclock coils into stubby receivers.' },
+    { id: 5, title: 'LOG 05 · BLACK ICE', req: 'CLEAR SECTOR 2', text: 'No dust drifts in Black Ice. Only cold math and the shot clock.' },
+    { id: 6, title: 'LOG 06 · DECOY', req: 'BAIT A SCAN', text: 'Inverted echoes shatter scanner confidence until the trigger drops.' },
+    { id: 7, title: 'LOG 07 · IRONMAN', req: 'CLEAR IRONMAN', text: 'Four tables on one scarred chassis. Even KNOX yields the bench.' },
+    { id: 8, title: 'LOG 08 · DAILY SEED', req: 'FINISH DAILY', text: 'Same doomed seed on every terminal in the district.' }
+  ];
+
+  const defaultReducedMotion = (() => {
+    try { return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch { return false; }
+  })();
+  const DEFAULT_HABITS = { selfBlank: 0, oppShot: 0, scanUsed: 0, flipUsed: 0, decoyUsed: 0 };
+  const makeDefaultPrefs = () => ({
+    ver: SCHEMA_VER, master: 0.85, music: 0.65, sfx: 0.85, amb: 0.25,
+    mute: false, fast: false, haptics: true, reducedMotion: defaultReducedMotion, hand: 'R', trigger: 'hold'
+  });
+  const makeDefaultStats = () => ({
+    ver: SCHEMA_VER, bank: 0, wins: 0, iron: 0, bluffs: 0, lore: [1], mem: {},
+    habits: Object.assign({}, DEFAULT_HABITS), lastDailyPaid: '', tutorialDone: false
+  });
+  let prefs = readStore('cb13_prefs', makeDefaultPrefs());
+  let stats = readStore('cb13_stats', makeDefaultStats());
+  if (!Array.isArray(stats.lore) || !stats.lore.length) stats.lore = [1];
+  stats.habits = Object.assign({}, DEFAULT_HABITS, (stats.habits && typeof stats.habits === 'object') ? stats.habits : {});
+  if (!stats.mem || typeof stats.mem !== 'object') stats.mem = {};
+  if (typeof stats.tutorialDone !== 'boolean') stats.tutorialDone = stats.wins > 0;
+
+  const savePrefs = () => { prefs.ver = SCHEMA_VER; writeStore('cb13_prefs', prefs); };
+  const saveStats = () => { stats.ver = SCHEMA_VER; writeStore('cb13_stats', stats); };
+  const unlockLore = (id) => { if (!stats.lore.includes(id)) { stats.lore.push(id); saveStats(); } };
+  const vibrate = (p) => { try { if (prefs.haptics && navigator.vibrate) navigator.vibrate(p); } catch {} };
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function itemSVG(id) {
+    const a = 'viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+    if (id === 'SCANNER') return `<svg ${a} stroke="#54c6ff"><circle cx="10.5" cy="10.5" r="5.5" fill="rgba(84,198,255,0.18)"/><path d="M15 15l5 5"/></svg>`;
+    if (id === 'EJECT') return `<svg ${a} stroke="#cf4fb5"><rect x="7" y="4" width="10" height="16" rx="2" fill="rgba(207,79,181,0.18)"/><path d="M7 9h10M10 4h4"/></svg>`;
+    if (id === 'INVERT') return `<svg ${a} stroke="#b5e8ff"><path d="M4 12h16" stroke="#f5c35e"/><path d="M7 8a6 6 0 0 1 10-2m0 12a6 6 0 0 1-10-2"/></svg>`;
+    if (id === 'JAMMER') return `<svg ${a} stroke="#ff5470"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="10" r="4"/><path d="M11 11.5l2-1"/></svg>`;
+    if (id === 'OVERCLOCK') return `<svg ${a} stroke="#f5c35e"><path d="M3 15l12-6 6 3-3 5-15-2z" fill="rgba(245,195,94,0.2)"/><path d="M8 14l2 2M12 12l2 2"/></svg>`;
+    if (id === 'PATCH') return `<svg ${a} stroke="#42e695"><rect x="3" y="11" width="15" height="4" rx="1" fill="rgba(66,230,149,0.22)"/><path d="M18 11v4" stroke="#ff5470"/><path d="M19 8c1-2 0-3-1-4"/></svg>`;
+    if (id === 'SCRAMBLE') return `<svg ${a} stroke="#b5e8ff"><path d="M4 8h4l8 8h4M20 8h-4l-3 3m-4 4-1 1H4"/></svg>`;
+    if (id === 'HIJACK') return `<svg ${a} stroke="#ff5470"><rect x="7" y="14" width="10" height="7" rx="1" stroke="#f5c35e"/><path d="M12 3v7m0 0-4 3m4-3 4 3"/></svg>`;
+    return `<svg ${a} stroke="#d4b3ff"><path d="M12 3c-4 0-7 3-7 7v8l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2v-8c0-4-3-7-7-7z"/><circle cx="9.5" cy="10" r="1" fill="#d4b3ff"/><circle cx="14.5" cy="10" r="1" fill="#d4b3ff"/></svg>`;
+  }
+  function shellSVG(type, sz) {
+    if (type === 'LIVE') return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20h8M9 20v-7c0-3 1.5-6 3-8 1.5 2 3 5 3 8v7" fill="rgba(255,84,112,0.48)"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg>`;
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8v6M9.5 11h5" stroke-opacity="0.75"/></svg>`;
+  }
+  function cardBackSVG(stage) {
+    if (stage === 'ROBOT') return `<svg width="100%" height="100%" viewBox="0 0 48 68"><rect width="48" height="68" fill="#181224"/><path d="M0 17H48M0 34H48M0 51H48M12 0V68M24 0V68M36 0V68" stroke="rgba(84,198,255,0.22)"/><rect x="15" y="25" width="18" height="18" fill="none" stroke="#54c6ff"/></svg>`;
+    if (stage === 'FREQ') return `<svg width="100%" height="100%" viewBox="0 0 48 68"><rect width="48" height="68" fill="#1e1326"/><path d="M0 34 Q8 14 16 34 T32 34 T48 34" fill="none" stroke="#f5c35e" stroke-width="1.5"/></svg>`;
+    if (stage === 'CLUB') return `<svg width="100%" height="100%" viewBox="0 0 48 68"><rect width="48" height="68" fill="#231222"/><polygon points="24,8 40,34 24,60 8,34" fill="rgba(255,84,112,0.16)" stroke="#f5c35e"/></svg>`;
+    if (stage === 'MIRAGE') return `<svg width="100%" height="100%" viewBox="0 0 48 68"><rect width="48" height="68" fill="#191224"/><path d="M-4 22L52 6M-4 40L52 24M-4 58L52 42" stroke="rgba(84,198,255,0.34)" stroke-width="2"/></svg>`;
+    return `<svg width="100%" height="100%" viewBox="0 0 48 68"><rect width="48" height="68" fill="#1b1322"/><path d="M-8 16L16 -8M-8 36L36 -8M-8 56L56 -8M8 72L56 24" stroke="rgba(245,195,94,0.24)" stroke-width="3"/></svg>`;
+  }
+
+  let dealerMood = 'idle';
+  function get1v1Seats() {
+    const isP2Act = !!(G && G.is2P && G.turn === 'P2');
+    const meIsP1 = swapped1v1 ? isP2Act : !isP2Act;
+    return {
+      isP2Act,
+      meIsP1,
+      meName: meIsP1 ? 'PLAYER 1' : 'PLAYER 2',
+      themName: meIsP1 ? 'PLAYER 2' : 'PLAYER 1',
+      meTag: meIsP1 ? 'P1' : 'P2',
+      themTag: meIsP1 ? 'P2' : 'P1',
+      meAccent: meIsP1 ? '#cf4fb5' : '#54c6ff',
+      themAccent: meIsP1 ? '#54c6ff' : '#cf4fb5',
+      meGlow: meIsP1 ? 'rgba(207,79,181,0.30)' : 'rgba(84,198,255,0.30)',
+      themGlow: meIsP1 ? 'rgba(84,198,255,0.30)' : 'rgba(207,79,181,0.30)'
+    };
+  }
+
+  function drawFace(mood) {
+    dealerMood = mood;
+    const opp = G && G.oppDef ? G.oppDef : OPPONENTS.VEX_CAUTIOUS;
+    const seats = G && G.is2P ? get1v1Seats() : null;
+    const accent = seats ? seats.themAccent : (opp.accent || '#54c6ff');
+    const eye = mood === 'corrupt' ? '#f5c35e'
+      : mood === 'win' ? '#f5c35e'
+      : (mood === 'panic' || mood === 'hit') ? '#ff5470'
+      : accent;
+
+    let head = `<path d="M12 18c0-6 26-6 26 0l-1 14c0 8-24 8-24 0z" fill="#c7d0e6" stroke="#181224" stroke-width="1.5"/>`;
+    let brow = `<path d="M8 14c2-8 32-10 34 0l2 9c-4-4-7-7-10-4-4-3-8-3-12 0-4-3-8 0-12 4z" fill="#181224"/>`;
+    let eyes = `<ellipse cx="18" cy="20" rx="4" ry="${mood === 'smug' || mood === 'win' ? 2 : 3.2}" fill="${eye}"/><ellipse cx="32" cy="20" rx="4" ry="${mood === 'smug' || mood === 'win' ? 2 : 3.2}" fill="${eye}"/>`;
+
+    if (!seats) {
+      if (opp.id === 'KNOX') {
+        head = `<rect x="11" y="13" width="28" height="24" rx="4" fill="#4b3f4e" stroke="#181224" stroke-width="2"/><rect x="13" y="18" width="24" height="7" rx="1" fill="#14101c"/>`;
+        eyes = `<rect x="15" y="20" width="20" height="3" fill="${eye}"/>`;
+        brow = `<path d="M9 12h32v5H9z" fill="#2c2030" stroke="${accent}" stroke-width="1"/>`;
+      } else if (opp.id === 'MIRA') {
+        head = `<path d="M12 17c0-6 26-6 26 0l-2 15c-2 8-20 8-22 0z" fill="#dfd5eb" stroke="#181224" stroke-width="1.5"/>`;
+        eyes = `<polygon points="14,19 22,18 21,22 15,21" fill="${eye}"/><polygon points="36,19 28,18 29,22 35,21" fill="${eye}"/>`;
+        brow = `<path d="M9 16L13 7l6 6h12l6-6 4 9z" fill="#221230"/>`;
+      } else if (opp.id === 'ECHO') {
+        head = `<path d="M13 15h24v19l-12 5-12-5z" fill="#18272a" stroke="${accent}" stroke-width="1.5"/>`;
+        eyes = `<path d="M14 21h9M27 19h9M17 24h5M28 23h5" stroke="${eye}" stroke-width="2.2"/>`;
+        brow = `<path d="M11 11h28v4H11z" fill="#0d171a"/>`;
+      } else if (opp.id === 'VEX_CALC') {
+        eyes = `<circle cx="18" cy="20" r="3.5" fill="none" stroke="${eye}" stroke-width="1.5"/><path d="M18 15v10M13 20h10" stroke="${eye}" stroke-width="1"/><rect x="28" y="18" width="8" height="4" fill="${eye}"/>`;
+      } else if (opp.id === 'VEX_GAMBLER') {
+        eyes = `<circle cx="18" cy="20" r="4.5" fill="${eye}"/><rect x="28" y="19" width="8" height="2.4" fill="${eye}"/>`;
+      }
+    }
+    if (mood === 'dead') {
+      eyes = `<path d="M13 17l6 6m0-6l-6 6M31 17l6 6m0-6l-6 6" stroke="#7d6e91" stroke-width="2.5"/>`;
+    }
+
+    const smile = mood === 'hit' || mood === 'panic'
+      ? '<rect x="16" y="30" width="18" height="5" rx="1" fill="#ff5470"/>'
+      : mood === 'dead'
+        ? '<path d="M16 33h18" stroke="#7d6e91" stroke-width="2.5"/>'
+        : mood === 'win'
+          ? '<path d="M15 29q10 10 20 0" stroke="#f5c35e" stroke-width="2.5" fill="none"/>'
+          : '<path d="M15 30q10 7 20 0" stroke="#e9eefc" stroke-width="2.2" fill="none"/>';
+
+    const box = $('crtBox');
+    const showSockets = seats || (opp.id !== 'KNOX' && opp.id !== 'ECHO');
+    box.innerHTML = `<svg width="46" height="46" viewBox="0 0 50 50">
+      ${brow}${head}
+      ${showSockets ? '<ellipse cx="18" cy="20" rx="5.5" ry="4.5" fill="#141020"/><ellipse cx="32" cy="20" rx="5.5" ry="4.5" fill="#141020"/>' : ''}
+      ${eyes}${smile}
+      <path d="M7 42l8-6 10 8 10-8 8 6v8H7z" fill="#231833" stroke="${accent}" stroke-width="1.3"/>
+    </svg>`;
+    box.classList.toggle('corrupt', mood === 'corrupt');
+    box.classList.toggle('desperate', mood === 'panic' && !prefs.reducedMotion);
+    if (mood === 'hit' && !prefs.reducedMotion) {
+      box.classList.remove('hit-recoil');
+      void box.offsetWidth;
+      box.classList.add('hit-recoil');
+    }
+    const card = $('dealerCard');
+    if (card) {
+      card.style.setProperty('--opp-accent', accent);
+      card.style.boxShadow = seats ? `0 0 14px ${seats.themGlow}` : '0 0 14px rgba(207,79,181,0.28)';
+    }
+  }
+
+  /* PROCEDURAL WEB AUDIO (unified single AudioContext, full mute compliance) */
+  const Audio = {
+    ctx: null, masterG: null, musicG: null, musicF: null, sfxG: null, ambG: null,
+    timer: null, track: 'HOME', step: 0, nextNoteTime: 0,
+    chargeOsc: null, chargeGain: null, lastTickTs: 0, noiseBuf: null,
+    getNoiseBuf() {
+      if (!this.ctx) return null;
+      if (!this.noiseBuf) {
+        const len = this.ctx.sampleRate;
+        const buf = this.ctx.createBuffer(1, len, len);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buf;
+      }
+      return this.noiseBuf;
+    },
+    unlock() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          this.ctx = new AC();
+          this.masterG = this.ctx.createGain();
+          this.musicG = this.ctx.createGain();
+          this.musicF = this.ctx.createBiquadFilter(); this.musicF.type = 'lowpass'; this.musicF.frequency.value = 1800;
+          this.sfxG = this.ctx.createGain();
+          this.ambG = this.ctx.createGain();
+          this.musicG.connect(this.musicF); this.musicF.connect(this.masterG);
+          this.sfxG.connect(this.masterG);
+          this.ambG.connect(this.masterG);
+          this.masterG.connect(this.ctx.destination);
+          const drone = this.ctx.createOscillator(), lp = this.ctx.createBiquadFilter();
+          drone.type = 'sawtooth'; drone.frequency.value = 48;
+          lp.type = 'lowpass'; lp.frequency.value = 100;
+          drone.connect(lp); lp.connect(this.ambG); drone.start();
+          this.getNoiseBuf();
+          this.applyVol(); this.play(this.track);
+        } else if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      } catch {}
+    },
+    applyVol(duck = false) {
+      if (!this.ctx) return;
+      try {
+        const t = this.ctx.currentTime;
+        const m = prefs.mute ? 0 : 1;
+        this.masterG.gain.setTargetAtTime(prefs.master * m, t, 0.03);
+        this.musicG.gain.setTargetAtTime(prefs.music * 0.22 * (duck ? 0.30 : 1), t, 0.04);
+        this.musicF.frequency.setTargetAtTime(duck ? 320 : 1800, t, 0.04);
+        this.sfxG.gain.setTargetAtTime(prefs.sfx * 0.44, t, 0.03);
+        this.ambG.gain.setTargetAtTime(prefs.amb * 0.08, t, 0.06);
+      } catch {}
+    },
+    stop() {
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      this.stopCharge();
+    },
+    play(stage) {
+      this.stop(); this.track = stage;
+      const meta = stage === 'HOME' ? { bpm: 72, bass: 65 } : (STAGES[stage] || STAGES.STD);
+      $('homeTrackLbl').textContent = `♪ ${stage === 'HOME' ? 'HOME' : meta.label} · ${meta.bpm} BPM`;
+      if (!this.ctx) return;
+      const stepSec = 60 / meta.bpm / 2;
+      this.step = 0;
+      this.nextNoteTime = this.ctx.currentTime + 0.05;
+      this.timer = setInterval(() => {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const paused = document.hidden || $('pauseModal').classList.contains('open');
+        if (prefs.mute || paused) {
+          this.nextNoteTime = this.ctx.currentTime + 0.05;
+          return;
+        }
+        while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+          const i = this.step++ % 8;
+          const t = this.nextNoteTime;
+          const note = i % 2 === 0 ? meta.bass : meta.bass * (i === 5 ? 1.2 : 1.5);
+          this.tone(note, 0.16, 'triangle', 0.32, this.musicG, t);
+          if (i === 0 || i === 4) {
+            this.tone(92, 0.09, 'sine', 0.42, this.musicG, t, 36);
+          }
+          if (i % 2 === 1 && stage !== 'HOME') {
+            this.noiseAt(0.025, 0.08, 6800, 3.0, this.musicG, t);
+          }
+          if (G && (G.p1.hp <= 1 || G.p2.hp <= 1) && i % 4 === 0) {
+            this.tone(54, 0.11, 'sine', 0.65, this.musicG, t, 38);
+            this.tone(48, 0.13, 'sine', 0.45, this.musicG, t + 0.16, 32);
+          }
+          this.nextNoteTime += stepSec;
+        }
+      }, 25);
+    },
+    tone(freq, dur, type, gain, dest, t, slide) {
+      if (!this.ctx || !dest) return;
+      try {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(28, slide), t + dur);
+        g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur);
+      } catch {}
+    },
+    noiseAt(dur, gain, freq, q, dest, t) {
+      if (!this.ctx || !dest) return;
+      try {
+        const buf = this.getNoiseBuf(); if (!buf) return;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        if (dur + 0.02 > buf.duration) src.loop = true;
+        const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(Math.max(0.001, gain), t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(f); f.connect(g); g.connect(dest);
+        src.start(t); src.stop(t + dur + 0.02);
+      } catch {}
+    },
+    noise(dur, gain, freq, q = 1.1) {
+      if (!this.ctx) return;
+      this.noiseAt(dur, gain, freq, q, this.sfxG, this.ctx.currentTime);
+    },
+    startCharge() {
+      this.unlock(); if (!this.ctx || prefs.mute) return; this.stopCharge();
+      try {
+        const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(620, t + 0.4);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.36);
+        o.connect(g); g.connect(this.sfxG); o.start(t);
+        this.chargeOsc = o; this.chargeGain = g;
+      } catch {}
+    },
+    stopCharge() {
+      if (this.chargeOsc) {
+        const o = this.chargeOsc, g = this.chargeGain;
+        this.chargeOsc = null; this.chargeGain = null;
+        try {
+          const t = this.ctx.currentTime;
+          if (g) {
+            g.gain.cancelScheduledValues(t);
+            g.gain.setValueAtTime(Math.max(0.001, g.gain.value), t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+          }
+          o.stop(t + 0.03);
+        } catch {}
+      }
+    },
+    blip(pair, wave = 'square') {
+      this.unlock(); if (!this.ctx || prefs.mute) return;
+      const t = this.ctx.currentTime;
+      this.tone(pair[0], 0.055, wave, 0.14, this.sfxG, t);
+      this.tone(pair[1], 0.055, 'triangle', 0.12, this.sfxG, t + 0.065);
+    },
+    tick(pct) {
+      if (!this.ctx || prefs.mute || this.ctx.state !== 'running') return;
+      const now = performance.now();
+      const gap = pct <= 0.15 ? 250 : 420;
+      if (now - this.lastTickTs < gap) return;
+      this.lastTickTs = now;
+      this.tone(pct <= 0.15 ? 1180 : 940, 0.05, 'square', 0.16, this.sfxG, this.ctx.currentTime);
+    },
+    sfx(k) {
+      this.unlock(); if (!this.ctx || prefs.mute) return;
+      const t = this.ctx.currentTime;
+      if (k === 'live') { this.noise(0.30, 0.92, 880, 0.8); this.tone(104, 0.26, 'sawtooth', 0.54, this.sfxG, t, 32); }
+      else if (k === 'live2x') {
+        this.noise(0.42, 1.0, 620, 0.6);
+        this.tone(92, 0.34, 'sawtooth', 0.68, this.sfxG, t, 26);
+        this.tone(52, 0.38, 'square', 0.42, this.sfxG, t + 0.02, 24);
+        this.noise(0.09, 0.32, 1400, 1.4);
+      }
+      else if (k === 'blank') {
+        this.noise(0.022, 0.42, 3400, 2.8);
+        this.tone(420, 0.055, 'triangle', 0.24, this.sfxG, t, 180);
+      }
+      else if (k === 'telegraph') {
+        this.noise(0.04, 0.24, 2400, 2.2);
+        this.tone(240, 0.14, 'triangle', 0.14, this.sfxG, t, 460);
+      }
+      else if (k === 'card') this.noise(0.04, 0.24, 2400);
+      else if (k === 'flip') this.noise(0.06, 0.28, 1800);
+      else if (k === 'sweep') this.noise(0.18, 0.25, 1000);
+      else if (k === 'rack') { this.noise(0.08, 0.36, 1200); this.tone(240, 0.07, 'square', 0.2, this.sfxG, t); }
+      else if (k === 'shutter') { this.noise(0.035, 0.34, 3200); this.tone(180, 0.045, 'square', 0.24, this.sfxG, t, 90); }
+      else if (k === 'clinkLive') this.tone(1720, 0.06, 'sine', 0.2, this.sfxG, t, 1280);
+      else if (k === 'clinkBlank') this.tone(760, 0.05, 'triangle', 0.16, this.sfxG, t, 520);
+      else if (k === 'corrupt') { this.tone(220, 0.08, 'sawtooth', 0.3, this.sfxG, t, 110); this.tone(680, 0.08, 'square', 0.26, this.sfxG, t + 0.07, 190); }
+      else if (k === 'item_scan') { this.tone(880, 0.08, 'sine', 0.22, this.sfxG, t, 1320); this.tone(1320, 0.10, 'sine', 0.16, this.sfxG, t + 0.06, 1760); }
+      else if (k === 'item_flip') { this.tone(360, 0.11, 'triangle', 0.24, this.sfxG, t, 740); this.tone(740, 0.08, 'triangle', 0.18, this.sfxG, t + 0.07, 290); }
+      else if (k === 'item_cuff') { this.noise(0.04, 0.36, 2600, 2.5); this.tone(1200, 0.04, 'square', 0.18, this.sfxG, t + 0.05, 860); }
+      else if (k === 'item_saw') { this.tone(160, 0.18, 'sawtooth', 0.30, this.sfxG, t, 310); this.noise(0.16, 0.28, 1700, 1.5); }
+      else if (k === 'item_smoke') { this.noise(0.28, 0.22, 650, 0.9); this.tone(300, 0.14, 'sine', 0.14, this.sfxG, t, 520); }
+      else if (k === 'item_steal') { this.tone(660, 0.06, 'square', 0.2, this.sfxG, t, 980); this.tone(980, 0.07, 'square', 0.2, this.sfxG, t + 0.05, 420); }
+      else if (k === 'item_decoy') { this.tone(240, 0.09, 'sawtooth', 0.22, this.sfxG, t, 120); this.noise(0.07, 0.26, 3000, 2.0); }
+      else if (k === 'chargeClick') { this.noise(0.018, 0.28, 3200, 3.0); this.tone(520, 0.03, 'square', 0.14, this.sfxG, t, 280); }
+      else if (k === 'overload') { this.tone(180, 0.24, 'sawtooth', 0.42, this.sfxG, t, 760); this.tone(920, 0.18, 'square', 0.24, this.sfxG, t + 0.08, 120); this.noise(0.22, 0.45, 2200, 1.4); }
+      else if (k === 'thunder') this.noise(0.85, 0.42, 190, 0.5);
+      else if (k === 'win') { this.tone(262, 0.2, 'triangle', 0.3, this.sfxG, t); this.tone(392, 0.32, 'triangle', 0.3, this.sfxG, t + 0.15); }
+      else if (k === 'lose') { this.tone(220, 0.22, 'sawtooth', 0.26, this.sfxG, t); this.tone(147, 0.34, 'sawtooth', 0.26, this.sfxG, t + 0.16); }
+      else this.tone(560, 0.04, 'triangle', 0.2, this.sfxG, t);
+    }
+  };
+
+  /* CANVASES */
+  const homeCv = $('homeCanvas'), hCtx = homeCv.getContext('2d');
+  const arenaCv = $('arenaCanvas'), aCtx = arenaCv.getContext('2d');
+  let aW = 360, aH = 380, dpr = 1;
+  const homeRain = Array.from({ length: 42 }, () => ({ x: Math.random() * 1.2, y: Math.random(), l: 0.06 + Math.random() * 0.07, v: 0.5 + Math.random() * 0.4 }));
+  const arenaRain = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), l: 0.06 + Math.random() * 0.07, v: 0.5 + Math.random() * 0.4 }));
+  const casings = [];
+  const ejectArcs = [];
+  const particles = [];
+  const gun = { angle: AIM_REST, targetAngle: AIM_REST, recoil: 0, flash: 0, flashCol: '#f5c35e' };
+
+  function getGunScale() {
+    return Math.max(0.68, Math.min(1.0, aW / 380, aH / 320));
+  }
+  function getGunGeom(ang = gun.angle, rec = 0) {
+    const tableY = aH * 0.59;
+    const baseScale = getGunScale();
+    const gyBase = tableY + (aH - tableY) * 0.42;
+    const downAmt = Math.max(0, Math.sin(ang));
+    const gy = gyBase - downAmt * Math.min(34, (aH - tableY) * 0.24);
+    const maxDownReach = Math.max(54, aH - 28 - gy);
+    const scale = downAmt > 0.2 ? Math.min(baseScale, maxDownReach / 114) : baseScale;
+    const recOff = rec * 15 * scale;
+    return { tableY, gx: aW / 2 - Math.cos(ang) * recOff, gy: gy - Math.sin(ang) * recOff, scale };
+  }
+  function aimForShot(shooter, isSelf) {
+    // Table POV: top seat = opponent/rival (AIM_UP), bottom seat = active console/player (AIM_DOWN)
+    if (G && G.is2P) return isSelf ? AIM_DOWN : AIM_UP;
+    if (shooter === 'P1') return isSelf ? AIM_DOWN : AIM_UP;
+    return isSelf ? AIM_UP : AIM_DOWN;
+  }
+
+  function resizeAll() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const hr = homeCv.getBoundingClientRect();
+    if (hr.width > 10 && hr.height > 10) {
+      const hw = Math.round(hr.width * dpr), hh = Math.round(hr.height * dpr);
+      if (homeCv.width !== hw || homeCv.height !== hh) { homeCv.width = hw; homeCv.height = hh; }
+    }
+    const ar = $('arenaBox').getBoundingClientRect();
+    if (ar.width > 10 && ar.height > 10) {
+      aW = Math.round(ar.width); aH = Math.round(ar.height);
+      const aw = Math.round(aW * dpr), ah = Math.round(aH * dpr);
+      if (arenaCv.width !== aw || arenaCv.height !== ah) { arenaCv.width = aw; arenaCv.height = ah; }
+    }
+  }
+  window.addEventListener('resize', resizeAll, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(resizeAll);
+    ro.observe($('arenaBox'));
+  }
+
+  function spawnSmoke(live) {
+    if (prefs.reducedMotion) return;
+    const ang = gun.targetAngle;
+    const { gx, gy, scale } = getGunGeom(ang, 0);
+    const cos = Math.cos(ang), sin = Math.sin(ang);
+    const mx = gx + cos * 110 * scale;
+    const my = Math.min(aH - 12, Math.max(12, gy + sin * 110 * scale));
+    const n = live ? 16 : 6;
+    for (let i = 0; i < n; i++) {
+      const spd = (live ? 85 : 48) + Math.random() * (live ? 120 : 62);
+      const spread = (Math.random() - 0.5) * 0.95;
+      const vx = Math.cos(ang + spread) * spd;
+      const vy = Math.sin(ang + spread) * spd;
+      particles.push({
+        x: mx, y: my, vx, vy,
+        r: live ? (3 + Math.random() * 4) : (2 + Math.random() * 2.5),
+        life: 0, max: live ? 0.52 : 0.35,
+        col: live ? (i % 2 === 0 ? '#f5c35e' : '#ff5470') : '#b5e8ff'
+      });
+    }
+  }
+  function spawnEjectArc(live, invertedGlint = false) {
+    if (prefs.reducedMotion) return;
+    const { gx, gy } = getGunGeom(gun.angle, 0);
+    ejectArcs.push({
+      x: gx, y: gy, vx: -135 - Math.random() * 55, vy: -195 - Math.random() * 45,
+      rot: Math.random() * Math.PI, vr: -9 - Math.random() * 6,
+      live, glint: invertedGlint, life: 0, max: 0.48
+    });
+  }
+  function addCasing(live, invertedGlint = false) {
+    if (casings.length >= 8) casings.shift();
+    casings.push({ live, glint: invertedGlint });
+    spawnEjectArc(live, invertedGlint);
+    Audio.sfx(live ? 'clinkLive' : 'clinkBlank');
+  }
+  function sweepCasings() { if (casings.length) { casings.length = 0; Audio.sfx('sweep'); } }
+
+  function drawHome(dt) {
+    const w = homeCv.width / dpr, h = homeCv.height / dpr; if (!w || !h) return;
+    hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hCtx.fillStyle = '#0c0914'; hCtx.fillRect(0, 0, w, h);
+    const g = hCtx.createRadialGradient(w / 2, h * 0.16, 12, w / 2, h * 0.5, Math.max(w, h) * 0.85);
+    g.addColorStop(0, 'rgba(207,79,181,0.34)'); g.addColorStop(0.5, 'rgba(34,23,53,0.32)'); g.addColorStop(1, 'rgba(12,9,20,0.95)');
+    hCtx.fillStyle = g; hCtx.fillRect(0, 0, w, h);
+    if (prefs.reducedMotion) return;
+    hCtx.strokeStyle = 'rgba(84,198,255,0.18)'; hCtx.beginPath();
+    for (const r of homeRain) {
+      r.y += r.v * dt * 0.65; r.x -= r.v * dt * 0.12;
+      if (r.y > 1.1) { r.y = -0.1; r.x = Math.random() * 1.2; }
+      hCtx.moveTo(r.x * w, r.y * h); hCtx.lineTo((r.x - 0.015) * w, (r.y + r.l) * h);
+    }
+    hCtx.stroke();
+  }
+
+  function drawArena(dt) {
+    aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const st = STAGES[(G && G.stage) || 'MIRAGE'] || STAGES.MIRAGE;
+    const opp = G && G.oppDef ? G.oppDef : OPPONENTS.VEX_CAUTIOUS;
+    const seats = G && G.is2P ? get1v1Seats() : null;
+    const seatAccent = seats ? seats.themAccent : opp.accent;
+    const t = performance.now() / 1000;
+    const breath = prefs.reducedMotion ? 0 : Math.sin(t * 2.1) * 2.5;
+    const tableY = aH * 0.59;
+    const decoyArmed = G && !G.is2P && G.decoyForP2;
+    const lampFlicker = (!prefs.reducedMotion && decoyArmed) ? (0.68 + Math.sin(t * 29) * 0.32) : 1;
+
+    const wall = aCtx.createLinearGradient(0, 0, 0, tableY);
+    wall.addColorStop(0, '#120d22'); wall.addColorStop(1, '#231738');
+    aCtx.fillStyle = wall; aCtx.fillRect(0, 0, aW, tableY);
+
+    const wx = aW * 0.16, wy = aH * 0.20, ww = aW * 0.68, wh = aH * 0.31;
+    const sky = aCtx.createLinearGradient(wx, wy, wx, wy + wh);
+    sky.addColorStop(0, '#1d1438'); sky.addColorStop(0.55, st.win1 + '55'); sky.addColorStop(1, st.win2 + '66');
+    aCtx.fillStyle = sky; aCtx.fillRect(wx, wy, ww, wh);
+    aCtx.fillStyle = 'rgba(14, 10, 26, 0.82)';
+    const bld = [0.06, 0.16, 0.1, 0.22, 0.14, 0.2, 0.12];
+    let bx = wx + 4;
+    bld.forEach((bw, idx) => {
+      const bh = wh * (0.35 + ((idx * 37) % 45) / 100);
+      aCtx.fillRect(bx, wy + wh - bh, ww * bw, bh);
+      aCtx.fillStyle = idx % 2 === 0 ? st.win2 : st.win1;
+      aCtx.fillRect(bx + 4, wy + wh - bh + 8, 5, 3);
+      aCtx.fillRect(bx + 4, wy + wh - bh + 18, 5, 3);
+      aCtx.fillStyle = 'rgba(14, 10, 26, 0.82)';
+      bx += ww * bw + 3;
+    });
+    if (!prefs.reducedMotion) {
+      aCtx.strokeStyle = 'rgba(181, 232, 255, 0.24)'; aCtx.lineWidth = 1; aCtx.beginPath();
+      for (const r of arenaRain) {
+        r.y += r.v * dt * 0.45;
+        if (r.y > 1) { r.y = 0; r.x = Math.random(); }
+        const rx = wx + r.x * ww, ry = wy + r.y * wh;
+        aCtx.moveTo(rx, ry); aCtx.lineTo(rx - 3, Math.min(wy + wh, ry + 11));
+      }
+      aCtx.stroke();
+    }
+    aCtx.strokeStyle = '#33254d'; aCtx.lineWidth = 4; aCtx.strokeRect(wx, wy, ww, wh);
+
+    const cone = aCtx.createRadialGradient(aW / 2, aH * 0.14, 6, aW / 2, tableY + 28, aW * 0.56);
+    const lampColor = decoyArmed ? `rgba(245, 195, 94, ${0.38 * lampFlicker})` : 'rgba(207, 79, 181, 0.34)';
+    cone.addColorStop(0, lampColor); cone.addColorStop(0.5, 'rgba(84, 198, 255, 0.10)'); cone.addColorStop(1, 'transparent');
+    aCtx.fillStyle = cone; aCtx.fillRect(0, 0, aW, aH);
+    aCtx.fillStyle = '#251a3b'; aCtx.beginPath();
+    aCtx.moveTo(aW / 2 - 42, aH * 0.13); aCtx.lineTo(aW / 2 + 42, aH * 0.13);
+    aCtx.lineTo(aW / 2 + 16, aH * 0.08); aCtx.lineTo(aW / 2 - 16, aH * 0.08); aCtx.closePath(); aCtx.fill();
+    aCtx.fillStyle = decoyArmed ? '#f5c35e' : '#f8d2ff'; aCtx.fillRect(aW / 2 - 34, aH * 0.13, 68, 3);
+
+    const dx = aW / 2, dy = tableY - 46 + breath;
+    const eyeCol = (dealerMood === 'corrupt' || dealerMood === 'win') ? '#f5c35e'
+      : (dealerMood === 'panic' || dealerMood === 'hit') ? '#ff5470' : seatAccent;
+    aCtx.fillStyle = '#1b1429'; aCtx.strokeStyle = seatAccent; aCtx.lineWidth = 2;
+    aCtx.beginPath();
+    const shoulder = !seats && opp.id === 'KNOX' ? 88 : 76;
+    aCtx.moveTo(dx - shoulder, tableY + 4); aCtx.quadraticCurveTo(dx - shoulder + 4, dy - 18, dx - 30, dy - 22);
+    aCtx.lineTo(dx + 30, dy - 22); aCtx.quadraticCurveTo(dx + shoulder - 4, dy - 18, dx + shoulder, tableY + 4);
+    aCtx.closePath(); aCtx.fill(); aCtx.stroke();
+    aCtx.fillStyle = '#7985a8'; aCtx.fillRect(dx - 16, dy - 20, 32, 40);
+    aCtx.fillStyle = !seats && opp.id === 'KNOX' ? '#514456' : (!seats && opp.id === 'ECHO' ? '#16292c' : '#c8d1e8');
+    aCtx.strokeStyle = '#120d1f'; aCtx.lineWidth = 2;
+    aCtx.beginPath(); aCtx.ellipse(dx, dy - 42, 24, 29, 0, 0, Math.PI * 2); aCtx.fill(); aCtx.stroke();
+    aCtx.fillStyle = '#151022';
+    aCtx.beginPath(); aCtx.arc(dx, dy - 52, 25, Math.PI, 0); aCtx.lineTo(dx + 27, dy - 38); aCtx.lineTo(dx + 18, dy - 50); aCtx.lineTo(dx, dy - 44); aCtx.lineTo(dx - 18, dy - 50); aCtx.lineTo(dx - 27, dy - 38); aCtx.closePath(); aCtx.fill();
+    aCtx.fillStyle = '#120d1c';
+    if (seats || opp.id !== 'KNOX') {
+      aCtx.beginPath(); aCtx.ellipse(dx - 9, dy - 43, 6.5, 5, -0.1, 0, Math.PI * 2); aCtx.fill();
+      aCtx.beginPath(); aCtx.ellipse(dx + 9, dy - 43, 6.5, 5, 0.1, 0, Math.PI * 2); aCtx.fill();
+      aCtx.fillStyle = eyeCol;
+      aCtx.beginPath(); aCtx.ellipse(dx - 9, dy - 43, 4, (dealerMood === 'smug' || dealerMood === 'win') ? 2 : 3.2, 0, 0, Math.PI * 2); aCtx.fill();
+      aCtx.beginPath(); aCtx.ellipse(dx + 9, dy - 43, 4, (dealerMood === 'smug' || dealerMood === 'win') ? 2 : 3.2, 0, 0, Math.PI * 2); aCtx.fill();
+    } else {
+      aCtx.fillRect(dx - 18, dy - 47, 36, 9);
+      aCtx.fillStyle = eyeCol; aCtx.fillRect(dx - 15, dy - 44, 30, 3);
+    }
+    aCtx.strokeStyle = '#1a1428'; aCtx.lineWidth = 2; aCtx.beginPath();
+    if (dealerMood === 'hit' || dealerMood === 'panic') { aCtx.fillStyle = '#ff5470'; aCtx.fillRect(dx - 11, dy - 30, 22, 7); }
+    else if (dealerMood === 'dead') { aCtx.moveTo(dx - 10, dy - 26); aCtx.lineTo(dx + 10, dy - 26); aCtx.stroke(); }
+    else { aCtx.fillStyle = '#ffffff'; aCtx.moveTo(dx - 13, dy - 30); aCtx.quadraticCurveTo(dx, dy - 18, dx + 13, dy - 30); aCtx.closePath(); aCtx.fill(); aCtx.stroke(); }
+
+    const deskGrad = aCtx.createLinearGradient(0, tableY, 0, aH);
+    deskGrad.addColorStop(0, st.desk); deskGrad.addColorStop(1, '#120d1d');
+    aCtx.fillStyle = deskGrad;
+    aCtx.beginPath();
+    aCtx.moveTo(0, tableY + 26); aCtx.lineTo(aW * 0.10, tableY); aCtx.lineTo(aW * 0.90, tableY);
+    aCtx.lineTo(aW, tableY + 26); aCtx.lineTo(aW, aH); aCtx.lineTo(0, aH); aCtx.closePath(); aCtx.fill();
+    aCtx.strokeStyle = st.win2 + '66'; aCtx.lineWidth = 2;
+    aCtx.beginPath(); aCtx.moveTo(0, tableY + 26); aCtx.lineTo(aW * 0.10, tableY); aCtx.lineTo(aW * 0.90, tableY); aCtx.lineTo(aW, tableY + 26); aCtx.stroke();
+
+    aCtx.fillStyle = '#a4b0cc'; aCtx.strokeStyle = '#151022'; aCtx.lineWidth = 1.5;
+    roundRectPath(aCtx, dx - 24, tableY - 6, 48, 13, 5);
+    aCtx.fill(); aCtx.stroke();
+
+    // Diegetic Shared Energy Rail (4 segments along front table bevel)
+    if (G) {
+      const rw = 88, rh = 8, rx0 = dx - rw / 2, ry0 = tableY + 12;
+      const segW = 18, segGap = 5;
+      const rHot = G.rail >= RAIL_MAX;
+      aCtx.fillStyle = 'rgba(12,9,20,0.86)';
+      aCtx.strokeStyle = rHot ? '#f5c35e' : '#3d4c6e';
+      aCtx.lineWidth = 1;
+      roundRectPath(aCtx, rx0 - 3, ry0 - 3, rw + 5, rh + 6, 4);
+      aCtx.fill(); aCtx.stroke();
+      for (let i = 0; i < RAIL_MAX; i++) {
+        const lit = i < G.rail;
+        const sxSeg = rx0 + i * (segW + segGap);
+        if (lit) {
+          aCtx.fillStyle = rHot ? '#ff5470' : (G.rail >= 3 ? '#f5c35e' : '#54c6ff');
+          if (rHot) { aCtx.shadowColor = '#f5c35e'; aCtx.shadowBlur = 10; }
+        } else {
+          aCtx.fillStyle = 'rgba(64,74,104,0.38)';
+          aCtx.shadowBlur = 0;
+        }
+        aCtx.fillRect(sxSeg, ry0, segW, rh);
+      }
+      aCtx.shadowBlur = 0;
+    }
+
+    const sx = aW * 0.08, sy = tableY + 18;
+    const invGlint = G && G.invertedTop;
+    aCtx.fillStyle = '#2d1e2b';
+    aCtx.strokeStyle = invGlint ? '#ffffff' : '#805a68';
+    aCtx.lineWidth = invGlint ? 2 : 1.5;
+    aCtx.fillRect(sx, sy, 66, 28); aCtx.strokeRect(sx, sy, 66, 28);
+    if (invGlint) {
+      aCtx.strokeStyle = 'rgba(255,255,255,0.9)'; aCtx.lineWidth = 1.5;
+      aCtx.beginPath(); aCtx.moveTo(sx + 4, sy + 2); aCtx.lineTo(sx + 26, sy + 2); aCtx.stroke();
+    }
+    casings.forEach((c, idx) => {
+      const cx = sx + 6 + (idx % 4) * 14, cy = sy + 6 + Math.floor(idx / 4) * 12;
+      aCtx.fillStyle = c.live ? '#ff5470' : '#54c6ff';
+      aCtx.fillRect(cx, cy, 10, 6);
+      aCtx.fillStyle = c.glint ? '#ffffff' : '#f5c35e';
+      aCtx.fillRect(cx + 8, cy, 3, 6);
+    });
+
+    const gunLerp = prefs.reducedMotion ? 1 : Math.min(1, dt * 16);
+    gun.angle += (gun.targetAngle - gun.angle) * gunLerp;
+    gun.recoil *= Math.pow(0.001, dt);
+    gun.flash = Math.max(0, gun.flash - dt * 5);
+
+    const { gx, gy, scale: gunScale } = getGunGeom(gun.angle, gun.recoil);
+    const hot = G && (G.overclock || G.forcedOverclock);
+    aCtx.save();
+    aCtx.translate(gx, gy);
+    aCtx.fillStyle = 'rgba(0,0,0,0.48)';
+    aCtx.beginPath(); aCtx.ellipse(0, 12 * gunScale, 92 * gunScale, 16 * gunScale, -0.05, 0, Math.PI * 2); aCtx.fill();
+    aCtx.rotate(gun.angle);
+    aCtx.scale(gunScale, gunScale);
+    aCtx.fillStyle = '#2a2f42'; aCtx.strokeStyle = '#181020'; aCtx.lineWidth = 2;
+    aCtx.beginPath(); aCtx.moveTo(-105, -10); aCtx.lineTo(-42, -8); aCtx.lineTo(-42, 12); aCtx.lineTo(-108, 18); aCtx.closePath(); aCtx.fill(); aCtx.stroke();
+    aCtx.fillStyle = '#26293a'; aCtx.strokeStyle = hot ? '#ff5470' : '#54c6ff';
+    if (hot) { aCtx.shadowColor = '#f5c35e'; aCtx.shadowBlur = 14; }
+    aCtx.fillRect(-44, -12, 66, 24); aCtx.strokeRect(-44, -12, 66, 24);
+    aCtx.shadowBlur = 0;
+    aCtx.fillStyle = hot ? '#ff5470' : '#54c6ff'; aCtx.fillRect(-30, -5, 22, 6);
+    aCtx.fillStyle = hot ? '#f5c35e' : '#cf4fb5'; aCtx.fillRect(0, -5, 14, 6);
+    aCtx.fillStyle = '#3a4159'; aCtx.strokeStyle = '#181020';
+    aCtx.fillRect(28, -9, 34, 18); aCtx.strokeRect(28, -9, 34, 18);
+    aCtx.fillStyle = '#383e54'; aCtx.fillRect(22, -11, 86, 8);
+    aCtx.fillStyle = '#1e2230'; aCtx.fillRect(22, -2, 74, 7);
+    if (gun.flash > 0.05) {
+      const fl = aCtx.createRadialGradient(112, -7, 4, 118, -7, 74);
+      fl.addColorStop(0, gun.flashCol); fl.addColorStop(1, 'transparent');
+      aCtx.globalAlpha = gun.flash; aCtx.fillStyle = fl;
+      aCtx.beginPath(); aCtx.arc(116, -7, 74, 0, Math.PI * 2); aCtx.fill();
+      aCtx.globalAlpha = 1;
+    }
+    aCtx.restore();
+
+    for (let i = ejectArcs.length - 1; i >= 0; i--) {
+      const e = ejectArcs[i]; e.life += dt;
+      if (e.life >= e.max) { ejectArcs.splice(i, 1); continue; }
+      e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 760 * dt; e.rot += e.vr * dt;
+      aCtx.save(); aCtx.globalAlpha = Math.max(0, 1 - e.life / e.max * 0.7);
+      aCtx.translate(e.x, e.y); aCtx.rotate(e.rot);
+      aCtx.fillStyle = e.live ? '#ff5470' : '#54c6ff'; aCtx.fillRect(-6, -3, 10, 6);
+      aCtx.fillStyle = e.glint ? '#ffffff' : '#f5c35e'; aCtx.fillRect(3, -3, 3, 6);
+      aCtx.restore();
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.life += dt;
+      if (p.life >= p.max) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt;
+      aCtx.globalAlpha = 1 - p.life / p.max;
+      aCtx.fillStyle = p.col;
+      aCtx.beginPath(); aCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); aCtx.fill();
+    }
+    aCtx.globalAlpha = 1;
+  }
+
+  /* STATE & CENTRALIZED GUARDS */
+  let phase = 'HOME', G = null, tasks = [], runEpoch = 0;
+  let p2Stage = 'MIRAGE', p2Clock = 0, freeStage = 'MIRAGE', freeOpp = 'VEX_CAUTIOUS';
+  let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1v1 = false;
+  let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
+  let toastLeft = 0, scanHoloLeft = 0, bannerLeft = 0, flashHitLeft = 0, copyBtnTimer = null, hitStop = 0;
+  let lastModalFocus = null;
+  let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0, resetArmedTimer = null, tutStep = 0, tutPendingSolo = false;
+
+  function getFocusable(root) {
+    return Array.from(root.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => el.offsetParent !== null);
+  }
+  function clearFlashFx() {
+    flashHitLeft = 0;
+    const fx = $('flashFx');
+    if (fx) fx.classList.remove('telegraph', 'hit', 'hurt');
+  }
+  function openModal(id) {
+    cancelHold(); clearInspectTimer(); clearFlashFx();
+    const el = $(id);
+    if (!document.querySelector('.overlay.open')) lastModalFocus = document.activeElement;
+    el.classList.add('open');
+    const f = getFocusable(el);
+    if (f.length) setTimeout(() => { try { f[0].focus(); } catch {} }, 0);
+  }
+  function closeModal(id) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove('open');
+    const nextOpen = document.querySelector('.overlay.open');
+    if (nextOpen) {
+      const f = getFocusable(nextOpen);
+      if (f.length) setTimeout(() => { try { f[0].focus(); } catch {} }, 0);
+    } else if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
+      const target = lastModalFocus; lastModalFocus = null;
+      try { target.focus(); } catch {}
+    }
+  }
+  const matchLog = [];
+
+  const schedule = (sec, fn) => tasks.push({ left: sec, ep: runEpoch, fn });
+  const pace = (s) => s / (prefs.fast ? 1.5 : 1);
+  const isOverlayBlocking = () => !!document.querySelector('.overlay.open');
+
+  function clearInspectTimer() {
+    if (inspectTimer) { clearTimeout(inspectTimer); inspectTimer = null; }
+  }
+  function clearBanner() {
+    bannerLeft = 0;
+    $('centerBanner').classList.add('hidden');
+  }
+  function clearScanHolo() {
+    scanHoloLeft = 0;
+    $('scanHolo').classList.remove('open');
+  }
+  function resetToast() {
+    toastLeft = 0;
+    const el = $('toastBar');
+    if (el) { el.textContent = DEFAULT_TOAST; el.className = 'toast'; }
+  }
+  function updateTimerUI() {
+    const show = !!(G && turnMax > 0 && phase === 'TURN');
+    $('timerBar').classList.toggle('hidden', !show);
+    $('timerChip').classList.toggle('hidden', !show);
+    if (!show) return;
+    const pct = Math.max(0, Math.min(1, turnTimer / turnMax));
+    const fill = $('timerFill');
+    fill.style.transform = `scaleX(${pct})`;
+    fill.classList.toggle('urgent', pct <= 0.25);
+    const chip = $('timerChip');
+    chip.textContent = `${turnTimer.toFixed(1)}s`;
+    chip.classList.toggle('urgent', pct <= 0.25);
+  }
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function pushLog(text, kind = '') {
+    matchLog.unshift({ text: String(text), kind });
+    if (matchLog.length > 24) matchLog.pop();
+    const logHtml = matchLog.map(l => `<div class="log-line${l.kind ? ' ' + l.kind : ''}">${escapeHtml(l.text)}</div>`).join('');
+    $('railLog').innerHTML = logHtml || '<div class="log-line">Terminal standing by.</div>';
+    if ($('logModal').classList.contains('open')) $('logModalBody').innerHTML = logHtml;
+  }
+  function resetMatchState() {
+    runEpoch++; tasks.length = 0; cancelHold(null, true); clearInspectTimer();
+    document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+    $('cardOverlay').classList.remove('open');
+    clearScanHolo(); clearBanner(); resetToast(); clearFlashFx();
+    const lh = $('lowHpFx'); if (lh) lh.classList.remove('on', 'still');
+    Audio.applyVol(false);
+    casings.length = 0; ejectArcs.length = 0; particles.length = 0; hitStop = 0; turnTimer = 0; turnMax = 0;
+    gun.angle = AIM_REST; gun.targetAngle = AIM_REST; gun.recoil = 0; gun.flash = 0;
+    G = null;
+    updateTimerUI();
+  }
+
+  function dailyInfo() {
+    const now = new Date();
+    const ymd = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
+    const mmdd = ymd.slice(5, 7) + ymd.slice(8, 10);
+    const seed = hashSeed(ymd);
+    const rng = makeRng(seed);
+    const pool = ['ROBOT', 'FREQ', 'CLUB', 'MIRAGE'];
+    const oppPool = ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'VEX_CALC', 'MIRA', 'KNOX', 'ECHO'];
+    const stage = pool[Math.floor(rng() * pool.length)];
+    const oppId = oppPool[Math.floor(rng() * oppPool.length)];
+    return { code: `CASE #${mmdd} · UTC // ${STAGES[stage].label}`, stage, oppId, seed };
+  }
+
+  function syncIntelOnReveal(shell, wasInverted = false) {
+    if (!G || !G.aiIntel) return;
+    const rem = G.chamber.length;
+    const base = (wasInverted && G.aiPreFlip) ? G.aiPreFlip : G.aiIntel;
+    const effectiveShell = wasInverted ? (shell === 'LIVE' ? 'BLANK' : 'LIVE') : shell;
+    let minL = base.minLive;
+    let maxL = base.maxLive;
+    if (effectiveShell === 'LIVE') {
+      minL = Math.max(0, minL - 1);
+      maxL = Math.max(minL, maxL - 1);
+    } else {
+      maxL = Math.min(rem, maxL);
+      minL = Math.min(maxL, minL);
+    }
+    G.aiIntel = {
+      minLive: Math.max(0, Math.min(rem, minL)),
+      maxLive: Math.max(Math.max(0, Math.min(rem, minL)), Math.min(rem, maxL))
+    };
+    G.aiPreFlip = null;
+  }
+
+  function applyFlipIntel() {
+    if (!G || !G.aiIntel) return;
+    if (G.invertedTop) {
+      G.invertedTop = false;
+      if (G.aiPreFlip) { G.aiIntel = { ...G.aiPreFlip }; G.aiPreFlip = null; }
+      return;
+    }
+    G.aiPreFlip = { ...G.aiIntel };
+    G.invertedTop = true;
+    const rem = G.chamber.length;
+    G.aiIntel = {
+      minLive: Math.max(0, G.aiIntel.minLive - 1),
+      maxLive: Math.min(rem, G.aiIntel.maxLive + 1)
+    };
+  }
+
+  function resetIntelOnMix() {
+    if (!G) return;
+    const rem = G.chamber.length;
+    G.aiPreFlip = null;
+    G.aiIntel = rem >= 2 ? { minLive: 1, maxLive: rem - 1 } : { minLive: 0, maxLive: rem };
+  }
+
+  function getAiOdds() {
+    const rem = G ? G.chamber.length : 0;
+    if (!G || rem === 0) return { rem: 0, estL: 0, estB: 0, sureLive: false, sureBlank: false };
+    const { minLive, maxLive } = G.aiIntel;
+    const estL = (minLive + maxLive) / 2;
+    return {
+      rem,
+      estL,
+      estB: rem - estL,
+      sureLive: minLive === rem,
+      sureBlank: maxLive === 0
+    };
+  }
+
+  function toast(msg, kind = '') {
+    const el = $('toastBar'); el.textContent = msg; el.className = 'toast' + (kind ? ' ' + kind : '');
+    toastLeft = 2.4;
+  }
+  function showBanner(msg, ms = 950) {
+    const b = $('centerBanner'); b.textContent = msg; b.classList.remove('hidden');
+    bannerLeft = ms / 1000;
+  }
+  function refreshHome() {
+    $('stCr').textContent = stats.bank; $('stWin').textContent = stats.wins;
+    $('stIron').textContent = stats.iron; $('stBluff').textContent = stats.bluffs;
+    $('loreCnt').textContent = `${stats.lore.length}/8`; $('dailyLabel').textContent = dailyInfo().code;
+  }
+  function showScreen(id) {
+    $('homeScreen').classList.toggle('active', id === 'homeScreen');
+    $('gameScreen').classList.toggle('active', id === 'gameScreen');
+    resizeAll();
+  }
+  function goHome() {
+    resetMatchState(); swapped1v1 = false; phase = 'HOME';
+    $('railMode').textContent = 'MODE: MENU · Select a contract to begin.';
+    showScreen('homeScreen'); refreshHome(); Audio.play('HOME');
+  }
+
+  function startMatch(cfg, keepSeries = false, carry = null) {
+    requestPersistOnce();
+    resetMatchState();
+    if (!carry) {
+      runRootConfig = Object.assign({}, cfg);
+      matchLog.length = 0;
+      if (cfg.is2P && !keepSeries) { series = { p1: 0, p2: 0 }; swapped1v1 = false; }
+    }
+    lastConfig = Object.assign({}, cfg);
+    const opp = OPPONENTS[cfg.oppId] || OPPONENTS.VEX_CAUTIOUS;
+    const maxHp = cfg.hp || (cfg.is2P ? 4 : opp.hp);
+    const p1Hp = carry ? Math.min(maxHp, carry.p1Hp) : maxHp;
+    const carriedItems = carry ? carry.p1Items.slice(0, 6).map(x => ({ type: x.type, locked: false })) : [];
+    const forced = cfg.twist === 'FORCED_OVERCLOCK';
+    let convertedSaws = 0;
+    if (forced) {
+      carriedItems.forEach(x => { if (x.type === 'OVERCLOCK') { x.type = 'SCANNER'; convertedSaws++; } });
+    }
+    const mem = stats.mem[opp.id];
+    const bark = cfg.is2P ? 'Local 1v1 party duel.' : (mem === 'loss' ? 'Back so soon? Same chamber.' : (mem === 'win' ? 'Lucky click last time.' : 'Bench armed. Steady iron.'));
+
+    G = {
+      mode: cfg.mode, is2P: !!cfg.is2P, stage: cfg.stage, oppDef: opp,
+      twist: cfg.twist || null, forcedOverclock: forced,
+      sectorIndex: cfg.sectorIndex || 0, sectorTag: cfg.sectorTag || null,
+      houseClock: cfg.houseClock || 0, caseCode: cfg.caseCode || null,
+      // Strictly isolated PRNG streams for Daily Contract determinism
+      chamberRng: cfg.seed ? makeRng((cfg.seed + (cfg.sectorIndex || 0) * 997) >>> 0) : Math.random,
+      itemRng: cfg.seed ? makeRng(((cfg.seed ^ 0x9e3779b9) + (cfg.sectorIndex || 0) * 1013) >>> 0) : Math.random,
+      aiRng: cfg.seed ? makeRng(((cfg.seed ^ 0x85ebca6b) + (cfg.sectorIndex || 0) * 1021) >>> 0) : Math.random,
+      lockRng: cfg.seed ? makeRng(((cfg.seed ^ 0x7f4a7c15) + (cfg.sectorIndex || 0) * 1031) >>> 0) : Math.random,
+      fxRng: Math.random,
+      matchHabits: { selfBlank: 0, oppShot: 0 },
+      turnGraceUsed: 0,
+      pendingCurtainAfterDeal: false,
+      p1: { hp: p1Hp, maxHp, items: carriedItems, jammed: false, lastJammed: false, jamUsedRound: false, stealUsedRound: false },
+      p2: { hp: maxHp, maxHp, items: [], jammed: false, lastJammed: false, jamUsedRound: false, stealUsedRound: false },
+      rail: 0,
+      chamber: [], aiIntel: { minLive: 0, maxLive: 0 }, aiPreFlip: null, overclock: false, invertedTop: false,
+      decoyForP1: false, decoyForP2: false, p1Baited: false, p2Baited: false,
+      scannedThisTurn: false, lastStandUsed: false,
+      turn: 'P1', rounds: carry ? carry.rounds : 0, turns: 0,
+      hits: carry ? carry.hits : 0, ejected: carry ? carry.ejected : 0,
+      bluffs: carry ? carry.bluffs : 0, runCr: carry ? carry.runCr : 0,
+      turningPoint: carry ? carry.turningPoint : 'Steady exchange — no climax logged.',
+      tpPriority: carry ? carry.tpPriority : 0,
+      lastAction: 'ROUND START • CHAMBERS LOADED', bark
+    };
+
+    pushLog(`${cfg.caseCode || cfg.sectorTag || cfg.mode} · ${STAGES[cfg.stage].label} vs ${cfg.is2P ? 'P2' : opp.name}`, 'good');
+    if (convertedSaws > 0) {
+      pushLog(`Forced 2x COIL active: ${convertedSaws} COIL → SCAN`, 'good');
+      toast(`Forced 2x COIL: ${convertedSaws} COIL converted to SCAN.`, 'good');
+    }
+    showScreen('gameScreen'); Audio.play(G.stage); drawFace('idle'); dealRound();
+  }
+
+  function logTurningPoint(priority, text) {
+    if (G && priority >= G.tpPriority) { G.tpPriority = priority; G.turningPoint = text; }
+  }
+
+  function chargeRail(delta, reason = '') {
+    if (!G) return;
+    const prev = G.rail;
+    G.rail = Math.max(0, Math.min(RAIL_MAX, G.rail + delta));
+    if (G.rail === RAIL_MAX && prev < RAIL_MAX) {
+      Audio.sfx('item_decoy');
+      showBanner('⚡ RAIL OVERLOAD READY', 950);
+      pushLog(`ARC RAIL FULL (${RAIL_MAX}/${RAIL_MAX})${reason ? ' · ' + reason : ''} — next LIVE +1 DMG!`, 'bad');
+    }
+  }
+
+  function rollItem(side) {
+    const rng = (G && G.itemRng) || Math.random;
+    let pool = ITEMS.slice();
+    const cap = G && G.is2P ? side.maxHp : Math.max(1, side.maxHp - 1);
+    if (side.hp >= cap) pool = pool.filter(x => x !== 'PATCH');
+    if (G && G.forcedOverclock) pool = pool.filter(x => x !== 'OVERCLOCK');
+    let totalW = 0;
+    for (const k of pool) totalW += (ITEM_WEIGHTS[k] || 1);
+    let r = rng() * totalW;
+    for (const k of pool) {
+      r -= (ITEM_WEIGHTS[k] || 1);
+      if (r <= 0) return k;
+    }
+    return pool[pool.length - 1];
+  }
+
+  function dealRound() {
+    if (!G) return;
+    clearInspectTimer();
+    clearScanHolo();
+    phase = 'DEALING'; sweepCasings(); G.rounds++; G.turns = 0; G.lastStandUsed = false;
+    G.invertedTop = false; G.aiPreFlip = null;
+    G.p1Baited = false; G.p2Baited = false;
+    G.p1.jamUsedRound = false; G.p1.stealUsedRound = false;
+    G.p2.jamUsedRound = false; G.p2.stealUsedRound = false;
+    gun.targetAngle = AIM_REST;
+
+    const cRng = G.chamberRng;
+    const count = 3 + Math.floor(cRng() * 4);
+    const arr = ['LIVE', 'BLANK'];
+    while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(cRng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    G.chamber = arr; G.overclock = false;
+
+    for (let i = 0; i < 2; i++) {
+      if (G.p1.items.length < 6) G.p1.items.push({ type: rollItem(G.p1), locked: false });
+      if (G.p2.items.length < 6) G.p2.items.push({ type: rollItem(G.p2), locked: false });
+    }
+
+    const blind = G.twist === 'BLIND_MANIFEST';
+    const hide = new Set();
+    if (blind) {
+      for (let k = 0; k < arr.length; k++) hide.add(k);
+    } else if (G.stage === 'MIRAGE') {
+      hide.add(Math.floor(cRng() * arr.length));
+    }
+
+    // Track only publicly visible manifest info (deal rule always guarantees >=1 LIVE and >=1 BLANK)
+    let visibleLive = 0;
+    for (let k = 0; k < arr.length; k++) {
+      if (!hide.has(k) && arr[k] === 'LIVE') visibleLive++;
+    }
+    const minFromRule = arr.length >= 2 ? 1 : 0;
+    const maxFromRule = arr.length >= 2 ? arr.length - 1 : arr.length;
+    G.aiIntel = {
+      minLive: Math.max(minFromRule, visibleLive),
+      maxLive: Math.min(maxFromRule, visibleLive + hide.size)
+    };
+
+    render();
+
+    $('cardTitle').textContent = blind
+      ? `BLIND MANIFEST — ${arr.length} SHELLS LOADED`
+      : (G.is2P ? 'SHARED CHAMBER MANIFEST' : `ROUND ${G.rounds} MANIFEST`);
+    $('btnSkipCards').textContent = G.is2P ? 'BOTH READY — TAP TO LOAD' : 'TAP TO LOAD';
+    const row = $('cardRow'); row.innerHTML = '';
+    const back = cardBackSVG(G.stage);
+
+    const cards = arr.map((s, idx) => {
+      const d = document.createElement('div'), isH = hide.has(idx);
+      d.className = 'shell-card ' + (isH ? 'mirage' : (s === 'LIVE' ? 'live' : 'blank'));
+      d.innerHTML = `<div class="front" style="display:flex;flex-direction:column;align-items:center;gap:2px;">${isH ? '<span style="font-size:18px">?</span><span>BLIND</span>' : shellSVG(s, 18) + `<span>${s}</span>`}</div><div class="back">${back}</div>`;
+      row.appendChild(d); return d;
+    });
+    $('cardOverlay').classList.add('open'); Audio.sfx('card');
+    pushLog(`R${G.rounds}: ${arr.length} shells loaded${blind ? ' (BLIND)' : ''}.`);
+    schedule(pace(2.4), () => finishDeal(cards));
+  }
+
+  function finishDeal(cards) {
+    if (phase !== 'DEALING') return;
+    phase = 'DEAL_CLOSING';
+    runEpoch++; tasks.length = 0;
+    const list = cards || Array.from($('cardRow').children);
+    list.forEach(c => c.classList.add('facedown')); Audio.sfx('flip');
+    schedule(pace(0.28), () => { list.forEach(c => c.classList.add('absorb')); Audio.sfx('rack'); });
+    schedule(pace(0.54), () => {
+      $('cardOverlay').classList.remove('open');
+      if (G && G.is2P && G.pendingCurtainAfterDeal) {
+        G.pendingCurtainAfterDeal = false;
+        show1v1Curtain();
+        return;
+      }
+      beginTurn(false);
+    });
+  }
+
+  function rerollChamber(count) {
+    const cRng = (G && G.chamberRng) || Math.random;
+    if (count <= 1) return [cRng() < 0.5 ? 'LIVE' : 'BLANK'];
+    const arr = ['LIVE', 'BLANK'];
+    while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(cRng() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function updateBark(ev) {
+    if (!G || G.is2P) return;
+    const id = G.oppDef.id;
+    const byOpp = {
+      KNOX: {
+        hit_opp: ['Armor held. Mostly.', 'Hit hard. My turn.'],
+        hit_p1: ['Plate cracks.', 'Stay down.'],
+        baited: ['Cheap signal trick.'],
+        deal_low: ['End of the mag.']
+      },
+      MIRA: {
+        hit_opp: ['Nice spark. Still smiling.', 'Cute shot.'],
+        hit_p1: ['Predictable read.', 'Caught the tell.'],
+        baited: ['Touché. Good static.'],
+        deal_low: ['Last card on the felt.']
+      },
+      ECHO: {
+        hit_opp: ['Logging anomaly.', 'Pattern adjusted.'],
+        hit_p1: ['Expected variance.', 'Habit confirmed.'],
+        baited: ['Checksum mismatch!'],
+        deal_low: ['Terminal shell queued.']
+      }
+    };
+    const fallback = {
+      hit_opp: G.p2.hp <= 1 ? ['One click left.', "Circuit's frying."] : ['Live wire. Noted.', 'Still on the bench.'],
+      hit_p1: ['Bold mistake.', "Should've checked.", 'House keeps score.'],
+      blank_self_p1: ['Cold nerves.', 'One more heartbeat.'],
+      blank_opp_p1: ['Wasted lead.', 'Clicking on air.'],
+      baited: ['Dirty static!', 'Signal scrambled.'],
+      deal_low: ['Down to the wire.', 'Running on fumes.']
+    };
+    const pool = (byOpp[id] && byOpp[id][ev]) || fallback[ev];
+    if (pool) G.bark = pool[Math.floor(G.fxRng() * pool.length)];
+  }
+
+  function applyRobotLock(activeSide, inactiveSide, reroll = true) {
+    inactiveSide.items.forEach(x => x.locked = false);
+    if (!reroll) return;
+    activeSide.items.forEach(x => x.locked = false);
+    if (G.stage === 'ROBOT' && activeSide.items.length > 0) {
+      activeSide.items[Math.floor(G.lockRng() * activeSide.items.length)].locked = true;
+    }
+  }
+
+  function beginTurn(keptTurn = false) {
+    if (!G) return;
+    clearInspectTimer();
+    G.turns++; G.scannedThisTurn = false; G.turnGraceUsed = 0;
+    const me = G.turn === 'P1' ? G.p1 : G.p2;
+    let effectiveKept = keptTurn;
+    if (me.jammed) {
+      me.jammed = false; me.lastJammed = true;
+      const whoName = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : G.oppDef.name);
+      toast(`${whoName} JAMMED — SKIPPED`, 'good');
+      pushLog(`${whoName} skipped turn (JAM).`, 'good');
+      G.turn = G.turn === 'P1' ? 'P2' : 'P1';
+      effectiveKept = false;
+    } else {
+      me.lastJammed = false;
+    }
+    const act = G.turn === 'P1' ? G.p1 : G.p2;
+    const inact = G.turn === 'P1' ? G.p2 : G.p1;
+    applyRobotLock(act, inact, !effectiveKept);
+    gun.targetAngle = AIM_REST;
+    turnMax = G.stage === 'CLUB' ? 5 : (G.is2P ? G.houseClock : 0);
+    turnTimer = turnMax;
+
+    if (G.turn === 'P2' && !G.is2P) {
+      phase = 'RESOLVING'; drawFace('think'); Audio.blip(G.oppDef.blip, G.oppDef.wave); render();
+      schedule(pace(0.75), aiTurn);
+    } else {
+      phase = 'TURN';
+      drawFace(G.p2.hp <= 1 ? 'panic' : 'idle'); render();
+    }
+  }
+
+  function aiTurn() {
+    if (!G || G.is2P || G.turn !== 'P2') return;
+    const findIdx = (t) => G.p2.items.findIndex((x) => !x.locked && x.type === t);
+    const cap = Math.max(1, G.p2.maxHp - 1);
+    const id = G.oppDef.id;
+    const name = G.oppDef.name;
+    const steps = [];
+    let known = null;
+
+    const globalBias = stats.habits.selfBlank - stats.habits.oppShot;
+    const matchBias = G.matchHabits.selfBlank - G.matchHabits.oppShot;
+    const playerPrefersSelf = (matchBias * 0.7 + globalBias * 0.3) > 0.6;
+
+    // 1. Heal (CAUTIOUS & KNOX heal eagerly; GAMBLER only at <=2 HP)
+    const pIdx = findIdx('PATCH');
+    if (pIdx !== -1 && G.p2.hp < cap && (id !== 'VEX_GAMBLER' || G.p2.hp <= 2)) {
+      steps.push(() => {
+        const i = findIdx('PATCH'); if (i === -1 || G.p2.hp >= cap) return;
+        G.p2.items.splice(i, 1); G.p2.hp++;
+        Audio.sfx('item_smoke');
+        toast(`${name} used CELL (+1)`); pushLog(`${name}: CELL (+1 HP)`);
+      });
+    }
+
+    // 2. Archetype-aware priority Steal (max 1/round, cannot steal STEAL)
+    const canStealItem = (x) => !x.locked && x.type !== 'HIJACK';
+    const hIdx = findIdx('HIJACK');
+    if (hIdx !== -1 && !G.p2.stealUsedRound && G.p1.items.some(canStealItem)) {
+      steps.push(() => {
+        const i = findIdx('HIJACK'); if (i === -1 || G.p2.stealUsedRound || !G.p1.items.some(canStealItem)) return;
+        G.p2.items.splice(i, 1); G.p2.stealUsedRound = true;
+        const prefsByOpp = id === 'KNOX'
+          ? ['PATCH', 'JAMMER', 'OVERCLOCK', 'SCANNER']
+          : id === 'MIRA'
+            ? ['SCANNER', 'DECOY', 'INVERT', 'OVERCLOCK']
+            : ['SCANNER', 'OVERCLOCK', 'JAMMER', 'INVERT'];
+        let pick = -1;
+        for (const want of prefsByOpp) {
+          if (want === 'PATCH' && G.p2.hp >= cap) continue;
+          const idx = G.p1.items.findIndex((x) => canStealItem(x) && x.type === want);
+          if (idx !== -1) { pick = idx; break; }
+        }
+        if (pick === -1) pick = G.p1.items.findIndex(canStealItem);
+        const stolen = G.p1.items.splice(pick, 1)[0];
+        G.p2.items.push(stolen);
+        chargeRail(1, 'STEAL');
+        Audio.sfx('item_steal');
+        toast(`${name} used STEAL → ${ITEM_LBL[stolen.type]}!`, 'err');
+        pushLog(`${name}: STEAL → ${ITEM_LBL[stolen.type]} (+1 RAIL)`, 'bad');
+      });
+    }
+
+    // 3. Decoy (only when P1 owns a SCANNER, except MIRA who loves bluffing)
+    const p1HasScan = G.p1.items.some((x) => x.type === 'SCANNER');
+    const playerScansOften = (stats.habits.scanUsed || 0) >= 2;
+    const decoyChance = id === 'MIRA' ? 0.85 : (id === 'ECHO' && (playerPrefersSelf || playerScansOften) ? 0.92 : (playerScansOften ? 0.78 : 0.65));
+    if (findIdx('DECOY') !== -1 && !G.decoyForP2 && (p1HasScan || id === 'MIRA') && G.aiRng() < decoyChance) {
+      steps.push(() => {
+        const i = findIdx('DECOY'); if (i === -1 || G.decoyForP2) return;
+        G.p2.items.splice(i, 1); G.decoyForP2 = true;
+        Audio.sfx('item_decoy');
+        toast(`${name} armed a DECOY (lamp flickers).`, 'good'); pushLog(`${name}: DECOY armed`, 'good');
+      });
+    }
+
+    // Remaining steps evaluate dynamically against fair public belief interval (never reads hidden G.chamber counts)
+    function runDecisionTail() {
+      if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) {
+        if (G && !G.chamber.length) passTurnAndReload('P2', false);
+        return;
+      }
+      const tail = [];
+      const oddsPre = getAiOdds();
+      const scIdx = findIdx('SCRAMBLE');
+      const mixUseful = (G.p2.hp <= 2 && oddsPre.estL > oddsPre.estB) ||
+        (G.rail >= RAIL_MAX && G.p2.hp <= 2) ||
+        (oddsPre.sureBlank && G.p1.hp === 1) ||
+        (oddsPre.sureLive && oddsPre.rem >= 3);
+      if (scIdx !== -1 && oddsPre.rem >= 2 && mixUseful) {
+        tail.push(() => {
+          const i = findIdx('SCRAMBLE'); if (i === -1 || G.chamber.length < 2) return;
+          G.p2.items.splice(i, 1);
+          G.chamber = rerollChamber(G.chamber.length);
+          resetIntelOnMix();
+          chargeRail(-2, 'MIX');
+          G.decoyForP1 = false; G.invertedTop = false; G.p1Baited = false; G.p2Baited = false;
+          Audio.sfx('rack'); toast(`${name} used MIX (vented -2 RAIL)!`, 'good'); pushLog(`${name}: MIX (-2 RAIL)`);
+        });
+      }
+
+      const doScanAndFire = () => {
+        if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
+        const odds = getAiOdds();
+        const sIdx = findIdx('SCANNER');
+        const deterministic = odds.sureLive || odds.sureBlank;
+        if (sIdx !== -1 && !deterministic) {
+          G.p2.items.splice(sIdx, 1);
+          const real = G.chamber[0];
+          if (G.decoyForP1) {
+            G.decoyForP1 = false; known = real === 'LIVE' ? 'BLANK' : 'LIVE';
+            G.bluffs++; stats.bluffs++; unlockLore(6); saveStats();
+            logTurningPoint(4, `R${G.rounds} T${G.turns}: Baited ${name}'s scanner with DECOY.`);
+            hitStop = 0.26; drawFace('corrupt'); Audio.sfx('corrupt'); updateBark('baited');
+            showBanner('READ: CORRUPT', 1050); pushLog(`${name} scanned a DECOY!`, 'good');
+          } else {
+            known = real;
+            Audio.sfx('item_scan'); toast(`${name} checked with SCAN.`); pushLog(`${name}: used SCAN`);
+          }
+          render();
+          schedule(pace(0.52), doPostScan);
+          return;
+        }
+        if (odds.sureBlank) known = 'BLANK';
+        else if (odds.sureLive) known = 'LIVE';
+        doPostScan();
+      };
+
+      const doPostScan = () => {
+        if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
+        const odds = getAiOdds();
+        const eIdx = findIdx('EJECT');
+        const wantEject = eIdx !== -1 && odds.rem > 1 && (
+          (id === 'VEX_CAUTIOUS' && known === null && odds.estL > odds.estB && G.p2.hp <= 2) ||
+          (id === 'ECHO' && !playerPrefersSelf && known === null && Math.abs(odds.estL - odds.estB) < 0.6)
+        );
+        if (wantEject) {
+          G.p2.items.splice(eIdx, 1);
+          const wasInv = G.invertedTop;
+          const ejected = G.chamber.shift();
+          syncIntelOnReveal(ejected, wasInv);
+          G.invertedTop = false;
+          G.p1Baited = false; G.p2Baited = false;
+          addCasing(ejected === 'LIVE', wasInv);
+          chargeRail(1, 'EJECT');
+          toast(`${name} used EJECT → ${ejected}`, 'good'); pushLog(`${name}: EJECT → ${ejected} (+1 RAIL)`);
+          known = null;
+          if (!G.chamber.length) { render(); schedule(pace(0.5), () => passTurnAndReload('P2', false)); return; }
+          const nextOdds = getAiOdds();
+          if (nextOdds.sureBlank) known = 'BLANK';
+          else if (nextOdds.sureLive) known = 'LIVE';
+          render();
+          schedule(pace(0.48), doFlipAndShoot);
+          return;
+        }
+        doFlipAndShoot();
+      };
+
+      const doFlipAndShoot = () => {
+        if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
+        const odds = getAiOdds();
+        let flippedUncertainBlankHeavy = false;
+        const iIdx = findIdx('INVERT');
+        const willHaveSaw = G.overclock || G.forcedOverclock || (!G.forcedOverclock && findIdx('OVERCLOCK') !== -1);
+        const lethalFlip = known === 'BLANK' && (G.p1.hp <= (willHaveSaw ? 2 : 1));
+        const hasUsefulSaw = !G.forcedOverclock && findIdx('OVERCLOCK') !== -1 && G.p1.hp >= 2;
+        const wantFlip = iIdx !== -1 && (
+          lethalFlip ||
+          (id === 'VEX_CALC' && known === 'BLANK' && (hasUsefulSaw || odds.rem === 1)) ||
+          (id === 'MIRA' && (known === 'BLANK' || (known === null && odds.estB > odds.estL + 1))) ||
+          (id === 'ECHO' && playerPrefersSelf && known === 'BLANK')
+        );
+        if (wantFlip) {
+          G.p2.items.splice(iIdx, 1);
+          G.chamber[0] = G.chamber[0] === 'LIVE' ? 'BLANK' : 'LIVE';
+          applyFlipIntel();
+          if (known !== null) {
+            known = known === 'LIVE' ? 'BLANK' : 'LIVE';
+          } else if (odds.estB > odds.estL + 1) {
+            flippedUncertainBlankHeavy = true;
+          }
+          chargeRail(1, 'INVERT');
+          Audio.sfx('item_flip');
+          toast(`${name} used INVERT!`, 'good'); pushLog(`${name}: INVERT (+1 RAIL)`, 'good');
+          render();
+          schedule(pace(0.46), () => doOffenseAndFire(flippedUncertainBlankHeavy));
+          return;
+        }
+        doOffenseAndFire(false);
+      };
+
+      const doOffenseAndFire = (flippedBlankHeavy) => {
+        if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
+        const odds = getAiOdds();
+        const pBlank = odds.rem > 0 ? odds.estB / odds.rem : 0;
+        const pLive = odds.rem > 0 ? odds.estL / odds.rem : 0;
+        const railHot = G.rail >= RAIL_MAX;
+        let target = 'OPP';
+        if (known === 'BLANK' || odds.sureBlank) {
+          target = 'SELF';
+        } else if (known === 'LIVE' || odds.sureLive || flippedBlankHeavy) {
+          target = 'OPP';
+        } else if (G.p2.hp <= 1) {
+          const safeBlankMin = railHot ? 0.80 : (id === 'VEX_GAMBLER' ? 0.66 : 0.72);
+          target = pBlank >= safeBlankMin ? 'SELF' : 'OPP';
+        } else if (G.p1.hp <= 1 && pLive >= 0.34) {
+          target = 'OPP';
+        } else if (id === 'VEX_GAMBLER') {
+          target = (odds.estB >= odds.estL && G.aiRng() < 0.6) ? 'SELF' : 'OPP';
+        } else if (id === 'KNOX') {
+          target = odds.estB >= odds.estL + 2 ? 'SELF' : 'OPP';
+        } else if (id === 'ECHO') {
+          target = playerPrefersSelf ? (odds.estB > odds.estL + 1 ? 'SELF' : 'OPP') : (odds.estB > odds.estL ? 'SELF' : 'OPP');
+        } else {
+          target = odds.estB > odds.estL ? 'SELF' : 'OPP';
+        }
+
+        const oIdx = findIdx('OVERCLOCK');
+        const railBonus = railHot ? 1 : 0;
+        const worthCoil = G.p1.hp > (1 + railBonus) && (
+          known === 'LIVE' ||
+          flippedBlankHeavy ||
+          odds.estL > odds.estB ||
+          (id === 'VEX_GAMBLER' && odds.estL >= odds.estB) ||
+          (id === 'KNOX' && odds.estL >= odds.estB)
+        );
+        const planCoil = target === 'OPP' && oIdx !== -1 && !G.overclock && !G.forcedOverclock && worthCoil;
+        const plannedMult = ((G.overclock || G.forcedOverclock || planCoil) ? 2 : 1) + railBonus;
+        const lethalPlanned = target === 'OPP' && known === 'LIVE' && G.p1.hp <= plannedMult;
+
+        const offSteps = [];
+        if (target === 'OPP' && !lethalPlanned) {
+          const jIdx = findIdx('JAMMER');
+          if (jIdx !== -1 && !G.p2.jamUsedRound && !G.p1.jammed && !G.p1.lastJammed && (id === 'KNOX' || id === 'ECHO' || odds.estL >= odds.estB)) {
+            offSteps.push(() => {
+              const i = findIdx('JAMMER'); if (i === -1 || G.p2.jamUsedRound || G.p1.jammed || G.p1.lastJammed) return;
+              G.p2.items.splice(i, 1); G.p2.jamUsedRound = true; G.p1.jammed = true;
+              Audio.sfx('item_cuff'); toast(`${name} used JAM!`, 'err'); pushLog(`${name}: JAM on P1`, 'bad');
+            });
+          }
+        }
+        if (planCoil) {
+          offSteps.push(() => {
+            const i = findIdx('OVERCLOCK'); if (i === -1 || G.overclock || G.forcedOverclock) return;
+            G.p2.items.splice(i, 1); G.overclock = true;
+            Audio.sfx('item_saw'); toast(`${name} armed COIL (2x)!`, 'err'); pushLog(`${name}: COIL armed (2x)`, 'bad');
+          });
+        }
+
+        const runOff = (idx) => {
+          if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
+          if (idx >= offSteps.length) { schedule(pace(0.32), () => fire(target, true)); return; }
+          offSteps[idx](); render(); schedule(pace(0.46), () => runOff(idx + 1));
+        };
+        runOff(0);
+      };
+
+      const runTail = (idx) => {
+        if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
+        if (idx >= tail.length) { doScanAndFire(); return; }
+        tail[idx](); render(); schedule(pace(0.46), () => runTail(idx + 1));
+      };
+      runTail(0);
+    }
+
+    const runIntro = (idx) => {
+      if (!G || G.is2P || G.turn !== 'P2') return;
+      if (idx >= steps.length) { runDecisionTail(); return; }
+      steps[idx](); render(); schedule(pace(0.46), () => runIntro(idx + 1));
+    };
+    runIntro(0);
+  }
+
+  function useItem(idx) {
+    if (phase !== 'TURN' || !G || !G.chamber.length || hold !== null || isOverlayBlocking()) return;
+    clearInspectTimer();
+    const me = G.turn === 'P1' ? G.p1 : G.p2, them = G.turn === 'P1' ? G.p2 : G.p1, it = me.items[idx];
+    if (!it) return;
+    if (it.locked) { toast('Locked by ROBOT rule.', 'err'); return; }
+    const cap = G.is2P ? me.maxHp : Math.max(1, me.maxHp - 1);
+    if (it.type === 'PATCH' && me.hp >= cap) { toast(G.is2P ? 'Charges full.' : 'CELL caps at max-1 HP.', 'err'); return; }
+    if (it.type === 'HIJACK' && me.stealUsedRound) { toast('STEAL limit: 1 per round.', 'err'); return; }
+    if (it.type === 'HIJACK' && !them.items.some(x => !x.locked && x.type !== 'HIJACK')) { toast('No stealable item (non-STEAL, unlocked).', 'err'); return; }
+    if (it.type === 'JAMMER' && me.jamUsedRound) { toast('JAM limit: 1 per round.', 'err'); return; }
+    if (it.type === 'JAMMER' && (them.jammed || them.lastJammed)) { toast('Cannot stack JAM back-to-back.', 'err'); return; }
+    if (it.type === 'OVERCLOCK' && (G.overclock || G.forcedOverclock)) { toast('COIL 2x is already active.', 'err'); return; }
+    if (it.type === 'DECOY' && (G.turn === 'P1' ? G.decoyForP1 : G.decoyForP2)) { toast('DECOY is already armed.', 'err'); return; }
+
+    me.items.splice(idx, 1); vibrate(18);
+    const who = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : 'P2');
+    if (it.type === 'SCANNER' || it.type === 'INVERT') unlockLore(3);
+
+    if (it.type === 'SCANNER') {
+      G.scannedThisTurn = true;
+      if (G.turn === 'P1' && !G.is2P) { stats.habits.scanUsed = (stats.habits.scanUsed || 0) + 1; saveStats(); }
+      const real = G.chamber[0];
+      const decoyHit = G.turn === 'P1' ? G.decoyForP2 : G.decoyForP1;
+      const shown = decoyHit ? (real === 'LIVE' ? 'BLANK' : 'LIVE') : real;
+      if (decoyHit) { if (G.turn === 'P1') { G.decoyForP2 = false; G.p1Baited = true; } else { G.decoyForP1 = false; G.p2Baited = true; } }
+      Audio.sfx('item_scan');
+      $('holoCard').className = 'holo-card ' + (shown === 'LIVE' ? 'live' : 'blank');
+      $('holoCard').innerHTML = shellSVG(shown, 28) + `<span>${shown}</span>`;
+      $('holoTxt').textContent = `NEXT: ${shown}`;
+      $('scanHolo').classList.add('open');
+      scanHoloLeft = 1.6;
+      G.lastAction = `${who} USED SCAN`; toast(`SCAN: Next shell is ${shown}`, 'good');
+      pushLog(`${who}: SCAN`);
+    } else if (it.type === 'EJECT') {
+      const wasInv = G.invertedTop;
+      const s = G.chamber.shift(); if (s === 'LIVE') G.ejected++;
+      syncIntelOnReveal(s, wasInv);
+      G.invertedTop = false;
+      G.p1Baited = false; G.p2Baited = false;
+      chargeRail(1, 'EJECT');
+      addCasing(s === 'LIVE', wasInv); G.lastAction = `${who} USED EJECT → ${s}`; toast(`EJECT: ${s} (+1 RAIL)`, 'good');
+      pushLog(`${who}: EJECT → ${s} (+1 RAIL)`, s === 'LIVE' ? 'bad' : '');
+      if (!G.chamber.length) {
+        phase = 'RESOLVING';
+        render();
+        schedule(pace(0.45), () => passTurnAndReload(G.turn, false));
+        return;
+      }
+    } else if (it.type === 'INVERT') {
+      if (G.turn === 'P1' && !G.is2P) { stats.habits.flipUsed = (stats.habits.flipUsed || 0) + 1; saveStats(); }
+      G.chamber[0] = G.chamber[0] === 'LIVE' ? 'BLANK' : 'LIVE';
+      applyFlipIntel();
+      chargeRail(1, 'INVERT');
+      G.lastAction = `${who} USED INVERT`; Audio.sfx('item_flip'); toast('INVERT: Top shell inverted (+1 RAIL).', 'good');
+      pushLog(`${who}: INVERT (+1 RAIL)`);
+    } else if (it.type === 'JAMMER') {
+      me.jamUsedRound = true;
+      them.jammed = true; G.lastAction = `${who} USED JAM`; Audio.sfx('item_cuff'); toast('JAM: Opponent skips next turn.', 'good');
+      pushLog(`${who}: JAM`, 'good');
+    } else if (it.type === 'OVERCLOCK') {
+      G.overclock = true; G.lastAction = `${who} USED COIL (2x)`; Audio.sfx('item_saw'); toast('COIL: Next LIVE = 2 DMG.', 'good');
+      pushLog(`${who}: COIL (2x)`, 'bad');
+    } else if (it.type === 'PATCH') {
+      me.hp = Math.min(cap, me.hp + 1); G.lastAction = `${who} USED CELL (+1)`; Audio.sfx('item_smoke'); toast('CELL: +1 charge restored.', 'good');
+      pushLog(`${who}: CELL (+1 HP)`, 'good');
+    } else if (it.type === 'SCRAMBLE') {
+      G.invertedTop = false; G.p1Baited = false; G.p2Baited = false;
+      if (G.turn === 'P1') G.decoyForP2 = false; else G.decoyForP1 = false;
+      G.chamber = rerollChamber(G.chamber.length);
+      resetIntelOnMix();
+      chargeRail(-2, 'MIX');
+      G.lastAction = `${who} USED MIX`; Audio.sfx('rack');
+      toast('MIX: Fresh rack rolled, DECOY cleared & -2 RAIL.', 'good');
+      pushLog(`${who}: MIX (-2 RAIL)`);
+    } else if (it.type === 'HIJACK') {
+      me.stealUsedRound = true;
+      const i2 = them.items.findIndex(x => !x.locked && x.type !== 'HIJACK'), stolen = them.items.splice(i2, 1)[0];
+      me.items.push(stolen);
+      chargeRail(1, 'STEAL');
+      G.lastAction = `${who} USED STEAL → ${ITEM_LBL[stolen.type]}`; Audio.sfx('item_steal'); toast(`STEAL: ${ITEM_LBL[stolen.type]} (+1 RAIL)`, 'good');
+      pushLog(`${who}: STEAL → ${ITEM_LBL[stolen.type]} (+1 RAIL)`, 'good');
+    } else if (it.type === 'DECOY') {
+      if (G.turn === 'P1' && !G.is2P) { stats.habits.decoyUsed = (stats.habits.decoyUsed || 0) + 1; saveStats(); }
+      if (G.turn === 'P1') G.decoyForP1 = true; else G.decoyForP2 = true;
+      if (G.is2P) {
+        toast('YOUR DECOY armed (hidden from opponent).', 'good');
+      } else {
+        Audio.sfx('item_decoy');
+        G.lastAction = `${who} ARMED DECOY`;
+        toast('DECOY armed (traps enemy SCAN).', 'good');
+        pushLog(`${who}: DECOY armed`, 'good');
+      }
+    }
+    // Cap turn-clock item grace to +2.0s total per turn (prevents stalling past CLUB 5s cap)
+    if (turnMax > 0 && G.turnGraceUsed < 2) { G.turnGraceUsed++; turnTimer = Math.min(turnMax, turnTimer + 1.0); }
+    render();
+  }
+
+  function show1v1Curtain() {
+    if (!G || !G.is2P) return;
+    phase = 'CURTAIN'; clearInspectTimer(); clearScanHolo(); clearBanner(); resetToast(); updateTimerUI();
+    const displaySeat = get1v1Seats().meName;
+    $('curtainTitle').textContent = `PASS TO ${displaySeat}`;
+    $('curtainLastAct').textContent = G.lastAction;
+    $('btnCurtainReveal').textContent = `${displaySeat} — TAP TO REVEAL`;
+    Audio.sfx('shutter');
+    openModal('curtainOverlay');
+  }
+  function passTurnAndReload(shooter, keptSelfBlank = false) {
+    if (!G) return;
+    G.pendingCurtainAfterDeal = false;
+    if (!keptSelfBlank) {
+      const next = shooter === 'P1' ? 'P2' : 'P1';
+      const nextSide = next === 'P1' ? G.p1 : G.p2;
+      if (G.is2P && nextSide.jammed) {
+        nextSide.jammed = false; nextSide.lastJammed = true;
+        const skippedSeat = next === 'P1' ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
+        toast(`${skippedSeat} JAMMED — KEEP TURN`, 'good'); pushLog(`${skippedSeat} jammed — turn held.`, 'good');
+      } else {
+        G.turn = next;
+        if (G.is2P) G.pendingCurtainAfterDeal = true;
+      }
+    }
+    dealRound();
+  }
+
+  function fire(target, fromAI = false) {
+    if (!G || !G.chamber.length) return;
+    if (!fromAI && (phase !== 'TURN' || isOverlayBlocking())) return;
+    phase = 'RESOLVING'; cancelHold(null, true); clearInspectTimer(); clearScanHolo(); updateTimerUI();
+
+    const shooter = G.turn;
+    const who = G.is2P ? get1v1Seats().meTag : (shooter === 'P1' ? 'P1' : G.oppDef.name);
+    const isSelf = target === 'SELF';
+    gun.targetAngle = aimForShot(shooter, isSelf);
+    Audio.applyVol(true);
+    Audio.sfx('telegraph');
+
+    // Pre-shot rim telegraph for tactile tension
+    $('flashFx').classList.add('telegraph');
+    const prePause = (G.chamber.length === 1 || G.p1.hp <= 1 || G.p2.hp <= 1) ? 0.62 : 0.28;
+    schedule(pace(prePause), () => {
+      $('flashFx').classList.remove('telegraph');
+      Audio.applyVol(false);
+      const shell = G.chamber.shift();
+      const wasInverted = G.invertedTop;
+      syncIntelOnReveal(shell, wasInverted);
+      G.invertedTop = false;
+      const mult = (G.overclock || G.forcedOverclock) ? 2 : 1;
+      const railOverload = shell === 'LIVE' && G.rail >= RAIL_MAX;
+      const dmg = shell === 'LIVE' ? (mult + (railOverload ? 1 : 0)) : 0;
+      if (railOverload) G.rail = 0;
+      G.overclock = false; gun.recoil = 1;
+      spawnSmoke(shell === 'LIVE');
+
+      if (shooter === 'P1' && !G.is2P) {
+        if (isSelf && shell === 'BLANK') { stats.habits.selfBlank++; G.matchHabits.selfBlank++; saveStats(); }
+        else if (!isSelf) { stats.habits.oppShot++; G.matchHabits.oppShot++; saveStats(); }
+      }
+
+      const wasBaited = (shooter === 'P1' && G.p1Baited) || (shooter === 'P2' && G.p2Baited);
+      if (shooter === 'P1') G.p1Baited = false; else G.p2Baited = false;
+
+      let toastMsg = '';
+      let toastKind = 'good';
+
+      if (shell === 'LIVE') {
+        gun.flash = 1; gun.flashCol = dmg === 2 ? '#ff5470' : '#f5c35e';
+        hitStop = railOverload ? 0.15 : (dmg >= 2 ? 0.11 : 0.06);
+        Audio.sfx(railOverload ? 'overload' : (dmg >= 2 ? 'live2x' : 'live')); vibrate(railOverload ? [80, 35, 110] : [55, 35, 85]);
+        if (railOverload) {
+          showBanner('⚡ RAIL OVERLOAD!', 1050);
+          logTurningPoint(5, `R${G.rounds} T${G.turns}: ${who} triggered RAIL OVERLOAD (${dmg} DMG)!`);
+        }
+        if ((G.p1.hp <= 1 || G.p2.hp <= 1) && G.fxRng() < 0.45) Audio.sfx('thunder');
+        const victim = isSelf ? (shooter === 'P1' ? G.p1 : G.p2) : (shooter === 'P1' ? G.p2 : G.p1);
+        $('flashFx').classList.add(victim === G.p1 && !G.is2P ? 'hurt' : 'hit');
+        flashHitLeft = 0.14;
+        if (!prefs.reducedMotion) { $('appRoot').classList.remove('shake'); void $('appRoot').offsetWidth; $('appRoot').classList.add('shake'); }
+        victim.hp = Math.max(0, victim.hp - dmg);
+        if (!isSelf && shooter === 'P1') G.hits++;
+        if (victim.hp === 1) logTurningPoint(2, `R${G.rounds} T${G.turns}: ${who} pushed duel to 1-HP brink.`);
+        updateBark(victim === G.p1 ? 'hit_p1' : 'hit_opp');
+        drawFace(G.p2.hp <= 1 ? 'panic' : 'hit');
+        G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • LIVE (-${dmg})${railOverload ? ' [OVERLOAD]' : ''}`;
+        toastMsg = railOverload ? `⚡ RAIL OVERLOAD! -${dmg} charge` : `LIVE! -${dmg} charge`;
+        toastKind = 'err';
+        pushLog(G.lastAction, 'bad');
+      } else {
+        gun.flash = 0.4; gun.flashCol = '#54c6ff'; Audio.sfx('blank'); vibrate(30);
+        chargeRail(1, 'BLANK');
+        if (isSelf && shooter === 'P1' && !G.is2P) {
+          if (G.p1.hp === 1 && !G.scannedThisTurn && !G.lastStandUsed) {
+            G.lastStandUsed = true;
+            let bonusTxt = '+30 CR';
+            G.runCr += 30;
+            if (G.p1.items.length < 6) {
+              G.p1.items.push({ type: 'DECOY', locked: false });
+              bonusTxt += ' & DECOY';
+            } else {
+              G.runCr += 15;
+              bonusTxt = '+45 CR (tray full)';
+            }
+            logTurningPoint(5, `R${G.rounds} T${G.turns}: Blind 1-HP self-blank (${bonusTxt}).`);
+            toastMsg = `⚡ OVERDRIVE BET! ${bonusTxt}`;
+          } else if (!G.scannedThisTurn) {
+            G.runCr += 10;
+            toastMsg = 'UNSCANNED BLANK — KEEP TURN (+10 CR)';
+          } else {
+            toastMsg = 'BLANK — KEEP TURN (no free CR)';
+          }
+        } else {
+          toastMsg = isSelf ? 'BLANK — KEEP TURN' : 'BLANK — TURN PASSED';
+        }
+        updateBark(shooter === 'P1' ? (isSelf ? 'blank_self_p1' : 'blank_opp_p1') : 'deal_low');
+        G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • BLANK` + (isSelf ? ' (KEPT)' : '');
+        pushLog(G.lastAction, isSelf ? 'good' : '');
+      }
+
+      if (wasBaited) {
+        if (G.is2P) G.bluffs++;
+        Audio.sfx('corrupt'); showBanner('BAITED BY DECOY!', 1100);
+        G.lastAction += ' [BAITED!]';
+        pushLog(`${who} got BAITED by DECOY!`, 'bad');
+      }
+
+      addCasing(shell === 'LIVE', wasInverted);
+      if (G.stage === 'FREQ') {
+        [G.p1, G.p2].forEach(s => s.items.forEach(x => { if (!x.locked) x.type = rollItem(s); }));
+        toastMsg += ' · FREQ scrambled!';
+        pushLog('FREQ: Trays scrambled.');
+      }
+      toast(toastMsg, toastKind);
+      render();
+
+      schedule(pace(G.is2P ? 0.72 : 0.52), () => {
+        if (G.p2.hp <= 0) {
+          if (G.mode === 'SOLO' && G.sectorIndex < SOLO_SECTORS.length - 1) {
+            unlockLore(G.sectorIndex === 0 ? 4 : 5);
+            const next = SOLO_SECTORS[G.sectorIndex + 1];
+            G.runCr += 35; showBanner(`${next.label} · +1 HP`, 1100);
+            const carry = { p1Hp: Math.min(next.hp, G.p1.hp + 1), p1Items: G.p1.items, rounds: G.rounds, hits: G.hits, ejected: G.ejected, bluffs: G.bluffs, runCr: G.runCr, turningPoint: G.turningPoint, tpPriority: G.tpPriority };
+            schedule(pace(0.9), () => startMatch({ mode: 'SOLO', stage: next.stage, oppId: next.oppId, hp: next.hp, sectorIndex: next.sector - 1, sectorTag: next.label, twist: next.twist }, false, carry));
+            return;
+          }
+          if (G.mode === 'IRONMAN' && G.sectorIndex < IRON_STAGES.length - 1) {
+            const cur = IRON_STAGES[G.sectorIndex];
+            const next = IRON_STAGES[G.sectorIndex + 1];
+            const mercy = cur.mercyNext || 0;
+            const nextHp = Math.min(next.hp, G.p1.hp + mercy);
+            G.runCr += 40; showBanner(mercy ? `${next.label} · MERCY +${mercy}` : `${next.label} AHEAD`, 1200);
+            const carry = { p1Hp: nextHp, p1Items: G.p1.items, rounds: G.rounds, hits: G.hits, ejected: G.ejected, bluffs: G.bluffs, runCr: G.runCr, turningPoint: G.turningPoint, tpPriority: G.tpPriority };
+            schedule(pace(0.95), () => startMatch({ mode: 'IRONMAN', stage: next.stage, oppId: next.oppId, hp: next.hp, sectorIndex: next.idx, sectorTag: next.label, twist: next.twist }, false, carry));
+            return;
+          }
+          endMatch(true); return;
+        }
+        if (G.p1.hp <= 0) { endMatch(false); return; }
+        if (!G.chamber.length) { passTurnAndReload(shooter, shell === 'BLANK' && isSelf); return; }
+
+        if (!(shell === 'BLANK' && isSelf)) {
+          const next = shooter === 'P1' ? 'P2' : 'P1';
+          const nextSide = next === 'P1' ? G.p1 : G.p2;
+          if (G.is2P && nextSide.jammed) {
+            nextSide.jammed = false; nextSide.lastJammed = true;
+            const skippedSeat = next === 'P1' ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
+            toast(`${skippedSeat} JAMMED — KEEP TURN`, 'good'); pushLog(`${skippedSeat} jammed — turn held.`, 'good');
+          } else {
+            G.turn = next;
+            if (G.is2P) { show1v1Curtain(); return; }
+          }
+        }
+        beginTurn(shell === 'BLANK' && isSelf);
+      });
+    });
+  }
+
+  function endMatch(p1Win) {
+    phase = 'GAMEOVER'; clearInspectTimer(); clearScanHolo(); updateTimerUI();
+    const lh = $('lowHpFx'); if (lh) lh.classList.remove('on', 'still');
+    drawFace(p1Win ? 'dead' : 'win'); Audio.sfx(p1Win ? 'win' : 'lose');
+    $('recTurnPoint').textContent = `TURNING POINT: ${G.turningPoint}`;
+    if (G.is2P) {
+      const winnerSeat = p1Win ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
+      if (winnerSeat === 'P1') series.p1++; else series.p2++;
+      $('recStamp').textContent = winnerSeat === 'P1' ? 'PLAYER 1 WINS' : 'PLAYER 2 WINS';
+      $('recStamp').className = 'stamp' + (winnerSeat === 'P1' ? '' : ' lost');
+      $('recRank').textContent = '1v1';
+      $('recMeta').textContent = `STAGE: ${STAGES[G.stage].label} · TOTAL P1 ${series.p1} – ${series.p2} P2${swapped1v1 ? ' (SWAPPED)' : ''}`;
+      $('recRows').innerHTML = `<div class="rec-row"><span>Total Score</span><b>P1 ${series.p1} – ${series.p2} P2</b></div><div class="rec-row"><span>Rounds Played</span><b>${G.rounds}</b></div><div class="rec-row"><span>Decoy Baits</span><b>${G.bluffs}</b></div>`;
+      $('btnCopyRec').classList.add('hidden'); $('btnSwapSides').classList.remove('hidden'); $('btnRecAgain').textContent = 'REMATCH 1v1';
+    } else {
+      stats.mem[G.oppDef.id] = p1Win ? 'win' : 'loss';
+      const dailyAlreadyClaimed = G.mode === 'DAILY' && G.caseCode && stats.lastDailyPaid === G.caseCode;
+      const bonus = p1Win && !dailyAlreadyClaimed ? (G.mode === 'IRONMAN' ? 160 : (G.mode === 'SOLO' ? 130 : 65)) : 0;
+      const earned = dailyAlreadyClaimed ? 0 : (p1Win ? (G.runCr + bonus) : Math.floor(G.runCr * 0.5));
+      if (p1Win) {
+        stats.wins++; stats.bank += earned; unlockLore(2);
+        if (G.mode === 'DAILY' && G.caseCode && !dailyAlreadyClaimed) stats.lastDailyPaid = G.caseCode;
+        if (G.mode === 'IRONMAN') { stats.iron++; unlockLore(7); }
+        if (G.mode === 'SOLO') { unlockLore(4); unlockLore(5); }
+      } else {
+        stats.bank += earned;
+      }
+      if (G.mode === 'DAILY') unlockLore(8);
+      saveStats();
+      const score = p1Win ? (G.p1.hp * 2 + G.bluffs * 2) : 0;
+      const rank = !p1Win ? 'C' : (score >= 8 ? 'S' : (score >= 6 ? 'A' : 'B'));
+      $('recStamp').textContent = p1Win ? 'CASE CLOSED // VICTORY' : 'TERMINATED // SIGNAL LOST';
+      $('recStamp').className = 'stamp' + (p1Win ? '' : ' lost');
+      $('recRank').textContent = rank;
+      $('recMeta').textContent = `${G.caseCode || G.mode} · STAGE: ${STAGES[G.stage].label} · ${G.oppDef.name}`;
+      const crLbl = dailyAlreadyClaimed ? '0 CR (DAILY CLAIMED)' : `${earned} CR`;
+      $('recRows').innerHTML = `<div class="rec-row"><span>Rounds Survived</span><b>${G.rounds}</b></div><div class="rec-row"><span>Live Hits Landed</span><b>${G.hits}</b></div><div class="rec-row"><span>Live Shells Ejected</span><b>${G.ejected}</b></div><div class="rec-row"><span>Bluffs Caught</span><b>${G.bluffs}</b></div><div class="rec-row"><span>Credits Earned</span><b>${crLbl}</b></div>`;
+      $('btnCopyRec').classList.remove('hidden'); $('btnSwapSides').classList.add('hidden'); $('btnRecAgain').textContent = 'PLAY AGAIN';
+    }
+    openModal('receiptModal');
+  }
+
+  function render() {
+    if (!G) return;
+    const seats = G.is2P ? get1v1Seats() : null;
+    const isP2Act = !!(seats && seats.isP2Act);
+    const me = isP2Act ? G.p2 : G.p1, them = isP2Act ? G.p1 : G.p2;
+    const crown = series.p1 === series.p2 ? '' : (series.p1 > series.p2 ? ' 👑P1' : ' 👑P2');
+    const liveCnt = G.chamber.filter(x => x === 'LIVE').length;
+    const blankCnt = G.chamber.length - liveCnt;
+
+    const seatMe = seats ? seats.meName : 'PLAYER';
+    const seatThem = seats ? seats.themName : G.oppDef.name;
+
+    $('oppName').textContent = G.is2P ? seatThem : `${G.oppDef.name} · ${G.oppDef.tag}`;
+    $('oppBark').textContent = G.is2P ? `${them.items.length} item(s) hidden on bench.` : G.bark;
+    $('tallyTop').textContent = `R${G.rounds} · T${Math.max(1, G.turns)}${G.sectorTag ? ' · ' + G.sectorTag : ''}`;
+    if ((G.stage === 'MIRAGE' || G.twist === 'BLIND_MANIFEST' || G.invertedTop) && G.chamber.length > 0) {
+      $('tallyShells').innerHTML = `<span class="t-unk">SHELLS: ${G.chamber.length} (?)</span>`;
+    } else {
+      $('tallyShells').innerHTML = `<span class="t-live">L:${liveCnt}</span><span class="t-blank">B:${blankCnt}</span>`;
+    }
+
+    // Diegetic tell badges paired with canvas visuals
+    const tells = [];
+    if (G.twist) tells.push(`<span class="tell-chip">${G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x COIL'}</span>`);
+    tells.push(`<span class="tell-chip rail${G.rail >= RAIL_MAX ? ' hot' : ''}">RAIL ${G.rail}/${RAIL_MAX}${G.rail >= RAIL_MAX ? ' ⚡+1' : ''}</span>`);
+    const myDecoy = G.turn === 'P1' ? G.decoyForP1 : G.decoyForP2;
+    if (G.is2P) {
+      if (phase === 'TURN' && myDecoy) tells.push('<span class="tell-chip">YOUR DECOY SET</span>');
+    } else {
+      if (G.decoyForP2) tells.push('<span class="tell-chip">DECOY ARMED</span>');
+      if (G.decoyForP1) tells.push('<span class="tell-chip">YOUR DECOY SET</span>');
+    }
+    if (G.invertedTop) tells.push(`<span class="tell-chip flip">TOP INVERTED</span>`);
+    if (G.overclock || G.forcedOverclock) tells.push(`<span class="tell-chip saw">2x COIL HOT</span>`);
+    $('tellRow').innerHTML = tells.join('');
+
+    $('oppPips').innerHTML = Array.from({ length: them.maxHp }, (_, i) => `<span class="bat ${i < them.hp ? 'opp-on' : ''}">${i < them.hp ? '⚡' : ''}</span>`).join('');
+    $('p1Label').textContent = seatMe;
+    $('p1Pips').innerHTML = Array.from({ length: me.maxHp }, (_, i) => `<span class="bat ${i < me.hp ? (me.hp <= 1 ? 'p1-low' : 'p1-on') : ''}">${i < me.hp ? '⚡' : ''}</span>`).join('');
+    $('crBadge').textContent = G.is2P ? `P1 ${series.p1}–${series.p2} P2${crown}` : `${stats.bank + G.runCr} CR`;
+    $('chamberInd').textContent = G.chamber.length === 1 ? '[LAST]' : `[${G.chamber.length}?]`;
+
+    const myTurn = phase === 'TURN';
+    $('consolePanel').classList.toggle('is-locked', !myTurn);
+    $('btnOpp').disabled = !myTurn;
+    $('btnSelf').disabled = !myTurn;
+    $('consolePanel').style.setProperty('--seat-col', seats ? seats.meAccent : 'var(--border-hi)');
+    $('turnBadge').textContent = G.is2P ? `⚠ ${seatMe} TURN ⚠` : (G.turn === 'P1' ? '⚠ YOUR TURN ⚠' : `${G.oppDef.name} TURN`);
+    $('turnBadge').className = 'turn-banner' + ((G.turn === 'P2' && !G.is2P) ? ' opp' : (seats && !seats.meIsP1 ? ' p2seat' : ''));
+    updateTimerUI();
+
+    $('railMode').textContent = `${G.caseCode || G.sectorTag || G.mode} · ${STAGES[G.stage].label} · R${G.rounds} (${G.chamber.length} left)`;
+
+    const pulseFirst = G.rounds === 1 && G.turns === 1 && myTurn && !G.is2P && stats.wins === 0;
+    $('btnOpp').classList.toggle('first-pulse', pulseFirst);
+
+    const hide1v1Hand = G.is2P && G.pendingCurtainAfterDeal && (phase === 'DEALING' || phase === 'DEAL_CLOSING' || phase === 'CURTAIN');
+    const row = $('itemRow');
+    const hadFocusIdx = row.contains(document.activeElement)
+      ? Array.from(row.children).indexOf(document.activeElement)
+      : -1;
+    row.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const it = me.items[i], b = document.createElement('button'); b.type = 'button';
+      if (hide1v1Hand && it) {
+        b.className = 'it-slot empty'; b.textContent = '?'; b.disabled = true; b.setAttribute('aria-disabled', 'true');
+        b.setAttribute('aria-label', 'Hidden item until turn reveal');
+      } else if (!it) { b.className = 'it-slot empty'; b.textContent = '—'; b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
+      else {
+        b.className = `it-slot cat-${ITEM_CAT[it.type]}${it.locked ? ' locked' : ''}`;
+        b.setAttribute('aria-label', `${ITEM_LBL[it.type]}: ${ITEM_DESC[it.type]}`);
+        b.innerHTML = `<span class="it-key">${i + 1}</span>${it.locked ? '<span class="it-lock">🔒</span>' : ''}${itemSVG(it.type)}<span class="it-nm">${ITEM_LBL[it.type]}</span><span class="it-sub">${ITEM_SUB[it.type]}</span>`;
+        let activePid = null;
+        let held = false;
+        b.addEventListener('contextmenu', (e) => { e.preventDefault(); toast(ITEM_DESC[it.type], 'good'); });
+        b.addEventListener('pointerdown', (e) => {
+          if (e.button === 2) return;
+          activePid = e.pointerId; held = false; clearInspectTimer();
+          inspectTimer = setTimeout(() => { held = true; vibrate(12); toast(ITEM_DESC[it.type], 'good'); }, 450);
+        });
+        b.addEventListener('pointerup', (e) => { if (e.pointerId === activePid) clearInspectTimer(); });
+        b.addEventListener('pointercancel', (e) => { if (e.pointerId === activePid) { activePid = null; clearInspectTimer(); } });
+        b.addEventListener('pointerleave', (e) => { if (e.pointerId === activePid) { activePid = null; clearInspectTimer(); } });
+        b.addEventListener('click', () => {
+          clearInspectTimer();
+          if (held) { held = false; activePid = null; return; }
+          activePid = null;
+          useItem(i);
+        });
+      }
+      row.appendChild(b);
+    }
+    if (hadFocusIdx !== -1 && row.children[hadFocusIdx] && !row.children[hadFocusIdx].disabled) {
+      row.children[hadFocusIdx].focus();
+    }
+
+    const hot = G.overclock || G.forcedOverclock;
+    const railHot = G.rail >= RAIL_MAX;
+    const curDmg = (hot ? 2 : 1) + (railHot ? 1 : 0);
+    const lowHpEl = $('lowHpFx');
+    const showLowHp = Boolean(phase !== 'HOME' && phase !== 'GAMEOVER' && me.hp === 1 && !(G.is2P && phase === 'CURTAIN'));
+    if (lowHpEl) { lowHpEl.classList.toggle('on', showLowHp); lowHpEl.classList.toggle('still', showLowHp && prefs.reducedMotion); }
+    $('txtOpp').textContent = `SHOOT ${seatThem}`;
+    $('subOpp').textContent = curDmg > 1 ? `LIVE = ${curDmg} DMG${railHot ? ' ⚡' : '!'}` : 'LIVE = 1 DMG';
+    $('subSelf').textContent = curDmg > 1 ? `LIVE = ${curDmg} DMG${railHot ? ' ⚡' : '!'}` : 'BLANK = KEEP TURN';
+  }
+
+  function cancelHold(pointerId = null, firing = false) {
+    if (!hold) return;
+    if (pointerId !== null && hold.pid !== pointerId) return;
+    hold.fill.style.transform = 'scaleX(0)';
+    const heldT = hold.t;
+    hold.btn.classList.remove('charging');
+    Audio.stopCharge();
+    hold = null;
+    if (!firing && heldT > 0.03 && heldT < 0.4 && phase === 'TURN') {
+      toast('Hold 0.4s to fire (or switch HOLD → TAP).', 'err');
+    }
+    if (!firing && phase === 'TURN') gun.targetAngle = AIM_REST;
+  }
+  function bindTrig(btnId, fillId, target) {
+    const btn = $(btnId), fill = $(fillId);
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) return;
+      e.preventDefault(); Audio.unlock();
+      if (phase !== 'TURN' || !G || isOverlayBlocking()) return;
+      if (prefs.trigger === 'tap') { fire(target, false); return; }
+      if (hold) return;
+      clearInspectTimer();
+      Audio.sfx('chargeClick');
+      Audio.startCharge();
+      btn.classList.add('charging');
+      gun.targetAngle = aimForShot(G.turn, target === 'SELF');
+      hold = { btn, fill, target, t: 0, pid: e.pointerId };
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); Audio.unlock();
+      if (phase === 'TURN' && G && !isOverlayBlocking()) fire(target, false);
+    });
+  }
+  window.addEventListener('pointermove', (e) => {
+    if (!hold || e.pointerId !== hold.pid) return;
+    const r = hold.btn.getBoundingClientRect();
+    if (e.clientX < r.left - 24 || e.clientX > r.right + 24 || e.clientY < r.top - 24 || e.clientY > r.bottom + 24) {
+      cancelHold(e.pointerId);
+    }
+  }, { passive: true });
+  window.addEventListener('pointerup', (e) => cancelHold(e.pointerId));
+  window.addEventListener('pointercancel', (e) => cancelHold(e.pointerId));
+  window.addEventListener('blur', () => { cancelHold(); clearInspectTimer(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelHold(); clearInspectTimer();
+      if (Audio.ctx && Audio.ctx.state === 'running') Audio.ctx.suspend().catch(() => {});
+    } else if (Audio.ctx && Audio.ctx.state === 'suspended' && !prefs.mute) {
+      Audio.ctx.resume().then(() => {
+        if (Audio.ctx) Audio.nextNoteTime = Audio.ctx.currentTime + 0.05;
+      }).catch(() => {});
+    }
+  });
+  window.addEventListener('pageshow', () => {
+    if (Audio.ctx && Audio.ctx.state === 'suspended') Audio.ctx.resume().catch(() => {});
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const openOverlay = document.querySelector('.overlay.open');
+    if (e.key === 'Tab' && openOverlay) {
+      const f = getFocusable(openOverlay);
+      if (f.length) {
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !openOverlay.contains(document.activeElement))) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !openOverlay.contains(document.activeElement))) {
+          e.preventDefault(); first.focus();
+        }
+      }
+      return;
+    }
+    if (k === 'escape') {
+      if (openOverlay && openOverlay.id !== 'curtainOverlay' && openOverlay.id !== 'receiptModal') { closeModal(openOverlay.id); return; }
+    }
+    if (k === 'm') { prefs.mute = !prefs.mute; savePrefs(); Audio.applyVol(); syncPrefs(); return; }
+    if (k === '?' || (e.shiftKey && k === '/')) { if ($('helpModal').classList.contains('open')) closeModal('helpModal'); else if (!openOverlay) openModal('helpModal'); return; }
+    if (k === 'p' && phase !== 'HOME') {
+      const pm = $('pauseModal');
+      if (pm.classList.contains('open')) { closeModal('pauseModal'); return; }
+      if (!openOverlay) { openModal('pauseModal'); return; }
+    }
+    if ((k === ' ' || k === 'enter') && $('cardOverlay').classList.contains('open')) { e.preventDefault(); finishDeal(); return; }
+    if ((k === ' ' || k === 'enter') && $('curtainOverlay').classList.contains('open')) { e.preventDefault(); $('btnCurtainReveal').click(); return; }
+    if (phase !== 'TURN' || !G || isOverlayBlocking()) return;
+    if (k >= '1' && k <= '6') useItem(parseInt(k, 10) - 1);
+    else if (k === 's') fire('SELF', false);
+    else if (k === 'f') fire('OPP', false);
+  });
+
+  function syncPrefs() {
+    $('btnMute').classList.toggle('muted', prefs.mute);
+    $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
+    $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
+    $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
+    $('btnHand').textContent = prefs.hand === 'R' ? 'Right-Handed' : 'Left-Handed';
+    $('triggerRow').classList.toggle('left', prefs.hand === 'L');
+    $('btnModeToggle').textContent = prefs.trigger === 'hold' ? 'HOLD' : 'TAP';
+    $('btnMute').setAttribute('aria-pressed', String(prefs.mute));
+    $('btnSpeed').setAttribute('aria-pressed', String(prefs.fast));
+    $('btnHaptics').setAttribute('aria-pressed', String(prefs.haptics));
+    $('btnMotion').setAttribute('aria-pressed', String(prefs.reducedMotion));
+    $('btnHand').setAttribute('aria-pressed', String(prefs.hand === 'L'));
+    $('btnModeToggle').setAttribute('aria-pressed', String(prefs.trigger === 'tap'));
+    $('rngMaster').value = prefs.master; $('rngMusic').value = prefs.music;
+    $('rngSfx').value = prefs.sfx; $('rngAmb').value = prefs.amb;
+  }
+
+  $('helpBody').innerHTML = ITEMS.map(k => `<div style="display:flex;align-items:center;gap:6px;"><span style="width:20px;display:inline-flex;flex-shrink:0;">${itemSVG(k)}</span><span><b style="color:var(--amber)">${ITEM_DESC[k]}</b></span></div>`).join('');
+  $('btnLore').addEventListener('click', () => {
+    $('loreBody').innerHTML = LORE.map(l => {
+      const ok = stats.lore.includes(l.id);
+      return `<div style="padding:7px;border:1px solid ${ok ? 'var(--amber)' : 'var(--border)'};border-radius:6px;background:rgba(12,9,20,0.85);"><b style="color:${ok ? 'var(--amber)' : 'var(--muted)'}">${l.title}</b> · <span style="font-size:11px">${ok ? 'DECRYPTED' : l.req}</span><div style="margin-top:2px;">${ok ? l.text : '[ENCRYPTED]'}</div></div>`;
+    }).join('');
+    openModal('loreModal');
+  });
+
+  const TUT_STEPS = [
+    { t: 'QUICK BRIEFING · 1/3', b: '<b>CHAMBER &amp; TRIGGERS:</b> Every rack loads 3–6 shells (at least 1 LIVE &amp; 1 BLANK). <b>SHOOT RIVAL</b> to deal damage; <b>SHOOT SELF</b> on a BLANK to keep your turn. Hold trigger 0.4s to fire, or toggle <b>HOLD → TAP</b>.' },
+    { t: 'QUICK BRIEFING · 2/3', b: '<b>ITEMS &amp; TELLS:</b> Tap an item to use it (hold or right-click to inspect). <b>SCAN</b> peeks, <b>EJECT</b> clears, <b>INVERT</b> flips top shell, <b>JAM</b> skips opponent (1/round), <b>COIL</b> boosts next LIVE to 2 DMG, <b>STEAL</b> grabs 1 non-STEAL item (1/round), <b>DECOY</b> corrupts enemy scans.' },
+    { t: 'QUICK BRIEFING · 3/3', b: '<b>SHARED ARC RAIL (0/4):</b> Both players share the energy bar on the table. <b>+1</b> on BLANK shots, EJECT, INVERT, or STEAL. <b>MIX</b> vents <b>-2</b>. At <b>4/4</b>, the next LIVE shell triggers <b>OVERLOAD (+1 DMG, up to 3 DMG with COIL)</b>!' }
+  ];
+  function launchSoloNow() {
+    const s0 = SOLO_SECTORS[0];
+    startMatch({ mode: 'SOLO', stage: s0.stage, oppId: s0.oppId, hp: s0.hp, sectorIndex: 0, sectorTag: s0.label, twist: s0.twist });
+  }
+  function renderTut() {
+    const s = TUT_STEPS[tutStep];
+    $('tutTitle').textContent = s.t;
+    $('tutBody').innerHTML = s.b;
+    $('btnTutNext').textContent = tutStep < TUT_STEPS.length - 1 ? 'NEXT' : 'START DUEL';
+  }
+  function finishTut() {
+    stats.tutorialDone = true; saveStats();
+    closeModal('tutorialModal');
+    if (tutPendingSolo) { tutPendingSolo = false; launchSoloNow(); }
+  }
+  $('btnTutSkip').addEventListener('click', finishTut);
+  $('btnTutSkipX').addEventListener('click', finishTut);
+  $('btnTutNext').addEventListener('click', () => {
+    if (tutStep < TUT_STEPS.length - 1) { tutStep++; renderTut(); }
+    else finishTut();
+  });
+  $('btnSolo').addEventListener('click', () => {
+    Audio.unlock();
+    if (!stats.tutorialDone) { tutStep = 0; tutPendingSolo = true; renderTut(); openModal('tutorialModal'); return; }
+    launchSoloNow();
+  });
+  $('btnIron').addEventListener('click', () => { Audio.unlock(); const i0 = IRON_STAGES[0]; startMatch({ mode: 'IRONMAN', stage: i0.stage, oppId: i0.oppId, hp: i0.hp, sectorIndex: 0, sectorTag: i0.label, twist: i0.twist }); });
+  $('btnDaily').addEventListener('click', () => { Audio.unlock(); const d = dailyInfo(); startMatch({ mode: 'DAILY', stage: d.stage, caseCode: d.code, seed: d.seed, oppId: d.oppId, hp: 4 }); });
+  $('btnP2Toggle').addEventListener('click', () => { const o = $('p2Drawer').classList.toggle('open'); $('p2Arrow').textContent = o ? 'CLOSE ▴' : 'OPEN ▾'; $('btnP2Toggle').setAttribute('aria-expanded', String(o)); });
+  $('p2StageChips').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { p2Stage = c.dataset.s; $('p2StageChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); }));
+  $('p2ClockChips').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { p2Clock = parseInt(c.dataset.c, 10) || 0; $('p2ClockChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); }));
+  $('btnStart1v1').addEventListener('click', () => { Audio.unlock(); startMatch({ mode: '1V1', is2P: true, stage: p2Stage, houseClock: p2Clock, hp: 4 }); });
+  $('btnFreeToggle').addEventListener('click', () => { const o = $('freeDrawer').classList.toggle('open'); $('freeArrow').textContent = o ? 'CLOSE ▴' : 'OPEN ▾'; $('btnFreeToggle').setAttribute('aria-expanded', String(o)); });
+  $('freeStageChips').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { freeStage = c.dataset.s; $('freeStageChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); }));
+  $('freeOppGrid').querySelectorAll('.opp-pick').forEach(c => c.addEventListener('click', () => { freeOpp = c.dataset.o; $('freeOppGrid').querySelectorAll('.opp-pick').forEach(x => x.classList.toggle('on', x === c)); }));
+  $('btnStartFree').addEventListener('click', () => { Audio.unlock(); startMatch({ mode: 'FREE', stage: freeStage, oppId: freeOpp }); });
+
+  $('btnHome').addEventListener('click', () => {
+    if (phase === 'HOME' || phase === 'GAMEOVER') { goHome(); return; }
+    openModal('pauseModal');
+    toast('Tap EXIT TO MENU to leave match.', 'good');
+  });
+  $('btnMute').addEventListener('click', () => { prefs.mute = !prefs.mute; savePrefs(); Audio.applyVol(); syncPrefs(); });
+  $('btnHelp').addEventListener('click', () => openModal('helpModal'));
+  $('btnHelpClose').addEventListener('click', () => closeModal('helpModal'));
+  $('btnHelpOk').addEventListener('click', () => closeModal('helpModal'));
+  $('btnLoreClose').addEventListener('click', () => closeModal('loreModal'));
+  $('btnHomeSet').addEventListener('click', () => { syncPrefs(); openModal('setModal'); });
+  $('btnPauseSet').addEventListener('click', () => { syncPrefs(); openModal('setModal'); });
+  $('btnPauseLog').addEventListener('click', () => { $('logModalBody').innerHTML = $('railLog').innerHTML; openModal('logModal'); });
+  $('btnLogClose').addEventListener('click', () => closeModal('logModal'));
+  $('btnSetClose').addEventListener('click', () => closeModal('setModal'));
+  $('btnPause').addEventListener('click', () => openModal('pauseModal'));
+  $('btnPauseClose').addEventListener('click', () => closeModal('pauseModal'));
+  $('btnResume').addEventListener('click', () => closeModal('pauseModal'));
+  $('btnRestart').addEventListener('click', () => { const cfg = runRootConfig || lastConfig; if (cfg) startMatch(cfg, cfg.is2P); });
+  $('btnExitMenu').addEventListener('click', goHome);
+  $('btnSkipCards').addEventListener('click', () => finishDeal());
+  $('btnCurtainReveal').addEventListener('click', () => { Audio.sfx('shutter'); resetToast(); closeModal('curtainOverlay'); if (phase === 'CURTAIN') beginTurn(); });
+  $('btnRecAgain').addEventListener('click', () => { const cfg = runRootConfig || lastConfig; if (cfg) startMatch(cfg, cfg.is2P); });
+  $('btnSwapSides').addEventListener('click', () => {
+    const cfg = runRootConfig || lastConfig;
+    if (!cfg || !cfg.is2P) return;
+    swapped1v1 = !swapped1v1;
+    startMatch(cfg, true);
+  });
+  $('btnRecHome').addEventListener('click', goHome);
+  $('btnCopyRec').addEventListener('click', () => {
+    const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v15.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+    const done = () => {
+      $('btnCopyRec').textContent = 'COPIED ✓';
+      if (copyBtnTimer) clearTimeout(copyBtnTimer);
+      copyBtnTimer = setTimeout(() => { $('btnCopyRec').textContent = 'COPY CASE FILE'; copyBtnTimer = null; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => toast('Clipboard blocked by browser.', 'err'));
+    } else {
+      try { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+      catch { toast('Clipboard blocked by browser.', 'err'); }
+    }
+  });
+
+  $('rngMaster').addEventListener('input', (e) => { prefs.master = parseFloat(e.target.value); savePrefs(); Audio.applyVol(); });
+  $('rngMusic').addEventListener('input', (e) => { prefs.music = parseFloat(e.target.value); savePrefs(); Audio.applyVol(); });
+  $('rngSfx').addEventListener('input', (e) => { prefs.sfx = parseFloat(e.target.value); savePrefs(); Audio.applyVol(); });
+  $('rngAmb').addEventListener('input', (e) => { prefs.amb = parseFloat(e.target.value); savePrefs(); Audio.applyVol(); });
+  $('btnSpeed').addEventListener('click', () => { prefs.fast = !prefs.fast; savePrefs(); syncPrefs(); });
+  $('btnHaptics').addEventListener('click', () => { prefs.haptics = !prefs.haptics; savePrefs(); syncPrefs(); });
+  $('btnMotion').addEventListener('click', () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); });
+  $('btnHand').addEventListener('click', () => { prefs.hand = prefs.hand === 'R' ? 'L' : 'R'; savePrefs(); syncPrefs(); });
+  $('btnModeToggle').addEventListener('click', () => { prefs.trigger = prefs.trigger === 'hold' ? 'tap' : 'hold'; savePrefs(); syncPrefs(); });
+  $('btnResetData').addEventListener('click', () => {
+    const b = $('btnResetData');
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = 'TAP TO CONFIRM';
+      if (resetArmedTimer) clearTimeout(resetArmedTimer);
+      resetArmedTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'RESET DATA'; resetArmedTimer = null; }, 3500);
+      return;
+    }
+    if (resetArmedTimer) { clearTimeout(resetArmedTimer); resetArmedTimer = null; }
+    b.classList.remove('armed'); b.textContent = 'RESET DATA';
+    try { [STORAGE_KEY, ...LEGACY_KEYS, 'cb13_prefs', 'cb13_stats'].forEach(k => localStorage.removeItem(k)); } catch {}
+    prefs = makeDefaultPrefs();
+    stats = makeDefaultStats();
+    savePrefs(); saveStats();
+    Audio.applyVol(); syncPrefs();
+    closeModal('setModal'); goHome();
+    toast('All local save data reset.', 'good');
+  });
+  $('btnUpdateSW').addEventListener('click', async () => {
+    const b = $('btnUpdateSW');
+    if (updateBtnTimer) { clearTimeout(updateBtnTimer); updateBtnTimer = null; }
+    if (swReg && swReg.waiting) {
+      userApprovedUpdate = true;
+      b.textContent = 'RELOADING...';
+      swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      return;
+    }
+    b.textContent = 'CHECKING...';
+    try {
+      if (!swReg) {
+        b.textContent = 'OFFLINE / N/A';
+      } else {
+        await swReg.update();
+        if (swReg.waiting) { b.textContent = 'APPLY UPDATE'; return; }
+        if (swReg.installing) { b.textContent = 'DOWNLOADING...'; return; }
+        b.textContent = 'UP TO DATE ✓';
+      }
+    } catch { b.textContent = 'OFFLINE / N/A'; }
+    updateBtnTimer = setTimeout(() => {
+      b.textContent = (swReg && swReg.waiting) ? 'APPLY UPDATE' : 'CHECK UPDATE';
+      updateBtnTimer = null;
+    }, 1600);
+  });
+
+  bindTrig('btnSelf', 'fillSelf', 'SELF');
+  bindTrig('btnOpp', 'fillOpp', 'OPP');
+
+  function recoverTurnState(msg) {
+    runEpoch++; tasks.length = 0; cancelHold(null, true); clearInspectTimer();
+    clearBanner(); clearScanHolo(); clearFlashFx(); hitStop = 0; stuckTimer = 0;
+    Audio.applyVol(false);
+    if (!G) { goHome(); return; }
+    if (phase === 'DEAL_CLOSING') {
+      $('cardOverlay').classList.remove('open');
+      if (G.is2P && G.pendingCurtainAfterDeal) { G.pendingCurtainAfterDeal = false; show1v1Curtain(); return; }
+      beginTurn(false);
+    } else if (G.p2.hp <= 0) { endMatch(true); return; }
+    else if (G.p1.hp <= 0) { endMatch(false); return; }
+    else if (!G.chamber.length) { dealRound(); }
+    else { beginTurn(false); }
+    if (msg) toast(msg, 'good');
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    try {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
+      if (phase === 'HOME') {
+        stuckTimer = 0;
+        if (!isOverlayBlocking()) {
+          if (toastLeft > 0) { toastLeft -= dt; if (toastLeft <= 0) resetToast(); }
+          drawHome(dt);
+        }
+      } else if (!isOverlayBlocking()) {
+        if (toastLeft > 0) { toastLeft -= dt; if (toastLeft <= 0) resetToast(); }
+        if (bannerLeft > 0) { bannerLeft -= dt; if (bannerLeft <= 0) clearBanner(); }
+        if (scanHoloLeft > 0) { scanHoloLeft -= dt; if (scanHoloLeft <= 0) clearScanHolo(); }
+        if (flashHitLeft > 0) { flashHitLeft -= dt; if (flashHitLeft <= 0) clearFlashFx(); }
+        if (hitStop > 0) hitStop = Math.max(0, hitStop - dt);
+        else {
+          const ready = [];
+          const pending = [];
+          for (const t of tasks) {
+            if (t.ep !== runEpoch) continue;
+            t.left -= dt;
+            if (t.left <= 0) ready.push(t);
+            else pending.push(t);
+          }
+          tasks = pending;
+          for (const t of ready) {
+            if (t.ep === runEpoch) t.fn();
+          }
+          if ((phase === 'RESOLVING' || phase === 'DEAL_CLOSING') && tasks.length === 0 && !document.hidden) {
+            stuckTimer += dt;
+            if (stuckTimer >= 2.5) {
+              recoverTurnState('Signal recovered — turn restored.');
+            }
+          } else {
+            stuckTimer = 0;
+          }
+          if (G && turnMax > 0 && phase === 'TURN') {
+            turnTimer = Math.max(0, turnTimer - dt);
+            updateTimerUI();
+            const pct = turnTimer / turnMax;
+            if (pct > 0 && pct <= 0.30) Audio.tick(pct);
+            if (turnTimer <= 0) { toast('TIME UP — AUTO SHOOT SELF', 'err'); fire('SELF', false); }
+          }
+          if (hold) {
+            hold.t += dt;
+            const p = Math.min(1, hold.t / 0.4);
+            hold.fill.style.transform = `scaleX(${p})`;
+            if (hold.t >= 0.4) { const tgt = hold.target; cancelHold(null, true); fire(tgt, false); }
+          }
+        }
+        drawArena(dt);
+      } else {
+        stuckTimer = 0;
+      }
+      cleanFrames++;
+      if (cleanFrames >= 60) { loopErrCount = 0; cleanFrames = 0; }
+    } catch (err) {
+      cleanFrames = 0; loopErrCount++;
+      console.error('[CIRCUIT BREAKER loop error]', err);
+      if (loopErrCount <= 3 && phase !== 'HOME' && G && !isOverlayBlocking()) {
+        try { recoverTurnState('Recovered from loop error.'); } catch {}
+      }
+    } finally {
+      requestAnimationFrame(loop);
+    }
+  }
+
+  refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
+
+  try {
+    const modeParam = new URLSearchParams(location.search).get('mode');
+    if (modeParam) {
+      history.replaceState(null, '', location.pathname);
+      const mp = modeParam.toLowerCase();
+      if (mp === 'solo') $('btnSolo').click();
+      else if (mp === 'daily') $('btnDaily').click();
+      else if (mp === 'ironman') $('btnIron').click();
+      else if (mp === '1v1') $('btnStart1v1').click();
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>
