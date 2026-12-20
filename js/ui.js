@@ -341,7 +341,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.2.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.3.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);
@@ -426,3 +426,27 @@ function recoverTurnState(msg) {
   else { beginTurn(false); }
   if (msg) toast(msg, 'good');
 }
+
+// RIVALS dossier: bio, play style, tell and the player's record for each character.
+function renderRivals() {
+  $('rivalsBody').innerHTML = CHARACTER_ORDER.map((id) => {
+    const c = CHARACTERS[id];
+    const boss = BOSSES[id];
+    const opp = OPPONENTS[boss ? boss.oppId : id];
+    const name = boss ? boss.name : `${opp.name} · ${opp.tag}`;
+    const rec = stats.record[id] || { w: 0, l: 0 };
+    const met = rec.w + rec.l > 0;
+    return `<div class="rival-card${boss ? ' boss' : ''}" data-rival="${id}">
+      <div class="rival-ava" style="border-color:${opp.accent}">${buildPortraitSVG(opp, 'idle', null, 40)}</div>
+      <div class="rival-info">
+        <div class="rival-top"><b>${escapeHtml(name)}</b><span class="rival-rec">${met ? `W ${rec.w} · L ${rec.l}` : 'NOT MET'}</span></div>
+        <div class="rival-role">${escapeHtml(c.role)}${boss ? ' · CAMPAIGN BOSS' : ''}</div>
+        <div class="rival-bio">${escapeHtml(c.bio)}</div>
+        <div class="rival-row"><span>PLAYS</span>${escapeHtml(c.style)}</div>
+        <div class="rival-row tell"><span>TELL</span>${escapeHtml(c.tell)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('btnRivals').addEventListener('click', () => { renderRivals(); openModal('rivalsModal'); });
+$('btnRivalsClose').addEventListener('click', () => closeModal('rivalsModal'));

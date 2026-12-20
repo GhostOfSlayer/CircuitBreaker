@@ -183,6 +183,7 @@ function fire(target, fromAI = false) {
     gun.recoil = 1;
     spawnSmoke(shell === 'LIVE');
 
+    if (shooter === 'P1' && !G.is2P) G.lastP1Shot = isSelf ? 'SELF' : 'OPP';
     if (shooter === 'P1' && !G.is2P) {
       if (isSelf && shell === 'BLANK') { stats.habits.selfBlank++; G.matchHabits.selfBlank++; saveStats(); }
       else if (!isSelf) { stats.habits.oppShot++; G.matchHabits.oppShot++; saveStats(); }
@@ -316,6 +317,20 @@ function fire(target, fromAI = false) {
   });
 }
 
+// Win/loss record against the rival (or boss) for the RIVALS dossier.
+function recordResult(p1Win) {
+  if (!G || G.is2P) return;
+  const id = G.boss || G.oppDef.id;
+  const r = stats.record[id] || (stats.record[id] = { w: 0, l: 0 });
+  if (p1Win) r.w++; else r.l++;
+}
+// What the rival says when the duel ends.
+function rivalLastWord(p1Win) {
+  const c = charOf();
+  const line = c ? pickLine(p1Win ? c.lines.lose : c.lines.win, G.fxRng) : null;
+  return line ? `${G.oppDef.name}: “${line}”` : '';
+}
+
 function endMatch(p1Win) {
   // Campaign: beating a duel or elite returns to the map; only the boss ends the run.
   if (G.mode === 'CAMPAIGN' && p1Win && !Campaign.isBossFight()) { Campaign.duelWon(); return; }
@@ -323,6 +338,9 @@ function endMatch(p1Win) {
   const lh = $('lowHpFx'); if (lh) lh.classList.remove('on', 'still');
   drawFace(p1Win ? 'dead' : 'win'); Audio.sfx(p1Win ? 'win' : 'lose');
   $('recTurnPoint').textContent = `TURNING POINT: ${G.turningPoint}`;
+  const lastWord = G.is2P ? '' : rivalLastWord(p1Win);
+  $('recQuote').textContent = lastWord;
+  $('recQuote').classList.toggle('hidden', !lastWord);
   if (G.is2P) {
     const winnerSeat = p1Win ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
     if (winnerSeat === 'P1') series.p1++; else series.p2++;
@@ -334,6 +352,7 @@ function endMatch(p1Win) {
     $('btnCopyRec').classList.add('hidden'); $('btnSwapSides').classList.remove('hidden'); $('btnRecAgain').textContent = 'REMATCH 1v1';
   } else {
     stats.mem[G.oppDef.id] = p1Win ? 'win' : 'loss';
+    recordResult(p1Win);
     const dailyAlreadyClaimed = G.mode === 'DAILY' && G.caseCode && stats.lastDailyPaid === G.caseCode;
     const campaign = G.mode === 'CAMPAIGN';
     const bonus = p1Win && !dailyAlreadyClaimed ? (G.mode === 'IRONMAN' ? 160 : (campaign ? CAMPAIGN_WIN_BONUS : (G.mode === 'SOLO' ? 130 : 65))) : 0;

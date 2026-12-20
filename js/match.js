@@ -196,7 +196,8 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     carriedItems.forEach(x => { if (x.type === 'SURGE') { x.type = 'SCANNER'; convertedSaws++; } });
   }
   const mem = stats.mem[opp.id];
-  const bark = boss ? boss.intro : cfg.is2P ? 'Local 1v1 party duel.' : (mem === 'loss' ? 'Back so soon? Same chamber.' : (mem === 'win' ? 'Lucky click last time.' : 'Bench armed. Steady iron.'));
+  // mem is the rival's last result against the player: 'win' = the player won.
+  const bark = boss ? boss.intro : cfg.is2P ? 'Local 1v1 party duel.' : (charIntro(opp.id, mem) || 'Bench armed. Steady iron.');
 
   G = {
     mode: cfg.mode, is2P: !!cfg.is2P, stage: cfg.stage, oppDef: opp,
@@ -214,7 +215,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     turnGraceUsed: 0,
     pendingCurtainAfterDeal: false,
     campaignNode: cfg.campaignNode || null,
-    boss: boss ? boss.id : null, bossArmor: 0,
+    boss: boss ? boss.id : null, bossArmor: 0, lastP1Shot: null,
     mods: !cfg.is2P && Array.isArray(cfg.mods) ? cfg.mods.filter((m) => MODS[m]) : [], huntUsed: false,
     p1: { hp: p1Hp, maxHp: p1Max, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
     p2: { hp: maxHp, maxHp, items: [], fuse: false, jammed: false, lastJammed: false },
@@ -436,27 +437,7 @@ function rerollChamber(count) {
 
 function updateBark(ev) {
   if (!G || G.is2P) return;
-  const id = G.oppDef.id;
-  const byOpp = {
-    KNOX: {
-      hit_opp: ['Armor held. Mostly.', 'Hit hard. My turn.'],
-      hit_p1: ['Plate cracks.', 'Stay down.'],
-      baited: ['Cheap signal trick.'],
-      deal_low: ['End of the mag.']
-    },
-    MIRA: {
-      hit_opp: ['Nice spark. Still smiling.', 'Cute shot.'],
-      hit_p1: ['Predictable read.', 'Caught the tell.'],
-      baited: ['Touché. Good static.'],
-      deal_low: ['Last card on the felt.']
-    },
-    ECHO: {
-      hit_opp: ['Logging anomaly.', 'Pattern adjusted.'],
-      hit_p1: ['Expected variance.', 'Habit confirmed.'],
-      baited: ['Checksum mismatch!'],
-      deal_low: ['Terminal shell queued.']
-    }
-  };
+  const c = charOf();
   const fallback = {
     hit_opp: G.p2.hp <= 1 ? ['One click left.', "Circuit's frying."] : ['Live wire. Noted.', 'Still on the bench.'],
     hit_p1: ['Bold mistake.', "Should've checked.", 'House keeps score.'],
@@ -465,8 +446,20 @@ function updateBark(ev) {
     baited: ['Dirty static!', 'Signal scrambled.'],
     deal_low: ['Down to the wire.', 'Running on fumes.']
   };
-  const pool = (byOpp[id] && byOpp[id][ev]) || fallback[ev];
+  const pool = (c && c.lines[ev]) || fallback[ev];
   if (pool) G.bark = pool[Math.floor(G.fxRng() * pool.length)];
+}
+
+// The rival's line right before it pulls the trigger (see CHARACTERS: some are honest,
+// some lie, some only mirror you).
+function showRivalTell(target, sure) {
+  if (!G || G.is2P) return null;
+  const t = rivalTell(target, sure, G.lastP1Shot, G.fxRng);
+  if (!t || !t.line) return null;
+  G.bark = t.line;
+  G.lastTell = { target, honest: t.honest, mirror: Boolean(t.mirror), line: t.line };
+  render();
+  return t;
 }
 
 function applyRobotLock(activeSide, inactiveSide, reroll = true) {
