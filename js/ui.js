@@ -82,16 +82,18 @@ function render() {
       b.setAttribute('aria-label', 'Hidden until turn reveal');
     } else if (!it) { b.className = 'it-slot empty'; b.textContent = '—'; b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
     else {
-      b.className = `it-slot cat-${ITEM_CAT[it.type]}${it.locked ? ' locked' : ''}`;
-      b.setAttribute('aria-label', `${ITEM_LBL[it.type]}: ${ITEM_DESC[it.type]}`);
-      b.innerHTML = `<span class="it-key">${i + 1}</span>${it.locked ? '<span class="it-lock">🔒</span>' : ''}${itemSVG(it.type)}<span class="it-nm">${ITEM_LBL[it.type]}</span><span class="it-sub">${ITEM_SUB[it.type]}</span>`;
+      // A campaign MOD that upgrades this item marks it with a star.
+      const mod = !isP2Act && G.mods ? G.mods.map((m) => MODS[m]).find((m) => m.pairs === it.type) : null;
+      b.className = `it-slot cat-${ITEM_CAT[it.type]}${it.locked ? ' locked' : ''}${mod ? ' modded' : ''}`;
+      b.setAttribute('aria-label', `${ITEM_LBL[it.type]}: ${ITEM_DESC[it.type]}${mod ? ` MOD ${mod.name}: ${mod.desc}` : ''}`);
+      b.innerHTML = `<span class="it-key">${i + 1}</span>${it.locked ? '<span class="it-lock">🔒</span>' : ''}${mod ? '<span class="it-mod" aria-hidden="true">★</span>' : ''}${itemSVG(it.type)}<span class="it-nm">${ITEM_LBL[it.type]}</span><span class="it-sub">${ITEM_SUB[it.type]}</span>`;
       let activePid = null;
       let held = false;
-      b.addEventListener('contextmenu', (e) => { e.preventDefault(); toast(ITEM_DESC[it.type], 'good'); });
+      b.addEventListener('contextmenu', (e) => { e.preventDefault(); toast(ITEM_DESC[it.type] + (mod ? ` ★ ${mod.name}: ${mod.desc}` : ''), 'good'); });
       b.addEventListener('pointerdown', (e) => {
         if (e.button === 2) return;
         activePid = e.pointerId; held = false; clearInspectTimer();
-        inspectTimer = setTimeout(() => { held = true; vibrate(12); toast(ITEM_DESC[it.type], 'good'); }, 450);
+        inspectTimer = setTimeout(() => { held = true; vibrate(12); toast(ITEM_DESC[it.type] + (mod ? ` ★ ${mod.name}: ${mod.desc}` : ''), 'good'); }, 450);
       });
       b.addEventListener('pointerup', (e) => { if (e.pointerId === activePid) clearInspectTimer(); });
       b.addEventListener('pointercancel', (e) => { if (e.pointerId === activePid) { activePid = null; clearInspectTimer(); } });
@@ -339,7 +341,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.1.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.2.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

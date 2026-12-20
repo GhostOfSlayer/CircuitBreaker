@@ -102,6 +102,22 @@ function buyPerk(id) {
   return true;
 }
 
+// Campaign MODS: permanent upgrades for one campaign run. Each one changes how one
+// item (or the rail) works for the player, so items combine into builds:
+// e.g. SHUNT + FEEDBACK, SURGE + CAPACITOR, SCAN + HUNTER, FUSE + HEAVY FUSE.
+const MODS = {
+  CAPACITOR:  { id: 'CAPACITOR',  name: 'CAPACITOR',  pairs: 'SURGE',   fam: 'off',   desc: `Your SURGE costs 1 RAIL instead of ${SURGE_COST}.` },
+  FEEDBACK:   { id: 'FEEDBACK',   name: 'FEEDBACK',   pairs: 'SHUNT',   fam: 'off',   desc: 'When the rival takes a JOLT, it takes 1 extra damage.' },
+  HUNTER:     { id: 'HUNTER',     name: 'HUNTER',     pairs: 'SCANNER', fam: 'intel', desc: 'Once per round, a SCAN that shows a real LIVE arms 2x damage on that shell.' },
+  SPLICE_EYE: { id: 'SPLICE_EYE', name: 'SPLICE EYE', pairs: 'SPLICE',  fam: 'intel', desc: 'After your SPLICE you see the new top shell.' },
+  TRAP_SPRING:{ id: 'TRAP_SPRING',name: 'TRAP SPRING',pairs: 'DECOY',   fam: 'intel', desc: 'When the rival is baited by your DECOY, it takes 1 damage.' },
+  RECYCLER:   { id: 'RECYCLER',   name: 'RECYCLER',   pairs: 'EJECT',   fam: 'ctrl',  desc: 'Ejecting a LIVE shell gives you a random item.' },
+  GROUND_ROD: { id: 'GROUND_ROD', name: 'GROUND ROD', pairs: 'GROUND',  fam: 'ctrl',  desc: 'A GROUND that drains 2+ charge also restores 1 HP.' },
+  HEAVY_FUSE: { id: 'HEAVY_FUSE', name: 'HEAVY FUSE', pairs: 'FUSE',    fam: 'heal',  desc: 'When your FUSE absorbs a jolt, the rival takes 1 damage.' },
+  OVERCHARGE: { id: 'OVERCHARGE', name: 'OVERCHARGE', pairs: 'PATCH',   fam: 'heal',  desc: 'Your CELL can heal up to full HP (no max-1 cap).' }
+};
+const MOD_IDS = Object.keys(MODS);
+
 // Campaign bosses. Each keeps a rival's AI and portrait but plays by one rule of its own
 // (applied in match.js / actions.js wherever G.boss is checked).
 const BOSSES = {

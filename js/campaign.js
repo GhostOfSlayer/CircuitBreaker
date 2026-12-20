@@ -29,6 +29,7 @@ const FIGHT_TYPES = ['DUEL', 'ELITE', 'BOSS'];
 const SHOP_PRICES = { SCANNER: 20, EJECT: 20, PATCH: 25, SPLICE: 25, GROUND: 25, DECOY: 30, SURGE: 35, SHUNT: 35, FUSE: 40 };
 const SHOP_REPAIR_COST = 30;
 const SHOP_REINFORCE_COST = 90;
+const SHOP_MOD_COST = 80;
 
 // Items unlock floor by floor, like the Solo ladder.
 function campaignPool(floor) {
@@ -158,6 +159,15 @@ const CAMPAIGN_EVENTS = [
     ]
   },
   {
+    id: 'TINKERER', title: 'BACK-ALLEY TINKERER',
+    text: 'A tinkerer with soldering burns offers to rewire one of your tools. "Fifty credits. No refunds."',
+    options: [
+      { label: 'PAY 50 CR', sub: 'Gain a random MOD', ok: (r) => r.cr >= 50 && campaignModOffers(r, ITEMS, 1, () => 0).length > 0,
+        apply: (r, rng) => { const [m] = campaignModOffers(r, ITEMS, 1, rng); r.cr -= 50; (r.mods = r.mods || []).push(m); return `Installed ${MODS[m].name}: ${MODS[m].desc}`; } },
+      { label: 'NO THANKS', sub: 'Nothing happens', apply: () => 'The tinkerer shrugs and goes back to work.' }
+    ]
+  },
+  {
     id: 'INFORMANT', title: 'INFORMANT',
     text: 'A nervous informant wants out of the district. They offer what they have left.',
     options: [
@@ -168,6 +178,19 @@ const CAMPAIGN_EVENTS = [
 ];
 
 // Adds items to the run tray up to its size; returns the labels that fit.
+// Up to `count` mods the run does not own yet, preferring ones whose item is in `pool`.
+function campaignModOffers(run, pool, count, rng) {
+  const owned = run.mods || [];
+  const fresh = MOD_IDS.filter((m) => !owned.includes(m));
+  const fit = fresh.filter((m) => pool.includes(MODS[m].pairs));
+  const rest = fresh.filter((m) => !fit.includes(m));
+  const out = [];
+  for (const list of [fit.slice(), rest.slice()]) {
+    while (out.length < count && list.length) out.push(list.splice(Math.floor(rng() * list.length), 1)[0]);
+  }
+  return out;
+}
+
 // The boss on a map node. Runs saved before bosses had rules only stored the rival.
 function campaignBossOf(n) {
   if (n.boss && BOSSES[n.boss]) return BOSSES[n.boss];
@@ -188,10 +211,13 @@ function validCampaignRun(r) {
   if (!Array.isArray(r.map) || r.map.length !== CAMPAIGN_FLOORS || !r.map.every((fl) => Array.isArray(fl) && fl.length)) return false;
   if (![r.hp, r.maxHp, r.cr].every((x) => typeof x === 'number' && Number.isFinite(x))) return false;
   if (!Array.isArray(r.items) || !Array.isArray(r.visited) || !Array.isArray(r.seen)) return false;
+  if (r.mods !== undefined && !Array.isArray(r.mods)) return false;
   const ids = new Set(r.map.flat().map((n) => n.id));
   return (r.at === null || ids.has(r.at)) && (r.pending === null || ids.has(r.pending));
 }
 if (stats.run !== undefined && !validCampaignRun(stats.run)) delete stats.run;
+// Runs saved before mods existed simply have none.
+if (stats.run) stats.run.mods = (stats.run.mods || []).filter((m) => MODS[m]);
 
 const Campaign = {
   get run() { return stats.run || null; },
@@ -216,7 +242,7 @@ const Campaign = {
     if (hasPerk('KIT_CELL')) items.push('PATCH');
     stats.run = {
       v: CAMPAIGN_VER, seed: s, map: genCampaignMap(s), at: null, visited: [], pending: null,
-      hp: CAMPAIGN_START_HP, maxHp: CAMPAIGN_START_HP, items, cr: 0, seen: [], events: [], shop: null,
+      hp: CAMPAIGN_START_HP, maxHp: CAMPAIGN_START_HP, items, mods: [], cr: 0, seen: [], events: [], shop: null,
       tally: { rounds: 0, hits: 0, ejected: 0, bluffs: 0, turningPoint: 'Steady exchange — no climax logged.', tpPriority: 0 }
     };
     matchLog.length = 0;
@@ -274,7 +300,8 @@ const Campaign = {
     const cfg = {
       mode: 'CAMPAIGN', stage: boss ? boss.stage : n.stage, oppId: boss ? boss.oppId : n.oppId, hp: boss ? boss.hp : n.hp, p1MaxHp: r.maxHp,
       sectorIndex: n.floor, sectorTag: `FLOOR ${n.floor + 1}/${CAMPAIGN_FLOORS}${n.type === 'DUEL' ? '' : ' · ' + t.label}`,
-      twist: boss ? null : (n.twist || null), itemPool: pool === ITEMS ? null : pool, newItems, campaignNode: n.id, boss: boss ? boss.id : null
+      twist: boss ? null : (n.twist || null), itemPool: pool === ITEMS ? null : pool, newItems, campaignNode: n.id, boss: boss ? boss.id : null,
+      mods: r.mods.slice()
     };
     const carry = Object.assign({ p1Hp: r.hp, p1Items: r.items.map((type) => ({ type })), runCr: r.cr }, r.tally);
     startMatch(cfg, false, carry);
@@ -312,20 +339,40 @@ const Campaign = {
     this.offerReward(n, gain);
   },
 
+  // 3 distinct items from the floor's pool. With mods, one slot goes to an item a mod
+  // upgrades, so builds come together.
   rewardChoices(n) {
     const rng = this.rng(`reward:${n.id}`);
     const pool = campaignPool(n.floor).slice();
     const out = [];
+    const paired = pool.filter((k) => this.run.mods.some((m) => MODS[m].pairs === k));
+    if (paired.length) { const k = paired[Math.floor(rng() * paired.length)]; out.push(k); pool.splice(pool.indexOf(k), 1); }
     while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
     return out;
+  },
+  modChoices(n) { return campaignModOffers(this.run, campaignPool(n.floor), 3, this.rng(`mod:${n.id}`)); },
+  offerMod(n) {
+    const r = this.run;
+    const offers = this.modChoices(n);
+    const done = () => { closeModal('choiceModal'); this.renderMap(); };
+    if (!offers.length) { done(); return; }
+    showChoice({
+      title: 'MOD BAY',
+      text: 'The elite dropped its rig. Install one MOD for the rest of this run. Each one upgrades an item.',
+      options: [
+        ...offers.map((m) => ({ label: `${MODS[m].name} · ${ITEM_LBL[MODS[m].pairs]}`, sub: MODS[m].desc, icon: itemSVG(MODS[m].pairs),
+          fn: () => { r.mods.push(m); this.save(); Audio.sfx('item_steal'); done(); } })),
+        { label: 'LEAVE IT', kind: 'cyan', fn: done }
+      ]
+    });
   },
   offerReward(n, gain) {
     const r = this.run;
     const full = r.items.length >= CAMPAIGN_TRAY;
-    const done = () => { closeModal('choiceModal'); this.renderMap(); };
+    const done = () => { if (n.type === 'ELITE') { this.offerMod(n); return; } closeModal('choiceModal'); this.renderMap(); };
     showChoice({
       title: n.type === 'ELITE' ? 'ELITE DOWN' : 'RIVAL DOWN',
-      text: `+${gain} CR · +1 HP. Take one component for your tray${full ? ' (tray full: take the credits)' : ''}.`,
+      text: `+${gain} CR · +1 HP. Take one component for your tray${full ? ' (tray full: take the credits)' : ''}.${n.type === 'ELITE' ? ' A MOD comes next.' : ''}`,
       options: [
         ...this.rewardChoices(n).map((k) => ({
           label: ITEM_LBL[k], sub: ITEM_DESC[k], icon: itemSVG(k), disabled: full,
@@ -354,6 +401,12 @@ const Campaign = {
       return { label: `${ITEM_LBL[k]} · ${cost} CR`, sub: bought.includes(key) ? 'SOLD' : ITEM_DESC[k], icon: itemSVG(k),
         disabled: bought.includes(key) || full || r.cr < cost, fn: () => buy(key, cost, () => campaignAddItems(r, [k])) };
     });
+    const [mod] = campaignModOffers(r, campaignPool(n.floor), 1, this.rng(`shop-mod:${n.id}`));
+    if (mod || bought.includes('mod')) {
+      const m = mod ? MODS[mod] : null;
+      opts.push({ label: m ? `MOD ${m.name} · ${SHOP_MOD_COST} CR` : 'MOD · SOLD', sub: bought.includes('mod') || !m ? 'SOLD' : m.desc, icon: m ? itemSVG(m.pairs) : '',
+        disabled: bought.includes('mod') || !m || r.cr < SHOP_MOD_COST, fn: () => buy('mod', SHOP_MOD_COST, () => { r.mods.push(mod); }) });
+    }
     opts.push({ label: `REPAIR · ${SHOP_REPAIR_COST} CR`, sub: bought.includes('repair') ? 'SOLD' : '+1 HP',
       disabled: bought.includes('repair') || r.hp >= r.maxHp || r.cr < SHOP_REPAIR_COST, fn: () => buy('repair', SHOP_REPAIR_COST, () => { r.hp = Math.min(r.maxHp, r.hp + 1); }) });
     opts.push({ label: `REINFORCE · ${SHOP_REINFORCE_COST} CR`, sub: bought.includes('reinforce') ? 'SOLD' : '+1 max HP and +1 HP',
@@ -418,6 +471,13 @@ const Campaign = {
       return k ? `<span class="map-item cat-${ITEM_CAT[k]}" title="${escapeHtml(ITEM_DESC[k])}">${itemSVG(k)}<b>${ITEM_LBL[k]}</b></span>` : '<span class="map-item empty">–</span>';
     }).join('');
 
+    $('mapMods').innerHTML = r.mods.length
+      ? r.mods.map((m) => `<button type="button" class="map-mod cat-${MODS[m].fam}" data-mod="${m}" title="${escapeHtml(MODS[m].desc)}">${itemSVG(MODS[m].pairs)}${MODS[m].name}</button>`).join('')
+      : '<span class="map-mods-empty">MODS: none yet · win an ELITE or visit a SHOP</span>';
+    $('mapMods').querySelectorAll('.map-mod').forEach((b) => b.addEventListener('click', () => {
+      const m = MODS[b.dataset.mod];
+      this.showResult(`MOD · ${m.name}`, `${escapeHtml(m.desc)}<br><br>Upgrades <b>${ITEM_LBL[m.pairs]}</b>: ${escapeHtml(ITEM_DESC[m.pairs])}`);
+    }));
     const avail = new Set(this.available().map((n) => n.id));
     const pathEdges = new Set(r.visited.slice(1).map((id, i) => `${r.visited[i]}>${id}`));
     const X = (n) => (n.lane + 0.5) / CAMPAIGN_LANES * 100;
