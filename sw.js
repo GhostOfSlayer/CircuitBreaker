@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'circuit-breaker-';
-const CACHE_NAME = 'circuit-breaker-v16-1';
+const CACHE_NAME = 'circuit-breaker-v17-0';
 const NETWORK_TIMEOUT_MS = 3500;
 
 const CRITICAL_ASSETS = [
@@ -15,6 +15,7 @@ const CRITICAL_ASSETS = [
   './js/ai.js',
   './js/actions.js',
   './js/ui.js',
+  './js/campaign.js',
   './js/main.js'
 ];
 const OPTIONAL_ASSETS = [

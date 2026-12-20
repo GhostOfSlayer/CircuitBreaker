@@ -278,6 +278,8 @@ function fire(target, fromAI = false) {
 }
 
 function endMatch(p1Win) {
+  // Campaign: beating a duel or elite returns to the map; only the boss ends the run.
+  if (G.mode === 'CAMPAIGN' && p1Win && !Campaign.isBossFight()) { Campaign.duelWon(); return; }
   phase = 'GAMEOVER'; clearInspectTimer(); clearScanHolo(); updateTimerUI();
   const lh = $('lowHpFx'); if (lh) lh.classList.remove('on', 'still');
   drawFace(p1Win ? 'dead' : 'win'); Audio.sfx(p1Win ? 'win' : 'lose');
@@ -294,8 +296,11 @@ function endMatch(p1Win) {
   } else {
     stats.mem[G.oppDef.id] = p1Win ? 'win' : 'loss';
     const dailyAlreadyClaimed = G.mode === 'DAILY' && G.caseCode && stats.lastDailyPaid === G.caseCode;
-    const bonus = p1Win && !dailyAlreadyClaimed ? (G.mode === 'IRONMAN' ? 160 : (G.mode === 'SOLO' ? 130 : 65)) : 0;
-    const soloPerks = G.mode === 'SOLO';
+    const campaign = G.mode === 'CAMPAIGN';
+    const bonus = p1Win && !dailyAlreadyClaimed ? (G.mode === 'IRONMAN' ? 160 : (campaign ? CAMPAIGN_WIN_BONUS : (G.mode === 'SOLO' ? 130 : 65))) : 0;
+    const soloPerks = G.mode === 'SOLO' || campaign;
+    const floorReached = campaign ? G.sectorIndex + 1 : 0;
+    if (campaign) delete stats.run;
     const winCr = Math.floor((G.runCr + bonus) * (soloPerks && hasPerk('HAZARD') ? 1.25 : 1));
     const lossCr = soloPerks && hasPerk('INSURANCE') ? G.runCr : Math.floor(G.runCr * 0.5);
     const earned = dailyAlreadyClaimed ? 0 : (p1Win ? winCr : lossCr);
@@ -303,7 +308,7 @@ function endMatch(p1Win) {
       stats.wins++; stats.bank += earned; unlockLore(2);
       if (G.mode === 'DAILY' && G.caseCode && !dailyAlreadyClaimed) stats.lastDailyPaid = G.caseCode;
       if (G.mode === 'IRONMAN') { stats.iron++; unlockLore(7); }
-      if (G.mode === 'SOLO') { unlockLore(4); unlockLore(5); }
+      if (G.mode === 'SOLO' || campaign) { unlockLore(4); unlockLore(5); }
     } else {
       stats.bank += earned;
     }
@@ -316,8 +321,9 @@ function endMatch(p1Win) {
     $('recRank').textContent = rank;
     $('recMeta').textContent = `${G.caseCode || G.mode} · STAGE: ${STAGES[G.stage].label} · ${G.oppDef.name}`;
     const crLbl = dailyAlreadyClaimed ? '0 CR (DAILY CLAIMED)' : `${earned} CR`;
-    $('recRows').innerHTML = `<div class="rec-row"><span>Rounds Survived</span><b>${G.rounds}</b></div><div class="rec-row"><span>Live Hits Landed</span><b>${G.hits}</b></div><div class="rec-row"><span>Live Shells Ejected</span><b>${G.ejected}</b></div><div class="rec-row"><span>Bluffs Caught</span><b>${G.bluffs}</b></div><div class="rec-row"><span>Credits Earned</span><b>${crLbl}</b></div>`;
-    $('btnCopyRec').classList.remove('hidden'); $('btnSwapSides').classList.add('hidden'); $('btnRecAgain').textContent = 'PLAY AGAIN';
+    $('recRows').innerHTML = `<div class="rec-row"><span>Rounds Survived</span><b>${G.rounds}</b></div><div class="rec-row"><span>Live Hits Landed</span><b>${G.hits}</b></div><div class="rec-row"><span>Live Shells Ejected</span><b>${G.ejected}</b></div><div class="rec-row"><span>Bluffs Caught</span><b>${G.bluffs}</b></div><div class="rec-row"><span>Credits Earned</span><b>${crLbl}</b></div>` +
+      (campaign ? `<div class="rec-row"><span>Floor Reached</span><b>${floorReached}/${CAMPAIGN_FLOORS}</b></div>` : '');
+    $('btnCopyRec').classList.remove('hidden'); $('btnSwapSides').classList.add('hidden'); $('btnRecAgain').textContent = campaign ? 'NEW CAMPAIGN' : 'PLAY AGAIN';
   }
   openModal('receiptModal');
 }

@@ -11,7 +11,7 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v16.1 — Hot Rail</title>
+<title>CIRCUIT BREAKER v17.0 — Campaign</title>
 <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -28,7 +28,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v16.1 · HOT RAIL</span>
+              <span class="badge">v17.0 · CAMPAIGN</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -41,15 +41,23 @@
             </div>
           </div>
 
-          <button class="mode-card primary hero-card" type="button" id="btnSolo">
+          <button class="mode-card primary hero-card" type="button" id="btnCampaign">
             <div>
-              <div class="mode-title">SOLO RUN</div>
-              <div class="mode-desc">9 Sectors · Items unlock as you climb</div>
+              <div class="mode-title">CAMPAIGN</div>
+              <div class="mode-desc" id="campaignDesc">Branching map · Elites, shops, events · Boss</div>
             </div>
-            <span class="mode-pill amber">START</span>
+            <span class="mode-pill amber" id="campaignPill">START</span>
           </button>
 
           <div class="mode-grid2">
+            <button class="mode-card compact" type="button" id="btnSolo">
+              <div>
+                <div class="mode-title">SOLO LADDER</div>
+                <div class="mode-desc">9 Sectors · Items unlock as you climb</div>
+              </div>
+              <span class="mode-pill amber">START</span>
+            </button>
+
             <button class="mode-card compact" type="button" id="btnDaily">
               <div>
                 <div class="mode-title">DAILY</div>
@@ -57,6 +65,9 @@
               </div>
               <span class="mode-pill amber">SEEDED</span>
             </button>
+          </div>
+
+          <div class="mode-grid2">
 
             <button class="mode-card compact" type="button" id="btnP2Toggle" aria-haspopup="dialog" aria-controls="p2Modal">
               <div>
@@ -65,20 +76,20 @@
               </div>
               <span class="mode-pill cyan-pill">SETUP</span>
             </button>
-          </div>
 
-          <button class="mode-card slim" type="button" id="btnMoreModes" aria-haspopup="dialog" aria-controls="modesModal">
-            <div>
-              <div class="mode-title">MORE MODES</div>
-              <div class="mode-desc">Ironman Gauntlet &amp; Free Duel (6 Rivals)</div>
-            </div>
-            <span class="mode-pill">OPEN ▸</span>
-          </button>
+            <button class="mode-card compact" type="button" id="btnMoreModes" aria-haspopup="dialog" aria-controls="modesModal">
+              <div>
+                <div class="mode-title">MORE MODES</div>
+                <div class="mode-desc">Ironman &amp; Free Duel</div>
+              </div>
+              <span class="mode-pill">OPEN ▸</span>
+            </button>
+          </div>
 
           <button class="mode-card slim" type="button" id="btnDepot" aria-haspopup="dialog" aria-controls="depotModal">
             <div>
               <div class="mode-title">SUPPLY DEPOT</div>
-              <div class="mode-desc">Spend BANK CR on Solo perks</div>
+              <div class="mode-desc">Spend BANK CR on run perks</div>
             </div>
             <span class="mode-pill amber" id="depotPill">SHOP ▸</span>
           </button>
@@ -90,6 +101,22 @@
           <div class="credit-note">Original indie neo-noir tactical chamber duel with Shared Energy Rail.</div>
         </div>
       </div>
+    </section>
+
+    <!-- CAMPAIGN MAP -->
+    <section id="mapScreen" class="screen" aria-label="Campaign map">
+      <div class="map-head">
+        <div class="map-row">
+          <span class="map-title">CAMPAIGN</span>
+          <span class="badge cyan" id="mapFloor">FLOOR 1/8</span>
+          <span class="badge" id="mapCr">0 CR</span>
+          <button class="ico-btn" type="button" id="btnMapMenu" aria-label="Campaign menu">☰</button>
+        </div>
+        <div class="map-row"><div class="bat-row" id="mapHp"></div></div>
+        <div class="map-tray" id="mapTray"></div>
+      </div>
+      <div class="map-scroll" id="mapScroll"><div class="map-board" id="mapBoard"></div></div>
+      <div class="map-foot" id="mapHint">Tap a glowing node to move. Paths only go up.</div>
     </section>
 
     <!-- GAME SCREEN (TABLE POV) -->
@@ -274,8 +301,17 @@
 <div class="overlay" id="depotModal" role="dialog" aria-modal="true" aria-labelledby="depotTitle">
   <div class="modal">
     <div class="m-head"><span class="m-title" id="depotTitle">SUPPLY DEPOT</span><button class="ico-btn" type="button" id="btnDepotClose" aria-label="Close">✕</button></div>
-    <div style="font-size:11px;color:var(--cyan-hi);">BANK: <b id="depotBank">0</b> CR · Perks are permanent and apply to Solo runs.</div>
+    <div style="font-size:11px;color:var(--cyan-hi);">BANK: <b id="depotBank">0</b> CR · Perks are permanent and apply to Campaign and Solo runs.</div>
     <div id="depotBody" style="font-size:11px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- CAMPAIGN CHOICE (rewards, shop, rest, events) -->
+<div class="overlay" id="choiceModal" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="choiceTitle">EVENT</span></div>
+    <div class="choice-text" id="choiceText"></div>
+    <div class="choice-opts" id="choiceOpts"></div>
   </div>
 </div>
 
@@ -384,6 +420,7 @@
 <script src="./js/ai.js"></script>
 <script src="./js/actions.js"></script>
 <script src="./js/ui.js"></script>
+<script src="./js/campaign.js"></script>
 <script src="./js/main.js"></script>
 </body>
 </html>

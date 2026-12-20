@@ -84,13 +84,13 @@ const SOLO_SECTORS = [
 SOLO_SECTORS.forEach((s) => { s.label = `SEC ${s.sector}/${SOLO_SECTORS.length}`; });
 const soloCfg = (s) => ({ mode: 'SOLO', stage: s.stage, oppId: s.oppId, hp: s.hp, sectorIndex: s.sector - 1, sectorTag: s.label, twist: s.twist, itemPool: s.pool, newItems: s.newItems });
 
-// Supply Depot: one-time purchases paid from BANK CR. All perks apply to SOLO runs only,
-// so Daily, Ironman, Free Duel and 1v1 stay as they were.
+// Supply Depot: one-time purchases paid from BANK CR. All perks apply to Campaign and
+// Solo runs only, so Daily, Ironman, Free Duel and 1v1 stay as they were.
 const PERKS = [
-  { id: 'KIT_SCAN',  name: 'FIELD KIT',   cost: 150, desc: 'Start every Solo run with a SCAN in your tray.' },
-  { id: 'KIT_CELL',  name: 'MED KIT',     cost: 250, desc: 'Start every Solo run with a CELL (+1 HP) in your tray.' },
-  { id: 'INSURANCE', name: 'INSURANCE',   cost: 300, desc: 'Losing a Solo run keeps all of its credits instead of half.' },
-  { id: 'HAZARD',    name: 'HAZARD PAY',  cost: 450, desc: '+25% credits from every Solo run you win.' }
+  { id: 'KIT_SCAN',  name: 'FIELD KIT',   cost: 150, desc: 'Start every run with a SCAN in your tray.' },
+  { id: 'KIT_CELL',  name: 'MED KIT',     cost: 250, desc: 'Start every run with a CELL (+1 HP) in your tray.' },
+  { id: 'INSURANCE', name: 'INSURANCE',   cost: 300, desc: 'Losing a run keeps all of its credits instead of half.' },
+  { id: 'HAZARD',    name: 'HAZARD PAY',  cost: 450, desc: '+25% credits from every run you win.' }
 ];
 const hasPerk = (id) => Array.isArray(stats.perks) && stats.perks.includes(id);
 function buyPerk(id) {
