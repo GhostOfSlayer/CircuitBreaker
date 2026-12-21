@@ -12,6 +12,9 @@ The three pages of text before the first duel are gone. New players now learn at
 ## Shell order stays hidden
 - The manifest cards used to appear in the exact firing order, so remembering them gave away every shell. They are now shuffled apart from the chamber (and say so), in every mode. The counts, the odds and the daily seed are the same as before.
 
+## Rival paintings
+- New paintings for VEX-9 CAUTIOUS (smirk), KNOX (hurt) and ECHO (calm), full bust and head crop. Same file names and sizes.
+
 ## Code
 - `js/tutorial.js` (new): script, hints and `Tutorial`. The step is worked out from the match state, not tracked separately.
 - `js/match.js`: `cfg.script` fixes the first load. `js/actions.js`: `countsHabits()`.
