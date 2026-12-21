@@ -121,7 +121,7 @@ function drawFace(mood, struck = false) {
 
 /* PAINTED ART (assets/art/*.webp). Every image loads once, in the background. Until it has
    loaded, or if it is missing, callers keep the SVG / canvas drawings above as a fallback. */
-const ART_V = '17.6.0';
+const ART_V = APP_VERSION;
 const ART_RIVAL_IDS = ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'VEX_CALC', 'MIRA', 'KNOX', 'ECHO'];
 const ART_EXPRESSIONS = ['calm', 'smirk', 'hurt'];
 const artCache = {};
@@ -181,11 +181,24 @@ if (typeof document !== 'undefined') {
     if (t && t.classList && t.classList.contains('art-img') && t.parentNode) t.parentNode.classList.add('art-off');
   }, true);
 }
-// Warm the cache for the duel scene so the first duel already shows the paintings.
-function preloadArt(ids = ART_RIVAL_IDS) {
+// Warm the cache for the duel scene and the given rivals/bosses, so their paintings are
+// ready when they sit down. Callers pass only who is up now or next, never every rival:
+// each rival is three ~80 KB paintings, too much to fetch up front on a phone.
+function preloadArt(ids = []) {
   ['arena', 'shotgun', 'rail'].forEach(artImg);
   ids.forEach((id) => {
+    if (!id) return;
     if (BOSSES[id]) artImg(id);
-    else ART_EXPRESSIONS.forEach((x) => artImg(`${id}-${x}`));
+    else if (ART_RIVAL_IDS.includes(id)) ART_EXPRESSIONS.forEach((x) => artImg(`${id}-${x}`));
   });
+}
+// Who sits down in this match, and in the next one of the same run when that is fixed
+// (Solo sectors, Ironman stages). Campaign maps preload their own next choices.
+function matchArtIds(cfg) {
+  if (!cfg || cfg.is2P) return [];
+  const ids = [cfg.boss && BOSSES[cfg.boss] ? cfg.boss : cfg.oppId];
+  const i = cfg.sectorIndex || 0;
+  if (cfg.mode === 'SOLO' && SOLO_SECTORS[i + 1]) ids.push(SOLO_SECTORS[i + 1].oppId);
+  if (cfg.mode === 'IRONMAN' && IRON_STAGES[i + 1]) ids.push(IRON_STAGES[i + 1].oppId);
+  return [...new Set(ids)];
 }

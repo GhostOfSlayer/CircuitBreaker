@@ -78,7 +78,7 @@ document.querySelectorAll('.opp-ava').forEach(el => {
   }
 });
 refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
-setTimeout(() => preloadArt(), 400); // after first paint: the duel scene's paintings
+setTimeout(() => preloadArt([SOLO_SECTORS[0].oppId]), 400); // after first paint: the table and the first Solo rival only
 
 try {
   const modeParam = new URLSearchParams(location.search).get('mode');

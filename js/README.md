@@ -27,6 +27,8 @@ Rules for changes:
 - Code that runs while a file loads may only use names from the same file or
   earlier files. Code inside functions can use names from any file.
 - Top-level names must be unique across all files.
-- A new file needs a `<script src="...?v=VERSION">` tag in `index.html` (before `main.js`) and an
-  entry in `CRITICAL_ASSETS` in `sw.js`; `tests/files.test.mjs` checks both.
-- On every release bump `CACHE_NAME` in `sw.js` and the `?v=` on every asset in `index.html` together (a test checks they match).
+- A new file needs a `<script src="...?v=VERSION">` tag in `index.html` (before `main.js`), then
+  `npm run sync` to add it to `sw.js`; `tests/files.test.mjs` checks both.
+- On every release run `npm run sync 1.2.3`: it sets the `?v=`, title and badge in `index.html`,
+  `APP_VERSION` in `core.js` and the generated block in `sw.js` (`CACHE_NAME` and the file lists,
+  including every webp in `assets/art/`). Never edit that block by hand; a test fails if it is out of date.

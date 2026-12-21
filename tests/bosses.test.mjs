@@ -164,3 +164,48 @@ test('the map shows the boss name and rule, and asks before the boss duel', asyn
   assert.equal(r.stillMap, 'MAP');
   assert.equal(r.pending, null);
 });
+
+test('map nodes tell the three VEX-9 units apart, and the MIMIC badge uses its full painting', async () => {
+  const r = await game((T) => {
+    const C = T.cb.Campaign;
+    let seed = 1;
+    for (; seed < 400; seed++) { C.start(seed); if (T.cb.campaignBossOf(C.run.map.at(-1)[0]).id === 'MIMIC') break; }
+    const nodes = [...document.querySelectorAll('.map-node.t-duel, .map-node.t-elite')].map((b) => {
+      const n = C.node(b.dataset.node);
+      return { oppId: n.oppId, lbl: b.querySelector('.mn-lbl').textContent, sub: b.querySelector('.mn-sub')?.textContent || '', aria: b.getAttribute('aria-label') };
+    });
+    const boss = document.querySelector('.map-node.t-boss');
+    return {
+      nodes,
+      labels: ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'VEX_CALC', 'MIRA', 'KNOX', 'ECHO'].map((id) => campaignRivalLabel(id)),
+      bossCls: boss.className, bossImg: boss.querySelector('.art-img').getAttribute('src'),
+      bossLbl: boss.querySelector('.mn-lbl').textContent,
+      warden: campaignBossMapArt('WARDEN')
+    };
+  });
+  assert.deepEqual(r.labels.map((l) => `${l.name}|${l.sub}`),
+    ['VEX-9|CAUTIOUS', 'VEX-9|GAMBLER', 'VEX-9|CALC', 'MIRA-0|', 'KNOX|', 'ECHO|']);
+  assert.ok(r.nodes.some((n) => n.oppId.startsWith('VEX_')));
+  for (const n of r.nodes) {
+    const want = { VEX_CAUTIOUS: 'CAUTIOUS', VEX_GAMBLER: 'GAMBLER', VEX_CALC: 'CALC' }[n.oppId] || '';
+    assert.equal(n.sub, want, n.oppId);
+    if (want) assert.match(n.aria, new RegExp(`vs VEX-9 ${want},`));
+  }
+  assert.match(r.bossCls, /boss-mimic/);
+  assert.match(r.bossImg, /assets\/art\/MIMIC\.webp\?v=/); // not the faces/ crop
+  assert.equal(r.bossLbl, 'MIMIC');
+  assert.equal(r.warden, 'faces/WARDEN');
+});
+
+test('an old saved map (no boss field) still shows names and its boss badge', async () => {
+  const r = await game((T) => {
+    const C = T.cb.Campaign;
+    C.start(7);
+    const last = C.run.map.at(-1)[0];
+    delete last.boss; last.oppId = 'ECHO';
+    C.renderMap();
+    return { boss: document.querySelector('.map-node.t-boss .mn-lbl').textContent, img: document.querySelector('.map-node.t-boss .art-img').getAttribute('src') };
+  });
+  assert.equal(r.boss, 'MIMIC');
+  assert.match(r.img, /MIMIC\.webp/);
+});
