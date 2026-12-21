@@ -8,7 +8,7 @@
 // It writes: every ?v= in index.html, the title and badge version, APP_VERSION in
 // js/core.js (js/art.js reads it for the painting URLs), and the generated block in
 // sw.js (VERSION, CACHE_NAME, the js/ files and every webp under assets/art/).
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,6 +75,11 @@ export function plan(root = ROOT_DEFAULT, version = currentVersion(root)) {
   if (a === -1 || b === -1) throw new Error('sw.js: generated block markers not found');
   const art = listFiles(path.join(root, 'assets/art'), '.webp');
   next['sw.js'] = sw.slice(0, a) + swBlock(version, scripts, art) + sw.slice(b + GEN_END.length);
+
+  // The README version badge (shields.io, `version-17.9.0-`), when the file exists.
+  if (existsSync(path.join(root, 'README.md'))) {
+    next['README.md'] = read('README.md').replace(/(img\.shields\.io\/badge\/version-)[\d.]+(-)/, (_, a, b) => a + version + b);
+  }
 
   const files = {};
   for (const [f, text] of Object.entries(next)) if (text !== read(f)) files[f] = text;

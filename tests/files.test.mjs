@@ -57,8 +57,9 @@ test('versions and the sw.js file lists match tools/sync-version.mjs (run `npm r
   const html = await read('index.html');
   assert.equal(html.match(/\.js\?v=([\d.]+)"/)[1], v);
   assert.match(await read('js/art.js'), /const ART_V = APP_VERSION;/);
-  // A bump would touch index.html, core.js and sw.js, and nothing else.
-  assert.deepEqual(Object.keys(plan(ROOT, '99.0.0').files).sort(), ['index.html', 'js/core.js', 'sw.js']);
+  // A bump would touch the README version badge, index.html, core.js and sw.js, and nothing else.
+  assert.deepEqual(Object.keys(plan(ROOT, '99.0.0').files).sort(), ['README.md', 'index.html', 'js/core.js', 'sw.js']);
+  assert.match(plan(ROOT, '99.0.0').files['README.md'], /badge\/version-99\.0\.0-/);
   assert.match(plan(ROOT, '99.0.0').files['sw.js'], /const CACHE_NAME = 'circuit-breaker-v99-0-0';/);
 });
 
