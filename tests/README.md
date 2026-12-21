@@ -25,6 +25,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | --- | --- |
 | `shells.test.mjs` | Chamber size and LIVE/BLANK odds, manifest cards that show the counts but not the firing order, rival intel per stage, seeded determinism, item roll weights |
 | `items.test.mjs` | SCAN, EJECT, SPLICE, SURGE, GROUND, SHUNT, FUSE, CELL, DECOY used by the player |
+| `reach.test.mjs` | Home PLAY button, Open Graph / Twitter card tags and `og-image.jpg`, Share buttons (Web Share API, clipboard fallback, no personal data) |
 | `rail.test.mjs` | HOT RAIL: blanks charge it, whoever fills it is jolted, FUSE, KOs from a jolt, trigger warnings |
 | `progression.test.mjs` | 9-sector Solo ladder, gradual item pools, Supply Depot perks, CLUB 8s clock, 2-damage shot cap |
 | `rival-anim.test.mjs` | Rival body pose (hit flinch, low-HP panic, victory bounce, defeat slump, reduced motion) and what triggers it |

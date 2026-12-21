@@ -331,6 +331,46 @@ $('btnSwapSides').addEventListener('click', () => {
   startMatch(cfg, true);
 });
 $('btnRecHome').addEventListener('click', goHome);
+// ---- Share: Web Share API first, clipboard second. Only the game link, the public
+// daily case code, the result and the rank go out; nothing about the player.
+const FALLBACK_GAME_URL = 'https://ghostofslayer.github.io/CircuitBreaker/';
+function shareUrl() {
+  try {
+    const u = new URL(location.href);
+    if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin + u.pathname.replace(/index\.html$/, '');
+  } catch (e) { /* fall through */ }
+  return FALLBACK_GAME_URL;
+}
+function dailyShareText() {
+  return `CIRCUIT BREAKER · ${dailyInfo().code}\nSame case for everyone today. Can you beat it?\n${shareUrl()}`;
+}
+function resultShareText() {
+  const won = /VICTORY/.test($('recStamp').textContent);
+  const head = (G && G.caseCode) || `CIRCUIT BREAKER · ${G ? G.mode : ''}`;
+  const rank = $('recRank').textContent;
+  const line = won ? `Case closed. Rank ${rank}.` : 'Signal lost. Your turn to try.';
+  return `${head}\n${line}\n${shareUrl()}`;
+}
+let shareBtnTimers = {};
+async function shareText(text, btn, idleLabel) {
+  const flash = (label) => {
+    btn.textContent = label;
+    clearTimeout(shareBtnTimers[btn.id]);
+    shareBtnTimers[btn.id] = setTimeout(() => { btn.textContent = idleLabel; }, 1600);
+  };
+  if (navigator.share) {
+    try { await navigator.share({ title: 'CIRCUIT BREAKER', text }); return 'shared'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; /* else try the clipboard */ }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); flash('COPIED ✓'); return 'copied'; } catch (e) { /* fall through */ }
+  }
+  toast('Sharing is blocked by this browser.', 'err');
+  return 'failed';
+}
+$('btnShareDaily').addEventListener('click', () => shareText(dailyShareText(), $('shareDailyPill'), 'SHARE ▸'));
+$('btnShareRec').addEventListener('click', () => shareText(resultShareText(), $('btnShareRec'), 'SHARE RESULT'));
+
 $('btnCopyRec').addEventListener('click', () => {
   const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {

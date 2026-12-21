@@ -33,7 +33,7 @@ const HOOK = `<script>
     get tasks() { return tasks; },
     consts: { ITEMS, ITEM_WEIGHTS, RAIL_MAX, JOLT_DMG, SURGE_COST, SHUNT_GAIN, MAX_SHOT_DMG, CLUB_CLOCK, OPPONENTS, STAGES, SOLO_SECTORS, PERKS },
     rivalPose, rivalFx, drawFace, arenaZoom,
-    startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
+    dailyInfo, startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
     chargeRail, getAiOdds, syncIntelOnReveal,
     passTurnAndReload, makeRng, soloCfg, buyPerk, hasPerk, endMatch, launchSoloNow,
     Tutorial, Campaign, genCampaignMap, campaignPool, campaignBossOf, campaignModOffers, saveStats, BOSSES, BOSS_HOT_HOUSE_RAIL, MODS, MOD_IDS, hasMod, surgeCost, render, CHARACTERS, CHARACTER_ORDER, rivalAimLine, rivalRead, maybeRivalRead, settleRivalRead, aiReadsYouAsSelfShooter, charIntro, showRivalAim, recordResult,
