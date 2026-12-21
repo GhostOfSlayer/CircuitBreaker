@@ -121,7 +121,7 @@ function drawFace(mood, struck = false) {
 
 /* PAINTED ART (assets/art/*.webp). Every image loads once, in the background. Until it has
    loaded, or if it is missing, callers keep the SVG / canvas drawings above as a fallback. */
-const ART_V = '17.5.0';
+const ART_V = '17.6.0';
 const ART_RIVAL_IDS = ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'VEX_CALC', 'MIRA', 'KNOX', 'ECHO'];
 const ART_EXPRESSIONS = ['calm', 'smirk', 'hurt'];
 const artCache = {};

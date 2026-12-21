@@ -2,6 +2,15 @@
 // Classic script: shares top-level names with the other js/ files (see js/README.md).
 'use strict';
 
+// How the rival reads the player: true when you lean on shooting yourself with blanks.
+// ECHO / MIMIC play off this, and say it out loud as their tell (rivalRead).
+function aiReadsYouAsSelfShooter() {
+  if (!G || !G.matchHabits) return false;
+  const globalBias = stats.habits.selfBlank - stats.habits.oppShot;
+  const matchBias = G.matchHabits.selfBlank - G.matchHabits.oppShot;
+  return (matchBias * 0.7 + globalBias * 0.3) > 0.6;
+}
+
 function aiTurn() {
   if (!G || G.is2P || G.turn !== 'P2') return;
   const findIdx = (t) => G.p2.items.findIndex((x) => !x.locked && x.type === t);
@@ -11,9 +20,7 @@ function aiTurn() {
   const steps = [];
   let known = null;
 
-  const globalBias = stats.habits.selfBlank - stats.habits.oppShot;
-  const matchBias = G.matchHabits.selfBlank - G.matchHabits.oppShot;
-  const playerPrefersSelf = (matchBias * 0.7 + globalBias * 0.3) > 0.6;
+  const playerPrefersSelf = aiReadsYouAsSelfShooter();
 
   // 1. Heal (CAUTIOUS & KNOX heal eagerly; GAMBLER only at <=2 HP)
   const pIdx = findIdx('PATCH');
@@ -105,6 +112,7 @@ function aiTurn() {
         G.p2.items.splice(eIdx, 1);
         const wasInv = G.invertedTop;
         const ejected = G.chamber.shift();
+        settleRivalRead(ejected);
         syncIntelOnReveal(ejected, wasInv);
         G.invertedTop = false;
         G.p1Baited = false; G.p2Baited = false;
@@ -131,6 +139,7 @@ function aiTurn() {
       if (wantSplice) {
         G.p2.items.splice(spIdx, 1);
         [G.chamber[0], G.chamber[1]] = [G.chamber[1], G.chamber[0]];
+        G.rivalRead = null;
         G.p1Baited = false; G.p2Baited = false;
         const odds = getAiOdds();
         known = odds.sureBlank ? 'BLANK' : (odds.sureLive ? 'LIVE' : null);
@@ -202,7 +211,7 @@ function aiTurn() {
       const runOff = (idx) => {
         if (!G || G.is2P || G.turn !== 'P2' || !G.chamber.length) return;
         if (idx >= offSteps.length) {
-          showRivalTell(target, known !== null || odds.sureLive || odds.sureBlank);
+          showRivalAim(target);
           schedule(pace(0.32), () => fire(target, true));
           return;
         }

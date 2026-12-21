@@ -215,7 +215,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     turnGraceUsed: 0,
     pendingCurtainAfterDeal: false,
     campaignNode: cfg.campaignNode || null,
-    boss: boss ? boss.id : null, bossArmor: 0, lastP1Shot: null,
+    boss: boss ? boss.id : null, bossArmor: 0, lastP1Shot: null, rivalRead: null, readThisLoad: false,
     mods: !cfg.is2P && Array.isArray(cfg.mods) ? cfg.mods.filter((m) => MODS[m]) : [], huntUsed: false,
     p1: { hp: p1Hp, maxHp: p1Max, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
     p2: { hp: maxHp, maxHp, items: [], fuse: false, jammed: false, lastJammed: false },
@@ -351,6 +351,7 @@ function dealRound() {
   phase = 'DEALING'; sweepCasings(); G.rounds++; G.turns = 0; G.lastStandUsed = false;
   G.invertedTop = false; G.aiPreFlip = null;
   G.p1Baited = false; G.p2Baited = false;
+  G.rivalRead = null; G.readThisLoad = false;
   gun.targetAngle = AIM_REST;
 
   const cRng = G.chamberRng;
@@ -451,16 +452,44 @@ function updateBark(ev) {
   if (pool) G.bark = pool[Math.floor(G.fxRng() * pool.length)];
 }
 
-// The rival's line right before it pulls the trigger (see CHARACTERS: some are honest,
-// some lie, some only mirror you).
-function showRivalTell(target, sure) {
+// The rival's line right before it pulls the trigger. Flavor only, always true.
+function showRivalAim(target) {
   if (!G || G.is2P) return null;
-  const t = rivalTell(target, sure, G.lastP1Shot, G.fxRng);
-  if (!t || !t.line) return null;
-  G.bark = t.line;
-  G.lastTell = { target, honest: t.honest, mirror: Boolean(t.mirror), line: t.line };
+  const line = rivalAimLine(target, G.fxRng);
+  if (!line) return null;
+  G.bark = line;
   render();
+  return line;
+}
+
+// The tell: as the player's turn starts, the rival may call the next shell (or, for
+// mirrors, say how it reads the player). At most once per load, while 2+ shells are
+// left. It stays up (bark + chip) until that shell leaves the top, so the player has
+// their whole turn to use it. See CHARACTERS for each rival's honesty and readChance.
+function maybeRivalRead() {
+  if (!G || G.is2P || G.turn !== 'P1' || G.readThisLoad || G.chamber.length < 2) return null;
+  if (G.rounds <= 1 && G.turns <= 1) return null; // let the rival's opening line stand
+  const c = charOf();
+  if (!c || !(c.readChance > 0)) return null;
+  if (G.fxRng() >= c.readChance) return null;
+  const t = rivalRead(G.chamber[0], aiReadsYouAsSelfShooter(), G.fxRng);
+  if (!t || !t.line) return null;
+  G.readThisLoad = true;
+  G.rivalRead = t;
+  G.bark = t.line;
+  pushLog(`${G.oppDef.name}: “${t.line}”`);
   return t;
+}
+
+// The top shell left the gun (fired or ejected): drop the read and, for shell calls,
+// log whether it was true, so the player learns who lies.
+function settleRivalRead(shell) {
+  if (!G) return;
+  const r = G.rivalRead;
+  G.rivalRead = null;
+  if (!r || r.mirror) return;
+  const ok = r.said === shell;
+  pushLog(`${G.oppDef.name} called ${r.said}: ${ok ? 'TRUE' : 'A LIE'}.`, ok ? '' : 'bad');
 }
 
 function applyRobotLock(activeSide, inactiveSide, reroll = true) {
@@ -500,6 +529,7 @@ function beginTurn(keptTurn = false) {
     schedule(pace(0.75), aiTurn);
   } else {
     phase = 'TURN';
+    if (G.turn === 'P1') maybeRivalRead();
     drawFace(G.p2.hp <= 1 ? 'panic' : 'idle'); render();
     if (G.introMsg && G.turn === 'P1') { toast(G.introMsg, 'good'); G.introMsg = null; }
   }
