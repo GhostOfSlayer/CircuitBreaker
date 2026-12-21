@@ -17,7 +17,7 @@ const TUTORIAL_SCRIPT = {
 };
 
 const TUTORIAL_HINTS = {
-  shells: { t: 'THE SHELLS', b: () => 'The gun gets <b>2 LIVE</b> shells and <b>3 BLANK</b>. LIVE takes 1 HP, BLANK does nothing. Remember the count, then load.' },
+  shells: { t: 'THE SHELLS', b: () => '<b>2 LIVE, 3 BLANK</b>, in hidden order. LIVE takes 1 HP, BLANK does nothing. Load them.' },
   scan: { t: 'ITEMS', b: () => 'Items are free to use on your turn. Tap <b>SCAN</b> to peek at the next shell.' },
   self: { t: 'SHOOT SELF', b: (press) => `It is a BLANK. ${press} <b>SHOOT SELF</b>: a blank on yourself hurts nobody and you <b>keep the turn</b>.` },
   tell: { t: 'RIVAL TELLS', b: (press) => `VEX-9 just called the next shell (<b>purple chip</b>). This one never lies, others do. It is LIVE: ${press.toLowerCase()} <b>SHOOT VEX-9</b>.` },

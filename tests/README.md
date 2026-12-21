@@ -23,7 +23,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 
 | File | Covers |
 | --- | --- |
-| `shells.test.mjs` | Chamber size and LIVE/BLANK odds, rival intel per stage, seeded determinism, item roll weights |
+| `shells.test.mjs` | Chamber size and LIVE/BLANK odds, manifest cards that show the counts but not the firing order, rival intel per stage, seeded determinism, item roll weights |
 | `items.test.mjs` | SCAN, EJECT, SPLICE, SURGE, GROUND, SHUNT, FUSE, CELL, DECOY used by the player |
 | `rail.test.mjs` | HOT RAIL: blanks charge it, whoever fills it is jolted, FUSE, KOs from a jolt, trigger warnings |
 | `progression.test.mjs` | 9-sector Solo ladder, gradual item pools, Supply Depot perks, CLUB 8s clock, 2-damage shot cap |

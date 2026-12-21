@@ -9,6 +9,9 @@ The three pages of text before the first duel are gone. New players now learn at
 - **Settings > Tutorial > REPLAY** plays it again (from the main menu, so it cannot throw away a running duel).
 - It pays no credits and leaves wins, rival records and the habits ECHO reads untouched.
 
+## Shell order stays hidden
+- The manifest cards used to appear in the exact firing order, so remembering them gave away every shell. They are now shuffled apart from the chamber (and say so), in every mode. The counts, the odds and the daily seed are the same as before.
+
 ## Code
 - `js/tutorial.js` (new): script, hints and `Tutorial`. The step is worked out from the match state, not tracked separately.
 - `js/match.js`: `cfg.script` fixes the first load. `js/actions.js`: `countsHabits()`.

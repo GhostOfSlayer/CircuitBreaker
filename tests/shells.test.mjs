@@ -125,3 +125,43 @@ test('item rolls follow ITEM_WEIGHTS and respect CELL cap and forced SURGE', asy
   assert.ok(!r.atCap.includes('PATCH'), 'no CELL when already at max-1 HP (solo)');
   assert.ok(!r.forced.includes('SURGE'), 'no SURGE under FORCED_OVERCLOCK');
 });
+
+for (const [name, cfg] of [
+  ['solo', { mode: 'SOLO', stage: 'STD', oppId: 'VEX_CAUTIOUS' }],
+  ['1v1', { mode: '1V1', is2P: true, stage: 'STD', hp: 4 }],
+  ['MIRAGE (one card blind)', { mode: 'FREE', stage: 'MIRAGE', oppId: 'KNOX' }]
+]) {
+  test(`manifest cards show the right counts but not the firing order · ${name}`, async () => {
+    const r = await game(({ cb }, c) => {
+      const N = 400;
+      let counts = 0, samePlace = 0, expected = 0, cardsSeen = 0;
+      for (let n = 0; n < N; n++) {
+        cb.startMatch(c);
+        const cards = [...document.querySelectorAll('#cardRow .shell-card')].map((d) => (d.classList.contains('live') ? 'LIVE' : d.classList.contains('blank') ? 'BLANK' : '?'));
+        const ch = cb.G.chamber;
+        const live = cards.filter((x) => x === 'LIVE').length, blank = cards.filter((x) => x === 'BLANK').length;
+        const chLive = ch.filter((x) => x === 'LIVE').length;
+        const blind = c.stage === 'MIRAGE' ? 1 : 0;
+        if (cards.length === ch.length && live + blank === ch.length - blind && live <= chLive && blank <= ch.length - chLive) counts++;
+        // An unrelated order still matches by luck: live/n for a LIVE card, blank/n for a BLANK one.
+        cards.forEach((x, i) => {
+          if (x === '?') return;
+          cardsSeen++;
+          if (x === ch[i]) samePlace++;
+          expected += (x === 'LIVE' ? chLive : ch.length - chLive) / ch.length;
+        });
+      }
+      return { N, counts, match: samePlace / cardsSeen, luck: expected / cardsSeen };
+    }, cfg);
+    assert.equal(r.counts, r.N);
+    assert.ok(Math.abs(r.match - r.luck) < 0.08, `cards match the chamber ${r.match.toFixed(3)}, luck alone gives ${r.luck.toFixed(3)}`);
+  });
+}
+
+test('shuffling the cards does not touch a seeded chamber', async () => {
+  const r = await game(({ cb }) => {
+    const deal = () => { cb.startMatch({ mode: 'DAILY', stage: 'STD', oppId: 'KNOX', seed: 4242 }); return cb.G.chamber.join(); };
+    return new Set([deal(), deal(), deal()]).size;
+  });
+  assert.equal(r, 1);
+});

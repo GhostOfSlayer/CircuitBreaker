@@ -401,13 +401,18 @@ function dealRound() {
 
   $('cardTitle').textContent = blind
     ? `BLIND MANIFEST — ${arr.length} SHELLS LOADED`
-    : (G.is2P ? 'SHARED CHAMBER MANIFEST' : `ROUND ${G.rounds} MANIFEST`);
+    : (G.is2P ? 'SHARED MANIFEST · SHUFFLED' : `ROUND ${G.rounds} MANIFEST · SHUFFLED`);
   $('btnSkipCards').textContent = G.is2P ? 'BOTH READY — TAP TO LOAD' : 'TAP TO LOAD';
   const row = $('cardRow'); row.innerHTML = '';
   const back = cardBackSVG(G.stage);
 
-  // A scripted load shows its shells sorted, so the cards do not give away what the hints teach.
-  const cards = (scripted ? arr.slice().sort().reverse() : arr).map((s, idx) => {
+  // The cards tell how many of each shell went in, never the firing order: they are laid out
+  // in an order of their own (sorted in the tutorial). fxRng, so seeded chambers stay the same.
+  const layout = arr.map((_, idx) => idx);
+  if (scripted) layout.sort((a, b) => (arr[a] < arr[b] ? 1 : arr[a] > arr[b] ? -1 : 0));
+  else for (let i = layout.length - 1; i > 0; i--) { const j = Math.floor(G.fxRng() * (i + 1)); [layout[i], layout[j]] = [layout[j], layout[i]]; }
+  const cards = layout.map((idx) => {
+    const s = arr[idx];
     const d = document.createElement('div'), isH = hide.has(idx);
     d.className = 'shell-card ' + (isH ? 'mirage' : (s === 'LIVE' ? 'live' : 'blank'));
     d.innerHTML = `<div class="front" style="display:flex;flex-direction:column;align-items:center;gap:2px;">${isH ? '<span style="font-size:18px">?</span><span>BLIND</span>' : shellSVG(s, 18) + `<span>${s}</span>`}</div><div class="back">${back}</div>`;
