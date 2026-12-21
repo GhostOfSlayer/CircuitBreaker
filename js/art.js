@@ -104,7 +104,7 @@ function drawFace(mood, struck = false) {
   const seats = G && G.is2P ? get1v1Seats() : null;
   const accent = seats ? seats.themAccent : (opp.accent || '#54c6ff');
   const box = $('crtBox');
-  box.innerHTML = buildPortraitSVG(opp, mood, seats, 46);
+  box.innerHTML = artFaceHTML(seats ? null : artKey(currentArtId(opp), mood, true), buildPortraitSVG(opp, mood, seats, 46));
   box.classList.toggle('corrupt', mood === 'corrupt');
   box.classList.toggle('desperate', mood === 'panic' && !prefs.reducedMotion);
   if (mood === 'hit' && !prefs.reducedMotion) {
@@ -117,4 +117,75 @@ function drawFace(mood, struck = false) {
     card.style.setProperty('--opp-accent', accent);
     card.style.boxShadow = seats ? `0 0 14px ${seats.themGlow}` : '0 0 14px rgba(207,79,181,0.28)';
   }
+}
+
+/* PAINTED ART (assets/art/*.webp). Every image loads once, in the background. Until it has
+   loaded, or if it is missing, callers keep the SVG / canvas drawings above as a fallback. */
+const ART_V = '17.4.0';
+const ART_RIVAL_IDS = ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'VEX_CALC', 'MIRA', 'KNOX', 'ECHO'];
+const ART_EXPRESSIONS = ['calm', 'smirk', 'hurt'];
+const artCache = {};
+function artSrc(key) { return `./assets/art/${key}.webp?v=${ART_V}`; }
+// The loaded <img> for key ('KNOX-calm', 'faces/MIRA-hurt', 'WARDEN', 'arena', ...) or null.
+function artImg(key) {
+  if (!key || typeof Image === 'undefined') return null;
+  let e = artCache[key];
+  if (!e) {
+    const img = new Image();
+    e = artCache[key] = { img, ok: false, failed: false };
+    img.decoding = 'async';
+    img.onload = () => { e.ok = img.naturalWidth > 0; };
+    img.onerror = () => { e.failed = true; };
+    img.src = artSrc(key);
+  }
+  return e.ok ? e.img : null;
+}
+// Duel mood -> painted expression: calm normally, smirk on the rival's good moments, hurt when hit.
+function artExpr(mood) {
+  if (mood === 'hit' || mood === 'panic' || mood === 'dead' || mood === 'corrupt') return 'hurt';
+  if (mood === 'smug' || mood === 'win') return 'smirk';
+  return 'calm';
+}
+// Art key for a rival or boss id (bosses have one painting for every mood). face: the head crop.
+function artKey(id, mood = 'idle', face = false) {
+  const pre = face ? 'faces/' : '';
+  if (BOSSES[id]) return pre + id;
+  if (!ART_RIVAL_IDS.includes(id)) return null;
+  return `${pre}${id}-${artExpr(mood)}`;
+}
+// Who sits across the table right now (a boss in a boss duel), or null in 1v1 (no painted rival).
+function currentArtId(opp) {
+  if (G && G.is2P) return null;
+  if (G && G.boss && BOSSES[G.boss]) return G.boss;
+  return opp ? opp.id : null;
+}
+// A painted face over its SVG fallback. The SVG shows until the image loads and stays if it fails.
+function artFaceHTML(key, svg, extraClass = '') {
+  if (!key) return svg;
+  const ready = artImg(key) ? ' art-on' : ''; // already loaded: no SVG flash on a mood change
+  return `<span class="art-wrap${ready}${extraClass ? ' ' + extraClass : ''}">${svg}<img class="art-img" src="${artSrc(key)}" alt="" draggable="false"></span>`;
+}
+function portraitHTML(id, mood = 'idle', size = 46) {
+  const boss = BOSSES[id];
+  const opp = OPPONENTS[boss ? boss.oppId : id];
+  return artFaceHTML(artKey(id, mood, true), buildPortraitSVG(opp, mood, null, size));
+}
+if (typeof document !== 'undefined') {
+  // load/error do not bubble, but a capturing listener on document still sees them.
+  document.addEventListener('load', (e) => {
+    const t = e.target;
+    if (t && t.classList && t.classList.contains('art-img') && t.parentNode) t.parentNode.classList.add('art-on');
+  }, true);
+  document.addEventListener('error', (e) => {
+    const t = e.target;
+    if (t && t.classList && t.classList.contains('art-img') && t.parentNode) t.parentNode.classList.add('art-off');
+  }, true);
+}
+// Warm the cache for the duel scene so the first duel already shows the paintings.
+function preloadArt(ids = ART_RIVAL_IDS) {
+  ['arena', 'shotgun', 'rail'].forEach(artImg);
+  ids.forEach((id) => {
+    if (BOSSES[id]) artImg(id);
+    else ART_EXPRESSIONS.forEach((x) => artImg(`${id}-${x}`));
+  });
 }

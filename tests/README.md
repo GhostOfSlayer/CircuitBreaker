@@ -35,6 +35,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `mods.test.mjs` | Campaign MODS: each of the 9 item upgrades, player-only, MOD BAY after elites, shop mod, reward bias, old runs |
 | `characters.test.mjs` | Characters: full sheet for every rival/boss, tells and their honesty (KNOX sure/unsure, MIRA lies, GAMBLER 8/10, CALC silent, ECHO mirrors), rematch intros, per-rival record and last word, RIVALS dossier, old saves |
 | `files.test.mjs` | `index.html` loads every `js/` file (main.js last), strict mode, offline precache in `sw.js`, clean boot |
+| `art.test.mjs` | Painted art: every webp exists and is precached, mood -> calm/smirk/hurt, duel portrait and boss paintings, table drawing, SVG fallback |
 | `ai.test.mjs` | `aiTurn()` targeting and item use for VEX CAUTIOUS/GAMBLER/CALC, MIRA, KNOX, ECHO |
 
 The hook is inserted just before `</body>`, after the game's scripts. See

@@ -319,6 +319,7 @@ function chargeRail(delta, reason = '', by = null) {
   $('flashFx').classList.add(victim === G.p1 && !G.is2P ? 'hurt' : 'hit');
   flashHitLeft = 0.14;
   if (!G.is2P && victim === G.p2) drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', true);
+  else if (!G.is2P && victim === G.p1 && G.p2.hp > 1) drawFace('smug');
   pushLog(`⚡ ${name} filled the rail${reason ? ' (' + reason + ')' : ''} — JOLT -${JOLT_DMG}`, 'bad');
   logTurningPoint(victim.hp <= 0 ? 6 : 5, `R${G.rounds} T${G.turns}: ${name} filled the ARC RAIL and took the jolt.`);
   return 'jolt';

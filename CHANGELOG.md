@@ -1,3 +1,29 @@
+# CHANGELOG — CIRCUIT BREAKER v17.4.0 (Painted)
+
+The rivals, bosses, room, shotgun and ARC RAIL are now painted art.
+
+## Rivals
+- VEX-9 CAUTIOUS, GAMBLER and CALC, MIRA-0, KNOX and ECHO each have three painted faces: **calm** normally, a **smirk** when their shot lands on you or they win, and **hurt** when they are hit, jolted, baited or at 1 HP.
+- The painted rival sits at the table and keeps the old moves: flinch with a red flash when hit, trembling and sweat at 1 HP, a bounce when it wins, a grey slump when it loses. ECHO and MIMIC glitch with a ghost copy.
+- The small portrait in the duel, the RIVALS dossier and the rival picker use the painted faces.
+
+## Bosses
+- WARDEN, MIMIC and OVERSEER have their own paintings: at the table, on the campaign map's boss node and in the boss intro.
+
+## Table
+- Painted backdrop (rainy room, city window), painted shotgun (glows red on SURGE) and a painted ARC RAIL cable that glows brighter as the rail charges.
+
+## Fallback
+- Every painting loads in the background. Until it loads, or if it is missing, the game shows the old SVG / drawn art. 1v1 keeps the drawn duelist.
+
+## Code
+- `assets/art/`: 45 webp files (~1.5 MB), backgrounds removed. `js/art.js`: `artImg`, `artKey`, `artFaceHTML`, `preloadArt`. New `tests/art.test.mjs`.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-4-0`; assets `?v=17.4.0`. Paintings are precached for offline play.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.3.0 (Rivals)
 
 Every rival and boss is now a character: a short story, its own voice, and a **tell** you can learn to read.

@@ -14,7 +14,7 @@ const ORIGIN = 'http://circuitbreaker.test';
 // scope. The hook runs as one more classic script after them (just before
 // </body>), so it can see every top-level `let`/`const`/`function`.
 const BODY_END = '</body>';
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 
 const HOOK = `<script>
 'use strict';

@@ -211,7 +211,9 @@ function fire(target, fromAI = false) {
       if (!isSelf && shooter === 'P1' && !plated) G.hits++;
       if (victim.hp === 1) logTurningPoint(2, `R${G.rounds} T${G.turns}: ${who} pushed duel to 1-HP brink.`);
       updateBark(victim === G.p1 ? 'hit_p1' : 'hit_opp');
-      drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', G.is2P || victim === G.p2);
+      // The rival smirks when its shot lands on you; it flinches when it is the one hit.
+      if (!G.is2P && victim === G.p1) drawFace(G.p2.hp <= 1 ? 'panic' : 'smug');
+      else drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', G.is2P || victim === G.p2);
       G.lastAction = `${who} SHOT ${isSelf ? 'SELF' : 'OPP'} • LIVE (-${dmg})`;
       toastMsg = plated ? 'LIVE — PLATE BLOCKED IT (0 DMG)' : `LIVE! -${dmg} charge`;
       toastKind = 'err';

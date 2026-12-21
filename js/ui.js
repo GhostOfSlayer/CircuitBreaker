@@ -341,7 +341,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.3.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.4.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);
@@ -437,7 +437,7 @@ function renderRivals() {
     const rec = stats.record[id] || { w: 0, l: 0 };
     const met = rec.w + rec.l > 0;
     return `<div class="rival-card${boss ? ' boss' : ''}" data-rival="${id}">
-      <div class="rival-ava" style="border-color:${opp.accent}">${buildPortraitSVG(opp, 'idle', null, 40)}</div>
+      <div class="rival-ava" style="border-color:${opp.accent}">${portraitHTML(id, 'idle', 40)}</div>
       <div class="rival-info">
         <div class="rival-top"><b>${escapeHtml(name)}</b><span class="rival-rec">${met ? `W ${rec.w} · L ${rec.l}` : 'NOT MET'}</span></div>
         <div class="rival-role">${escapeHtml(c.role)}${boss ? ' · CAMPAIGN BOSS' : ''}</div>

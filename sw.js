@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'circuit-breaker-';
-const CACHE_NAME = 'circuit-breaker-v17-3-0';
+const CACHE_NAME = 'circuit-breaker-v17-4-0';
 const NETWORK_TIMEOUT_MS = 3500;
 
 // The page asks for ./js/x.js?v=<version> so a new index.html never runs with an
@@ -28,7 +28,53 @@ const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  // Painted art (js/art.js falls back to SVG if any of these is missing)
+  './assets/art/VEX_CAUTIOUS-calm.webp',
+  './assets/art/faces/VEX_CAUTIOUS-calm.webp',
+  './assets/art/VEX_CAUTIOUS-smirk.webp',
+  './assets/art/faces/VEX_CAUTIOUS-smirk.webp',
+  './assets/art/VEX_CAUTIOUS-hurt.webp',
+  './assets/art/faces/VEX_CAUTIOUS-hurt.webp',
+  './assets/art/VEX_GAMBLER-calm.webp',
+  './assets/art/faces/VEX_GAMBLER-calm.webp',
+  './assets/art/VEX_GAMBLER-smirk.webp',
+  './assets/art/faces/VEX_GAMBLER-smirk.webp',
+  './assets/art/VEX_GAMBLER-hurt.webp',
+  './assets/art/faces/VEX_GAMBLER-hurt.webp',
+  './assets/art/VEX_CALC-calm.webp',
+  './assets/art/faces/VEX_CALC-calm.webp',
+  './assets/art/VEX_CALC-smirk.webp',
+  './assets/art/faces/VEX_CALC-smirk.webp',
+  './assets/art/VEX_CALC-hurt.webp',
+  './assets/art/faces/VEX_CALC-hurt.webp',
+  './assets/art/MIRA-calm.webp',
+  './assets/art/faces/MIRA-calm.webp',
+  './assets/art/MIRA-smirk.webp',
+  './assets/art/faces/MIRA-smirk.webp',
+  './assets/art/MIRA-hurt.webp',
+  './assets/art/faces/MIRA-hurt.webp',
+  './assets/art/KNOX-calm.webp',
+  './assets/art/faces/KNOX-calm.webp',
+  './assets/art/KNOX-smirk.webp',
+  './assets/art/faces/KNOX-smirk.webp',
+  './assets/art/KNOX-hurt.webp',
+  './assets/art/faces/KNOX-hurt.webp',
+  './assets/art/ECHO-calm.webp',
+  './assets/art/faces/ECHO-calm.webp',
+  './assets/art/ECHO-smirk.webp',
+  './assets/art/faces/ECHO-smirk.webp',
+  './assets/art/ECHO-hurt.webp',
+  './assets/art/faces/ECHO-hurt.webp',
+  './assets/art/WARDEN.webp',
+  './assets/art/faces/WARDEN.webp',
+  './assets/art/MIMIC.webp',
+  './assets/art/faces/MIMIC.webp',
+  './assets/art/OVERSEER.webp',
+  './assets/art/faces/OVERSEER.webp',
+  './assets/art/arena.webp',
+  './assets/art/shotgun.webp',
+  './assets/art/rail.webp'
 ];
 
 function getScopePath() {
