@@ -75,6 +75,7 @@ const Tutorial = {
   },
   // Called by endMatch() in place of the receipt.
   finished(p1Win) {
+    Analytics.once('tutorial-done');
     this.markDone();
     const next = G.tutorialNext;
     phase = 'GAMEOVER'; clearInspectTimer(); clearScanHolo(); render();

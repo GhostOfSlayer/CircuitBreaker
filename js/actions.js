@@ -340,6 +340,7 @@ function rivalLastWord(p1Win) {
 }
 
 function endMatch(p1Win) {
+  if (!G.is2P && G.mode !== 'TUTORIAL') Analytics.once('first-duel', p1Win ? 'first-duel-win' : 'first-duel-lose');
   // Campaign: beating a duel or elite returns to the map; only the boss ends the run.
   if (G.mode === 'CAMPAIGN' && p1Win && !Campaign.isBossFight()) { Campaign.duelWon(); return; }
   if (Tutorial.active()) { Tutorial.finished(p1Win); return; }

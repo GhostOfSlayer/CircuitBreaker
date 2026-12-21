@@ -289,6 +289,7 @@ const Campaign = {
     const n = this.node(id);
     if (!r || !n || !this.available().some((x) => x.id === id)) return false;
     Audio.sfx('card');
+    Analytics.send(`campaign-floor-${n.floor + 1}`);
     if (n.type === 'BOSS') { this.openBossIntro(n); return true; }
     if (FIGHT_TYPES.includes(n.type)) { this.startFight(n); return true; }
     if (n.type === 'SHOP') this.openShop(n);
@@ -555,6 +556,7 @@ function refreshCampaignCard() {
 
 $('btnCampaign').addEventListener('click', () => {
   Audio.unlock();
+  Analytics.send('play');
   if (!Tutorial.firstRun('CAMPAIGN')) Campaign.launch();
 });
 $('btnMapMenu').addEventListener('click', () => {
