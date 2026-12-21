@@ -1,3 +1,19 @@
+# CHANGELOG — CIRCUIT BREAKER v17.8.0 (Play and Share)
+
+## One button to start
+- The home screen now leads with one big **PLAY** button (it opens the Campaign, or CONTINUE while a run is saved). The other modes sit under **OTHER MODES** and are smaller.
+
+## Link previews
+- Shared links now show a 1200x630 picture, a title and a short description in chat apps and social media (Open Graph and Twitter card tags, `og-image.jpg`). The tags point to `https://ghostofslayer.github.io/CircuitBreaker/`; change them in `index.html` if the game is hosted somewhere else.
+
+## Share
+- **SHARE TODAY'S DAILY** on the home screen, and **SHARE RESULT** on the result screen after a win or any Daily. It opens the phone's share sheet, or copies the text when the browser has none. The text holds only the public case code, the result, the rank and the game link.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-8-0`; assets `?v=17.8.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.7.1 (Original KNOX and ECHO)
 
 ## Rival paintings

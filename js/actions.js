@@ -358,7 +358,7 @@ function endMatch(p1Win) {
     $('recRank').textContent = '1v1';
     $('recMeta').textContent = `STAGE: ${STAGES[G.stage].label} · TOTAL P1 ${series.p1} – ${series.p2} P2${swapped1v1 ? ' (SWAPPED)' : ''}`;
     $('recRows').innerHTML = `<div class="rec-row"><span>Total Score</span><b>P1 ${series.p1} – ${series.p2} P2</b></div><div class="rec-row"><span>Rounds Played</span><b>${G.rounds}</b></div><div class="rec-row"><span>Decoy Baits</span><b>${G.bluffs}</b></div>`;
-    $('btnCopyRec').classList.add('hidden'); $('btnSwapSides').classList.remove('hidden'); $('btnRecAgain').textContent = 'REMATCH 1v1';
+    $('btnShareRec').classList.add('hidden'); $('btnCopyRec').classList.add('hidden'); $('btnSwapSides').classList.remove('hidden'); $('btnRecAgain').textContent = 'REMATCH 1v1';
   } else {
     stats.mem[G.oppDef.id] = p1Win ? 'win' : 'loss';
     recordResult(p1Win);
@@ -390,7 +390,7 @@ function endMatch(p1Win) {
     const crLbl = dailyAlreadyClaimed ? '0 CR (DAILY CLAIMED)' : `${earned} CR`;
     $('recRows').innerHTML = `<div class="rec-row"><span>Rounds Survived</span><b>${G.rounds}</b></div><div class="rec-row"><span>Live Hits Landed</span><b>${G.hits}</b></div><div class="rec-row"><span>Live Shells Ejected</span><b>${G.ejected}</b></div><div class="rec-row"><span>Bluffs Caught</span><b>${G.bluffs}</b></div><div class="rec-row"><span>Credits Earned</span><b>${crLbl}</b></div>` +
       (campaign ? `<div class="rec-row"><span>Floor Reached</span><b>${floorReached}/${CAMPAIGN_FLOORS}</b></div>` : '');
-    $('btnCopyRec').classList.remove('hidden'); $('btnSwapSides').classList.add('hidden'); $('btnRecAgain').textContent = campaign ? 'NEW CAMPAIGN' : 'PLAY AGAIN';
+    $('btnShareRec').classList.toggle('hidden', !(p1Win || G.mode === 'DAILY')); $('btnCopyRec').classList.remove('hidden'); $('btnSwapSides').classList.add('hidden'); $('btnRecAgain').textContent = campaign ? 'NEW CAMPAIGN' : 'PLAY AGAIN';
   }
   openModal('receiptModal');
 }
