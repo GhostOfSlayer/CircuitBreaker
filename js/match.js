@@ -412,7 +412,7 @@ function finishDeal(cards) {
   runEpoch++; tasks.length = 0;
   const list = cards || Array.from($('cardRow').children);
   list.forEach(c => c.classList.add('facedown')); Audio.sfx('flip');
-  schedule(pace(0.28), () => { list.forEach(c => c.classList.add('absorb')); Audio.sfx('rack'); });
+  schedule(pace(0.28), () => { list.forEach(c => c.classList.add('absorb')); Audio.sfx('reload'); });
   schedule(pace(0.54), () => {
     $('cardOverlay').classList.remove('open');
     if (G && G.is2P && G.pendingCurtainAfterDeal) {

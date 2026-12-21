@@ -1,3 +1,28 @@
+# CHANGELOG — CIRCUIT BREAKER v17.5.0 (Sound)
+
+Reworked sound effects for every key moment, and a simple way to swap in real recordings later.
+
+## Sounds
+- **Gunshot**: a sharp crack, a low boom and a rumbling tail. SURGE shots (2 damage) are heavier, with a second boom.
+- **Blank click**: two dry metal clicks, the hammer falling on nothing.
+- **Reload**: three shells clack into the gun, then the pump racks back and forward. Plays when the dealt shells are loaded (it used to be a single rack).
+- **Electric shock**: a surging 60 Hz buzz with arc crackles when the ARC RAIL jolts someone.
+- **Win**: a rising arpeggio that lands on a chord. **Lose**: a falling minor line into a low thud.
+
+## Mute
+- New **Sound ON/OFF** switch at the top of Settings, next to the ♪ button and the `M` key. All three are the same switch and it is saved with your settings.
+
+## Real audio files later
+- `SFX_FILES` at the top of `js/audio.js` lists each sound with `null` (synthesized). Put a file (e.g. CC0) in `assets/sfx/` and write its path there; that sound then plays the file. A missing or broken file falls back to the synthesized sound. Steps in `assets/sfx/README.md`.
+
+## Code
+- `js/audio.js`: `SFX_FILES`, `SFX_FILE_GAIN`, `Audio.loadFiles()`, `Audio.playFile()`, new `reload` sound. New `tests/audio.test.mjs` (+ `tests/fixtures/beep.wav`).
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-5-0`; assets `?v=17.5.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.4.0 (Painted)
 
 The rivals, bosses, room, shotgun and ARC RAIL are now painted art.

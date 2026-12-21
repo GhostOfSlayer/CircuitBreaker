@@ -2,11 +2,54 @@
 // Classic script: shares top-level names with the other js/ files (see js/README.md).
 'use strict';
 
+/* RECORDED SOUND FILES (optional)
+   Every sound is synthesized in code below. To use a real recording instead
+   (for example a CC0 file), put it in assets/sfx/ and write its path here.
+   A sound left at null, or whose file is missing or fails to load, keeps the
+   synthesized version, so the game never goes silent. See assets/sfx/README.md.
+   Any other Audio.sfx() key (e.g. 'item_scan', 'card') can be added the same way. */
+const SFX_FILES = {
+  live: null,      // gunshot (LIVE shell, 1 damage)
+  live2x: null,    // heavy gunshot (LIVE shell with SURGE, 2 damage)
+  blank: null,     // blank click (BLANK shell)
+  reload: null,    // shells loaded into the gun after the deal
+  overload: null,  // electric shock (the ARC RAIL jolts someone)
+  win: null,       // duel won
+  lose: null       // duel lost
+};
+// Loudness of recorded files relative to the synthesized sounds (1 = as recorded).
+const SFX_FILE_GAIN = 1.8;
+
 /* PROCEDURAL WEB AUDIO (unified single AudioContext, full mute compliance) */
 const Audio = {
   ctx: null, masterG: null, musicG: null, musicF: null, sfxG: null, ambG: null,
   timer: null, track: 'HOME', step: 0, nextNoteTime: 0,
   chargeOsc: null, chargeGain: null, lastTickTs: 0, noiseBuf: null,
+  buffers: {}, filesLoading: null,
+  // Fetches and decodes every file named in SFX_FILES. Failures are ignored:
+  // that sound keeps its synthesized version.
+  loadFiles() {
+    if (!this.ctx) return Promise.resolve();
+    const jobs = Object.entries(SFX_FILES).filter(([, url]) => url).map(([k, url]) =>
+      fetch(url)
+        .then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); })
+        .then((b) => new Promise((ok, fail) => this.ctx.decodeAudioData(b, ok, fail)))
+        .then((buf) => { this.buffers[k] = buf; })
+        .catch(() => { delete this.buffers[k]; })
+    );
+    this.filesLoading = Promise.all(jobs).then(() => {});
+    return this.filesLoading;
+  },
+  playFile(k, t) {
+    const buf = this.buffers[k];
+    if (!buf || !this.ctx) return false;
+    try {
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+      src.buffer = buf; g.gain.value = SFX_FILE_GAIN;
+      src.connect(g); g.connect(this.sfxG); src.start(t);
+      return true;
+    } catch { return false; }
+  },
   getNoiseBuf() {
     if (!this.ctx) return null;
     if (!this.noiseBuf) {
@@ -38,6 +81,7 @@ const Audio = {
         drone.connect(lp); lp.connect(this.ambG); drone.start();
         this.getNoiseBuf();
         this.applyVol(); this.play(this.track);
+        this.loadFiles();
       } else if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
@@ -160,19 +204,65 @@ const Audio = {
     this.lastTickTs = now;
     this.tone(pct <= 0.15 ? 1180 : 940, 0.05, 'square', 0.16, this.sfxG, this.ctx.currentTime);
   },
+  // Short random crackles: the sparks of an electric arc.
+  crackle(t, dur, count, gain) {
+    for (let i = 0; i < count; i++) {
+      const at = t + Math.random() * dur;
+      this.noiseAt(0.012 + Math.random() * 0.02, gain * (0.5 + Math.random() * 0.5), 2200 + Math.random() * 4200, 2.4, this.sfxG, at);
+    }
+  },
   sfx(k) {
     this.unlock(); if (!this.ctx || prefs.mute) return;
     const t = this.ctx.currentTime;
-    if (k === 'live') { this.noise(0.30, 0.92, 880, 0.8); this.tone(104, 0.26, 'sawtooth', 0.54, this.sfxG, t, 32); }
+    if (this.playFile(k, t)) return;
+    if (k === 'live') {
+      // Gunshot: a sharp crack, a low boom and a rumbling tail.
+      this.noiseAt(0.05, 1.0, 3200, 0.7, this.sfxG, t);
+      this.tone(150, 0.30, 'sine', 0.85, this.sfxG, t, 38);
+      this.tone(104, 0.24, 'sawtooth', 0.40, this.sfxG, t, 32);
+      this.noiseAt(0.42, 0.55, 520, 0.6, this.sfxG, t + 0.02);
+    }
     else if (k === 'live2x') {
-      this.noise(0.42, 1.0, 620, 0.6);
-      this.tone(92, 0.34, 'sawtooth', 0.68, this.sfxG, t, 26);
-      this.tone(52, 0.38, 'square', 0.42, this.sfxG, t + 0.02, 24);
-      this.noise(0.09, 0.32, 1400, 1.4);
+      // Heavy gunshot: the same, bigger, with a second boom.
+      this.noiseAt(0.07, 1.0, 2600, 0.6, this.sfxG, t);
+      this.tone(132, 0.40, 'sine', 1.0, this.sfxG, t, 30);
+      this.tone(92, 0.34, 'sawtooth', 0.62, this.sfxG, t, 26);
+      this.tone(52, 0.42, 'square', 0.40, this.sfxG, t + 0.02, 24);
+      this.noiseAt(0.60, 0.70, 420, 0.5, this.sfxG, t + 0.02);
+      this.noiseAt(0.09, 0.32, 1400, 1.4, this.sfxG, t + 0.05);
     }
     else if (k === 'blank') {
-      this.noise(0.022, 0.42, 3400, 2.8);
-      this.tone(420, 0.055, 'triangle', 0.24, this.sfxG, t, 180);
+      // Blank: the hammer falls on nothing. Two dry metal clicks.
+      this.noiseAt(0.018, 0.55, 4200, 3.2, this.sfxG, t);
+      this.tone(1900, 0.025, 'square', 0.12, this.sfxG, t, 1200);
+      this.noiseAt(0.014, 0.30, 2600, 3.0, this.sfxG, t + 0.045);
+      this.tone(420, 0.06, 'triangle', 0.20, this.sfxG, t + 0.045, 180);
+    }
+    else if (k === 'reload') {
+      // Reload: shells clack into the tube, then the pump racks back and forward.
+      for (let i = 0; i < 3; i++) {
+        this.noiseAt(0.03, 0.32, 2800, 2.4, this.sfxG, t + i * 0.09);
+        this.tone(700 - i * 40, 0.035, 'triangle', 0.12, this.sfxG, t + i * 0.09, 420);
+      }
+      this.noiseAt(0.09, 0.45, 1300, 1.2, this.sfxG, t + 0.32);
+      this.tone(230, 0.07, 'square', 0.22, this.sfxG, t + 0.32, 140);
+      this.noiseAt(0.07, 0.50, 1800, 1.4, this.sfxG, t + 0.45);
+      this.tone(300, 0.06, 'square', 0.24, this.sfxG, t + 0.45, 160);
+    }
+    else if (k === 'overload') {
+      // Electric shock: a 60 Hz mains buzz that surges, with arc crackles.
+      const o = this.ctx.createOscillator(), lfo = this.ctx.createOscillator(), lfoG = this.ctx.createGain(), g = this.ctx.createGain();
+      try {
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(60, t); o.frequency.linearRampToValueAtTime(120, t + 0.45);
+        lfo.type = 'square'; lfo.frequency.value = 23; lfoG.gain.value = 0.18;
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.34, t + 0.04);
+        g.gain.setValueAtTime(0.34, t + 0.38); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+        lfo.connect(lfoG); lfoG.connect(g.gain); o.connect(g); g.connect(this.sfxG);
+        o.start(t); lfo.start(t); o.stop(t + 0.62); lfo.stop(t + 0.62);
+      } catch {}
+      this.tone(920, 0.18, 'square', 0.18, this.sfxG, t + 0.02, 120);
+      this.noiseAt(0.10, 0.70, 3000, 1.0, this.sfxG, t);
+      this.crackle(t, 0.5, 14, 0.6);
     }
     else if (k === 'telegraph') {
       this.noise(0.04, 0.24, 2400, 2.2);
@@ -196,8 +286,19 @@ const Audio = {
     else if (k === 'chargeClick') { this.noise(0.018, 0.28, 3200, 3.0); this.tone(520, 0.03, 'square', 0.14, this.sfxG, t, 280); }
     else if (k === 'overload') { this.tone(180, 0.24, 'sawtooth', 0.42, this.sfxG, t, 760); this.tone(920, 0.18, 'square', 0.24, this.sfxG, t + 0.08, 120); this.noise(0.22, 0.45, 2200, 1.4); }
     else if (k === 'thunder') this.noise(0.85, 0.42, 190, 0.5);
-    else if (k === 'win') { this.tone(262, 0.2, 'triangle', 0.3, this.sfxG, t); this.tone(392, 0.32, 'triangle', 0.3, this.sfxG, t + 0.15); }
-    else if (k === 'lose') { this.tone(220, 0.22, 'sawtooth', 0.26, this.sfxG, t); this.tone(147, 0.34, 'sawtooth', 0.26, this.sfxG, t + 0.16); }
+    else if (k === 'win') {
+      // Win: a rising major arpeggio that lands on a held chord.
+      [262, 330, 392].forEach((f, i) => this.tone(f, 0.16, 'square', 0.16, this.sfxG, t + i * 0.1));
+      [523, 659, 784].forEach((f) => this.tone(f, 0.7, 'triangle', 0.20, this.sfxG, t + 0.3));
+      this.tone(131, 0.7, 'triangle', 0.26, this.sfxG, t + 0.3);
+    }
+    else if (k === 'lose') {
+      // Lose: a falling minor line into a low thud and a dying hum.
+      [392, 311, 262].forEach((f, i) => this.tone(f, 0.24, 'sawtooth', 0.20, this.sfxG, t + i * 0.18));
+      this.tone(196, 0.9, 'sawtooth', 0.22, this.sfxG, t + 0.54, 98);
+      this.tone(70, 0.5, 'sine', 0.6, this.sfxG, t + 0.54, 32);
+      this.noiseAt(0.3, 0.3, 300, 0.7, this.sfxG, t + 0.54);
+    }
     else this.tone(560, 0.04, 'triangle', 0.2, this.sfxG, t);
   }
 };
