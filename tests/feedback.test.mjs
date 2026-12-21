@@ -9,7 +9,8 @@ test('formReady(): only a Google Form formResponse address with two different en
   const r = await game(() => {
     const ok = { action: 'https://docs.google.com/forms/d/e/1FAIpQLSabc-_123/formResponse', comment: 'entry.111', details: 'entry.222' };
     return {
-      empty: Feedback.formReady(FEEDBACK_FORM) || Feedback.formReady({ action: '', comment: '', details: '' }),
+      shipped: Feedback.formReady(FEEDBACK_FORM),
+      empty: Feedback.formReady({ action: '', comment: '', details: '' }),
       ok: Feedback.formReady(ok),
       http: Feedback.formReady({ ...ok, action: 'http://docs.google.com/forms/d/e/x/formResponse' }),
       other: Feedback.formReady({ ...ok, action: 'https://evil.example/forms/d/e/x/formResponse' }),
@@ -18,7 +19,7 @@ test('formReady(): only a Google Form formResponse address with two different en
       same: Feedback.formReady({ ...ok, details: 'entry.111' })
     };
   });
-  assert.deepEqual(r, { empty: false, ok: true, http: false, other: false, viewform: false, badEntry: false, same: false });
+  assert.deepEqual(r, { shipped: true, empty: false, ok: true, http: false, other: false, viewform: false, badEntry: false, same: false });
 });
 
 test('device(): OS, browser and touch only, never the raw user agent', async () => {
@@ -47,6 +48,7 @@ test('errors are logged (last 10, short, saved) and show up in the report', asyn
 
 test('the sheet previews exactly what will be sent and carries the privacy line', async () => {
   const r = await game(() => {
+    Object.assign(FEEDBACK_FORM, { action: '', comment: '', details: '' });
     $('btnHomeFeedback').click();
     $('fbComment').value = 'Great game, the rail is confusing.';
     $('fbComment').dispatchEvent(new Event('input'));
@@ -94,6 +96,7 @@ test('with a form set the comment is POSTed in no-cors mode; a failure falls bac
 test('without a form the main button copies the report; an empty comment is refused', async () => {
   const r = await game(async () => {
     let copied = '';
+    Object.assign(FEEDBACK_FORM, { action: '', comment: '', details: '' });
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { copied = t; } }, configurable: true });
     $('btnHomeFeedback').click();
