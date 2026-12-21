@@ -1,3 +1,27 @@
+# CHANGELOG — CIRCUIT BREAKER v17.11.0 (Settings, save backup and Greek)
+
+## Settings
+- The Settings sheet is grouped: SOUND, PLAY, SAVE, ABOUT. Sound toggle and volumes, speed, haptics, **Reduced Motion**, button layout and tutorial replay are unchanged in behaviour.
+- Reduced Motion already started ON when the device asks for less motion (`prefers-reduced-motion`); a note under the switch now says so.
+- **Delete Progress** replaces the double-tap RESET DATA. It opens a clear confirmation sheet (KEEP MY PROGRESS / DELETE PROGRESS). It erases credits, wins, lore, perks, rival records and any Campaign run, and keeps your settings. The old save is kept as a backup first.
+
+## Save backup (Settings → Export / Import)
+- **Export**: DOWNLOAD FILE (`circuitbreaker-save-YYYY-MM-DD.json`, a few KB) or COPY TEXT.
+- **Import**: paste the text or choose the file. The file is checked first (right format, not from a newer game, numbers and lists of the right type, saved Campaign run valid, size limit, prototype keys dropped). A bad file shows a reason and **never touches** the current save.
+- Importing or deleting keeps the previous save in a backup slot (`cb_save_backup`); **RESTORE PREVIOUS SAVE** brings it back (and keeps the replaced save as the new backup, so it can be undone).
+- Only progress and settings go in the file. Nothing is sent anywhere.
+
+## Language (Greek / English)
+- First visit: Greek if the browser asks for Greek first, otherwise English. **Settings → Language (ΕΛ / EN)** switches at once and the choice is saved in `prefs.lang` (it is also kept by export/import). `<html lang>` follows it.
+- Translated: home and menus, Settings, backup and delete sheets, feedback sheet and its messages, tutorial (hints and end card), the field manual (item descriptions and the HOT RAIL note), match buttons and labels, item and rival-action toasts, share text, Supply Depot perk texts, update messages.
+- **Not translated (stays English):** rival dialogue, tells and aim lines, rival bios and the Rivals dossier, Lore logs, Campaign events, rewards, shop and MOD texts, the action log, and text drawn on the table canvas. Names of items, rivals and rules (SCAN, SURGE, HOT RAIL, VEX-9) stay as they are on purpose. Any text without a Greek entry falls back to English, so nothing breaks.
+- How it works: English is the source. `js/lang-el.js` holds the Greek (English text -> Greek); `js/i18n.js` swaps text that is in the page or that the game writes into it, and `t('English {0}', value)` covers text built in code. Adding a language later means one more dictionary file.
+
+## Compatibility
+- Saves unchanged (schema 14.3); `prefs.lang` is a new optional field that older versions ignore. Cache `circuit-breaker-v17-11-0`; assets `?v=17.11.0`. New files `js/backup.js`, `js/lang-el.js`, `js/i18n.js`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.10.0 (Feedback button)
 
 ## Feedback

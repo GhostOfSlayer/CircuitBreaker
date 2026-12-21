@@ -15,7 +15,7 @@ function useItem(idx) {
   if (it.type === 'PATCH' && me.hp >= cap) { toast(G.is2P ? 'Charges full.' : 'CELL caps at max-1 HP.', 'err'); return; }
   if (it.type === 'SPLICE' && G.chamber.length < 2) { toast('SPLICE needs 2 shells left.', 'err'); return; }
   if (it.type === 'SURGE' && (G.overclock || G.forcedOverclock)) { toast('SURGE 2x is already active.', 'err'); return; }
-  if (it.type === 'SURGE' && G.rail < surgeCost(G.turn)) { toast(`SURGE needs ${surgeCost(G.turn)} RAIL charge.`, 'err'); return; }
+  if (it.type === 'SURGE' && G.rail < surgeCost(G.turn)) { toast(t('SURGE needs {0} RAIL charge.', surgeCost(G.turn)), 'err'); return; }
   if (it.type === 'GROUND' && G.rail === 0) { toast('Rail is already empty.', 'err'); return; }
   if (it.type === 'SHUNT' && G.rail >= RAIL_MAX - 1) { toast('Rail is already hot.', 'err'); return; }
   if (it.type === 'FUSE' && me.fuse) { toast('FUSE is already armed.', 'err'); return; }
@@ -44,7 +44,7 @@ function useItem(idx) {
     $('holoTxt').textContent = `NEXT: ${shown}`;
     $('scanHolo').classList.add('open');
     scanHoloLeft = 1.6;
-    G.lastAction = `${who} USED SCAN`; toast(`SCAN: Next shell is ${shown}`, 'good');
+    G.lastAction = `${who} USED SCAN`; toast(t('SCAN: Next shell is {0}', shown), 'good');
     if (G.turn === 'P1' && hasMod('HUNTER') && !decoyHit && real === 'LIVE' && !G.huntUsed && !G.overclock && !G.forcedOverclock) {
       G.huntUsed = true; G.overclock = true;
       toast('HUNTER: LIVE marked — it deals 2 DMG.', 'good');
@@ -58,7 +58,7 @@ function useItem(idx) {
     syncIntelOnReveal(s, wasInv);
     G.invertedTop = false;
     G.p1Baited = false; G.p2Baited = false;
-    addCasing(s === 'LIVE', wasInv); G.lastAction = `${who} USED EJECT → ${s}`; toast(`EJECT: ${s}`, 'good');
+    addCasing(s === 'LIVE', wasInv); G.lastAction = `${who} USED EJECT → ${s}`; toast(t('EJECT: {0}', s), 'good');
     pushLog(`${who}: EJECT → ${s}`, s === 'LIVE' ? 'bad' : '');
     if (s === 'LIVE' && G.turn === 'P1' && hasMod('RECYCLER') && G.p1.items.length < 6) {
       const got = rollItem(G.p1);
@@ -86,13 +86,13 @@ function useItem(idx) {
       $('holoTxt').textContent = `NEXT: ${top}`;
       $('scanHolo').classList.add('open');
       scanHoloLeft = 1.6;
-      toast(`SPLICE EYE: next shell is ${top}`, 'good');
+      toast(t('SPLICE EYE: next shell is {0}', top), 'good');
       modFired('SPLICE_EYE', `top shell is ${top}.`);
     }
   } else if (it.type === 'SURGE') {
     const cost = surgeCost(G.turn);
     G.rail -= cost; G.overclock = true;
-    G.lastAction = `${who} USED SURGE (2x)`; Audio.sfx('item_saw'); toast(`SURGE: -${cost} RAIL, next LIVE = 2 DMG.`, 'good');
+    G.lastAction = `${who} USED SURGE (2x)`; Audio.sfx('item_saw'); toast(t('SURGE: -{0} RAIL, next LIVE = 2 DMG.', cost), 'good');
     pushLog(`${who}: SURGE (-${cost} RAIL, 2x)`, 'bad');
   } else if (it.type === 'GROUND') {
     const drained = G.rail;
@@ -105,7 +105,7 @@ function useItem(idx) {
     }
   } else if (it.type === 'SHUNT') {
     G.rail = Math.min(RAIL_MAX - 1, G.rail + SHUNT_GAIN);
-    G.lastAction = `${who} USED SHUNT`; Audio.sfx('item_steal'); toast(`SHUNT: Rail pushed to ${G.rail}/${RAIL_MAX}.`, 'good');
+    G.lastAction = `${who} USED SHUNT`; Audio.sfx('item_steal'); toast(t('SHUNT: Rail pushed to {0}/{1}.', G.rail, RAIL_MAX), 'good');
     pushLog(`${who}: SHUNT (RAIL ${G.rail}/${RAIL_MAX})`, 'bad');
   } else if (it.type === 'FUSE') {
     me.fuse = true;
@@ -150,7 +150,7 @@ function passTurnAndReload(shooter, keptSelfBlank = false) {
     if (G.is2P && nextSide.jammed) {
       nextSide.jammed = false; nextSide.lastJammed = true;
       const skippedSeat = next === 'P1' ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
-      toast(`${skippedSeat} JAMMED — KEEP TURN`, 'good'); pushLog(`${skippedSeat} jammed — turn held.`, 'good');
+      toast(t('{0} JAMMED — KEEP TURN', skippedSeat), 'good'); pushLog(`${skippedSeat} jammed — turn held.`, 'good');
     } else {
       G.turn = next;
       if (G.is2P) G.pendingCurtainAfterDeal = true;
@@ -314,7 +314,7 @@ function fire(target, fromAI = false) {
         if (G.is2P && nextSide.jammed) {
           nextSide.jammed = false; nextSide.lastJammed = true;
           const skippedSeat = next === 'P1' ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
-          toast(`${skippedSeat} JAMMED — KEEP TURN`, 'good'); pushLog(`${skippedSeat} jammed — turn held.`, 'good');
+          toast(t('{0} JAMMED — KEEP TURN', skippedSeat), 'good'); pushLog(`${skippedSeat} jammed — turn held.`, 'good');
         } else {
           G.turn = next;
           if (G.is2P) { show1v1Curtain(); return; }
@@ -355,7 +355,7 @@ function endMatch(p1Win) {
     const winnerSeat = p1Win ? (swapped1v1 ? 'P2' : 'P1') : (swapped1v1 ? 'P1' : 'P2');
     if (winnerSeat === 'P1') series.p1++; else series.p2++;
     $('recStamp').textContent = winnerSeat === 'P1' ? 'PLAYER 1 WINS' : 'PLAYER 2 WINS';
-    $('recStamp').className = 'stamp' + (winnerSeat === 'P1' ? '' : ' lost');
+    $('recStamp').className = 'stamp' + (winnerSeat === 'P1' ? '' : ' lost'); $('recStamp').dataset.won = winnerSeat === 'P1' ? '1' : '';
     $('recRank').textContent = '1v1';
     $('recMeta').textContent = `STAGE: ${STAGES[G.stage].label} · TOTAL P1 ${series.p1} – ${series.p2} P2${swapped1v1 ? ' (SWAPPED)' : ''}`;
     $('recRows').innerHTML = `<div class="rec-row"><span>Total Score</span><b>P1 ${series.p1} – ${series.p2} P2</b></div><div class="rec-row"><span>Rounds Played</span><b>${G.rounds}</b></div><div class="rec-row"><span>Decoy Baits</span><b>${G.bluffs}</b></div>`;
@@ -385,7 +385,7 @@ function endMatch(p1Win) {
     const score = p1Win ? (G.p1.hp * 2 + G.bluffs * 2) : 0;
     const rank = !p1Win ? 'C' : (score >= 8 ? 'S' : (score >= 6 ? 'A' : 'B'));
     $('recStamp').textContent = p1Win ? 'CASE CLOSED // VICTORY' : 'TERMINATED // SIGNAL LOST';
-    $('recStamp').className = 'stamp' + (p1Win ? '' : ' lost');
+    $('recStamp').className = 'stamp' + (p1Win ? '' : ' lost'); $('recStamp').dataset.won = p1Win ? '1' : '';
     $('recRank').textContent = rank;
     $('recMeta').textContent = `${G.caseCode || G.mode} · STAGE: ${STAGES[G.stage].label} · ${G.oppDef.name}`;
     const crLbl = dailyAlreadyClaimed ? '0 CR (DAILY CLAIMED)' : `${earned} CR`;

@@ -27,8 +27,8 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v17.10.0 — First Round</title>
-<link rel="stylesheet" href="./css/style.css?v=17.10.0" />
+<title>CIRCUIT BREAKER v17.11.0 — First Round</title>
+<link rel="stylesheet" href="./css/style.css?v=17.11.0" />
 </head>
 <body>
 <div class="grain"></div>
@@ -44,7 +44,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v17.10.0 · FIRST ROUND</span>
+              <span class="badge">v17.11.0 · FIRST ROUND</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -299,20 +299,61 @@
 <div class="overlay" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="modal">
     <div class="m-head"><span class="m-title" id="setTitle">SETTINGS</span><button class="ico-btn" type="button" id="btnSetClose" aria-label="Close">✕</button></div>
+    <div class="set-sec">LANGUAGE</div>
+    <div class="set-row"><span>Language</span><span class="chip-row" role="group" aria-label="Language"><button class="chip" type="button" id="btnLangEl" lang="el">ΕΛ</button><button class="chip" type="button" id="btnLangEn" lang="en">EN</button></span></div>
+    <div class="set-sec">SOUND</div>
     <div class="set-row"><span>Sound</span><button class="chip on" type="button" id="btnSound" aria-label="Sound on or off">ON</button></div>
     <div class="set-row"><label for="rngMaster">Master Volume</label><input type="range" min="0" max="1" step="0.05" id="rngMaster" aria-label="Master Volume" /></div>
     <div class="set-row"><label for="rngMusic">Music Volume</label><input type="range" min="0" max="1" step="0.05" id="rngMusic" aria-label="Music Volume" /></div>
     <div class="set-row"><label for="rngSfx">SFX Volume</label><input type="range" min="0" max="1" step="0.05" id="rngSfx" aria-label="SFX Volume" /></div>
     <div class="set-row"><label for="rngAmb">Ambience Drone</label><input type="range" min="0" max="1" step="0.05" id="rngAmb" aria-label="Ambience Drone" /></div>
+    <div class="set-sec">GAMEPLAY</div>
     <div class="set-row"><span>Speed</span><button class="chip on" type="button" id="btnSpeed">1x</button></div>
     <div class="set-row"><span>Haptics</span><button class="chip on" type="button" id="btnHaptics">ON</button></div>
-    <div class="set-row"><span>Reduced Motion</span><button class="chip" type="button" id="btnMotion">OFF</button></div>
+    <div class="set-row"><span>Reduced Motion</span><button class="chip" type="button" id="btnMotion" aria-describedby="motionNote">OFF</button></div>
+    <div class="set-note" id="motionNote">Starts ON if your device asks for less motion. Stops shaking, flicker and pulsing.</div>
     <div class="set-row"><span>Button Layout</span><button class="chip on" type="button" id="btnHand">Right-Handed</button></div>
     <div class="set-row"><span>Tutorial</span><button class="chip on" type="button" id="btnTutReplay" aria-label="Replay the tutorial">REPLAY</button></div>
+    <div class="set-sec">SAVE</div>
+    <div class="set-row"><span>Backup</span><button class="chip amber on" type="button" id="btnSetBackup" aria-haspopup="dialog" aria-controls="bkModal">EXPORT / IMPORT</button></div>
+    <div class="set-row"><span>Delete Progress</span><button class="chip rose-btn" type="button" id="btnResetData" aria-haspopup="dialog" aria-controls="delModal">DELETE…</button></div>
+    <div class="set-sec">ABOUT</div>
     <div class="set-row"><span>Privacy</span><span id="privacyNote" style="font-size:11px;line-height:1.35;color:var(--muted);text-align:right;max-width:62%;">Anonymous counts only (opens, play, shares). No cookies, no personal data, nothing from your save. Skipped offline or with Do Not Track.</span></div>
     <div class="set-row"><span>Feedback</span><button class="chip amber on" type="button" id="btnSetFeedback" aria-haspopup="dialog" aria-controls="fbModal">SEND FEEDBACK</button></div>
     <div class="set-row"><span>Offline Cache</span><button class="chip amber on" type="button" id="btnUpdateSW">CHECK UPDATE</button></div>
-    <div class="set-row"><span>Save Data</span><button class="chip rose-btn" type="button" id="btnResetData">RESET DATA</button></div>
+  </div>
+</div>
+
+<!-- BACKUP MODAL -->
+<div class="overlay" id="bkModal" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="bkTitle">SAVE BACKUP</span><button class="ico-btn" type="button" id="btnBkClose" aria-label="Close">✕</button></div>
+    <div class="set-note">Export keeps your progress and settings in a small file. Import brings it back, for example on a new phone. A broken file is refused and never touches your current save.</div>
+    <div class="row2">
+      <button class="btn-main cyan" type="button" id="bkDownload">DOWNLOAD FILE</button>
+      <button class="btn-main" type="button" id="bkCopy">COPY TEXT</button>
+    </div>
+    <label class="drawer-lbl" for="bkText">IMPORT: PASTE SAVE TEXT OR CHOOSE A FILE</label>
+    <textarea id="bkText" class="fb-text" rows="3" placeholder='{"format":"circuitbreaker-save", …}' spellcheck="false" autocomplete="off"></textarea>
+    <div class="row2">
+      <button class="btn-main" type="button" id="bkImportText">IMPORT TEXT</button>
+      <label class="btn-main bk-file" for="bkFile">CHOOSE FILE<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden /></label>
+    </div>
+    <div class="set-note">Importing replaces your current progress. Your old save is kept as a backup first.</div>
+    <button class="btn-main" type="button" id="bkRestore">RESTORE PREVIOUS SAVE</button>
+    <div id="bkStatus" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- DELETE PROGRESS CONFIRMATION -->
+<div class="overlay" id="delModal" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" aria-describedby="delText">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="delTitle">DELETE PROGRESS?</span></div>
+    <div class="set-note" id="delText">This erases your credits, wins, lore, perks, rival records and any Campaign run on this device. Your settings stay. A backup of the old save is kept, and you can bring it back from Settings → Export / Import → Restore previous save.</div>
+    <div class="row2">
+      <button class="btn-main" type="button" id="btnDelCancel">KEEP MY PROGRESS</button>
+      <button class="btn-main rose" type="button" id="btnDelConfirm">DELETE PROGRESS</button>
+    </div>
   </div>
 </div>
 
@@ -337,7 +378,7 @@
   <div class="modal">
     <div class="m-head"><span class="m-title" id="helpTitle">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
     <div id="helpBody" style="font-size:11px;line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
-    <div style="font-size:11px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
+    <div id="helpRail" data-i18n-html="helpRail" style="font-size:11px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
       <b>HOT RAIL:</b> the <b>ARC RAIL</b> is shared. Every BLANK fired, at anyone, adds +1. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1)</b> and it resets, so at <b>3/4</b> any blank burns its shooter. <b>GROUND</b> drains it, <b>SURGE</b> spends 2 for a 2 DMG shot, <b>SHUNT</b> heats it to 3/4 for your rival, <b>FUSE</b> eats one jolt. Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>SURGE</b> glows crimson/amber · max 2 DMG per shot · Risk CR pays only on unscanned self-blanks.
     </div>
     <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
@@ -465,20 +506,23 @@
   </div>
 </div>
 
-<script src="./js/core.js?v=17.10.0"></script>
-<script src="./js/feedback.js?v=17.10.0"></script>
-<script src="./js/analytics.js?v=17.10.0"></script>
-<script src="./js/data.js?v=17.10.0"></script>
-<script src="./js/characters.js?v=17.10.0"></script>
-<script src="./js/art.js?v=17.10.0"></script>
-<script src="./js/audio.js?v=17.10.0"></script>
-<script src="./js/arena.js?v=17.10.0"></script>
-<script src="./js/match.js?v=17.10.0"></script>
-<script src="./js/ai.js?v=17.10.0"></script>
-<script src="./js/actions.js?v=17.10.0"></script>
-<script src="./js/ui.js?v=17.10.0"></script>
-<script src="./js/campaign.js?v=17.10.0"></script>
-<script src="./js/tutorial.js?v=17.10.0"></script>
-<script src="./js/main.js?v=17.10.0"></script>
+<script src="./js/core.js?v=17.11.0"></script>
+<script src="./js/feedback.js?v=17.11.0"></script>
+<script src="./js/backup.js?v=17.11.0"></script>
+<script src="./js/analytics.js?v=17.11.0"></script>
+<script src="./js/data.js?v=17.11.0"></script>
+<script src="./js/lang-el.js?v=17.11.0"></script>
+<script src="./js/i18n.js?v=17.11.0"></script>
+<script src="./js/characters.js?v=17.11.0"></script>
+<script src="./js/art.js?v=17.11.0"></script>
+<script src="./js/audio.js?v=17.11.0"></script>
+<script src="./js/arena.js?v=17.11.0"></script>
+<script src="./js/match.js?v=17.11.0"></script>
+<script src="./js/ai.js?v=17.11.0"></script>
+<script src="./js/actions.js?v=17.11.0"></script>
+<script src="./js/ui.js?v=17.11.0"></script>
+<script src="./js/campaign.js?v=17.11.0"></script>
+<script src="./js/tutorial.js?v=17.11.0"></script>
+<script src="./js/main.js?v=17.11.0"></script>
 </body>
 </html>

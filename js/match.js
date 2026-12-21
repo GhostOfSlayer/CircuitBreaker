@@ -9,7 +9,7 @@ let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1
 let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
 let toastLeft = 0, scanHoloLeft = 0, bannerLeft = 0, flashHitLeft = 0, copyBtnTimer = null, hitStop = 0;
 let lastModalFocus = null;
-let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0, resetArmedTimer = null;
+let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0;
 
 function getFocusable(root) {
   return Array.from(root.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
@@ -527,7 +527,7 @@ function beginTurn(keptTurn = false) {
   if (me.jammed) {
     me.jammed = false; me.lastJammed = true;
     const whoName = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : G.oppDef.name);
-    toast(`${whoName} JAMMED — SKIPPED`, 'good');
+    toast(t('{0} JAMMED — SKIPPED', whoName), 'good');
     pushLog(`${whoName} skipped turn (JAM).`, 'good');
     G.turn = G.turn === 'P1' ? 'P2' : 'P1';
     effectiveKept = false;

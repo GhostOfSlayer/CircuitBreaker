@@ -95,11 +95,11 @@ function render() {
       b.innerHTML = `<span class="it-key">${i + 1}</span>${it.locked ? '<span class="it-lock">🔒</span>' : ''}${mod ? '<span class="it-mod" aria-hidden="true">★</span>' : ''}${itemSVG(it.type)}<span class="it-nm">${ITEM_LBL[it.type]}</span><span class="it-sub">${ITEM_SUB[it.type]}</span>`;
       let activePid = null;
       let held = false;
-      b.addEventListener('contextmenu', (e) => { e.preventDefault(); toast(ITEM_DESC[it.type] + (mod ? ` ★ ${mod.name}: ${mod.desc}` : ''), 'good'); });
+      b.addEventListener('contextmenu', (e) => { e.preventDefault(); toast(t(ITEM_DESC[it.type]) + (mod ? ` ★ ${mod.name}: ${mod.desc}` : ''), 'good'); });
       b.addEventListener('pointerdown', (e) => {
         if (e.button === 2) return;
         activePid = e.pointerId; held = false; clearInspectTimer();
-        inspectTimer = setTimeout(() => { held = true; vibrate(12); toast(ITEM_DESC[it.type] + (mod ? ` ★ ${mod.name}: ${mod.desc}` : ''), 'good'); }, 450);
+        inspectTimer = setTimeout(() => { held = true; vibrate(12); toast(t(ITEM_DESC[it.type]) + (mod ? ` ★ ${mod.name}: ${mod.desc}` : ''), 'good'); }, 450);
       });
       b.addEventListener('pointerup', (e) => { if (e.pointerId === activePid) clearInspectTimer(); });
       b.addEventListener('pointercancel', (e) => { if (e.pointerId === activePid) { activePid = null; clearInspectTimer(); } });
@@ -123,7 +123,7 @@ function render() {
   const lowHpEl = $('lowHpFx');
   const showLowHp = Boolean(phase !== 'HOME' && phase !== 'GAMEOVER' && me.hp === 1 && !(G.is2P && (phase === 'CURTAIN' || hide1v1Hand)));
   if (lowHpEl) { lowHpEl.classList.toggle('on', showLowHp); lowHpEl.classList.toggle('still', showLowHp && prefs.reducedMotion); }
-  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : `SHOOT ${seatThem}`;
+  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t('SHOOT {0}', seatThem);
   $('subOpp').textContent = joltNext ? `BLANK = JOLT YOU ⚡` : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'LIVE = 1 DMG');
   $('subSelf').textContent = joltNext ? 'BLANK = JOLT + KEEP ⚡' : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'BLANK = KEEP TURN');
   Tutorial.sync();
@@ -342,13 +342,13 @@ function shareUrl() {
   return FALLBACK_GAME_URL;
 }
 function dailyShareText() {
-  return `CIRCUIT BREAKER · ${dailyInfo().code}\nSame case for everyone today. Can you beat it?\n${shareUrl()}`;
+  return `CIRCUIT BREAKER · ${dailyInfo().code}\n${t('Same case for everyone today. Can you beat it?')}\n${shareUrl()}`;
 }
 function resultShareText() {
-  const won = /VICTORY/.test($('recStamp').textContent);
+  const won = Boolean($('recStamp').dataset.won);
   const head = (G && G.caseCode) || `CIRCUIT BREAKER · ${G ? G.mode : ''}`;
   const rank = $('recRank').textContent;
-  const line = won ? `Case closed. Rank ${rank}.` : 'Signal lost. Your turn to try.';
+  const line = won ? t('Case closed. Rank {0}.', rank) : t('Signal lost. Your turn to try.');
   return `${head}\n${line}\n${shareUrl()}`;
 }
 let shareBtnTimers = {};
@@ -373,7 +373,7 @@ $('btnShareDaily').addEventListener('click', () => shareText(dailyShareText(), $
 $('btnShareRec').addEventListener('click', () => shareText(resultShareText(), $('btnShareRec'), 'SHARE RESULT'));
 
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);
@@ -396,24 +396,6 @@ $('btnHaptics').addEventListener('click', () => { prefs.haptics = !prefs.haptics
 $('btnMotion').addEventListener('click', () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); });
 $('btnHand').addEventListener('click', () => { prefs.hand = prefs.hand === 'R' ? 'L' : 'R'; savePrefs(); syncPrefs(); });
 $('btnModeToggle').addEventListener('click', () => { prefs.trigger = prefs.trigger === 'hold' ? 'tap' : 'hold'; savePrefs(); syncPrefs(); });
-$('btnResetData').addEventListener('click', () => {
-  const b = $('btnResetData');
-  if (!b.classList.contains('armed')) {
-    b.classList.add('armed'); b.textContent = 'TAP TO CONFIRM';
-    if (resetArmedTimer) clearTimeout(resetArmedTimer);
-    resetArmedTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'RESET DATA'; resetArmedTimer = null; }, 3500);
-    return;
-  }
-  if (resetArmedTimer) { clearTimeout(resetArmedTimer); resetArmedTimer = null; }
-  b.classList.remove('armed'); b.textContent = 'RESET DATA';
-  try { [STORAGE_KEY, ...LEGACY_KEYS, 'cb13_prefs', 'cb13_stats'].forEach(k => localStorage.removeItem(k)); } catch {}
-  prefs = makeDefaultPrefs();
-  stats = makeDefaultStats();
-  savePrefs(); saveStats();
-  Audio.applyVol(); syncPrefs();
-  closeModal('setModal'); goHome();
-  toast('All local save data reset.', 'good');
-});
 $('btnUpdateSW').addEventListener('click', async () => {
   const b = $('btnUpdateSW');
   if (updateBtnTimer) { clearTimeout(updateBtnTimer); updateBtnTimer = null; }
