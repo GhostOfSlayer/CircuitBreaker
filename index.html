@@ -11,8 +11,8 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v17.6.1 — Tells</title>
-<link rel="stylesheet" href="./css/style.css?v=17.6.1" />
+<title>CIRCUIT BREAKER v17.7.0 — First Round</title>
+<link rel="stylesheet" href="./css/style.css?v=17.7.0" />
 </head>
 <body>
 <div class="grain"></div>
@@ -28,7 +28,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v17.6.1 · TELLS</span>
+              <span class="badge">v17.7.0 · FIRST ROUND</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -171,6 +171,14 @@
       </section>
 
       <section class="console" id="consolePanel">
+        <!-- Guided first round: one hint at a time (js/tutorial.js) -->
+        <div class="tut-hint hidden" id="tutHint">
+          <div class="tut-copy" aria-live="polite"><b class="tut-title" id="tutHintTitle"></b><span id="tutHintText"></span></div>
+          <div class="tut-btns">
+            <button class="tut-btn" type="button" id="btnTutSkip" aria-label="Skip tutorial">SKIP</button>
+            <button class="tut-btn ok hidden" type="button" id="btnTutOk">GOT IT</button>
+          </div>
+        </div>
         <div class="turn-pill-row">
           <span class="turn-banner" id="turnBadge" aria-live="polite">⚠ YOUR TURN ⚠</span>
           <button class="mode-mini" type="button" id="btnModeToggle" aria-label="Toggle hold or tap firing">HOLD</button>
@@ -275,6 +283,7 @@
     <div class="set-row"><span>Haptics</span><button class="chip on" type="button" id="btnHaptics">ON</button></div>
     <div class="set-row"><span>Reduced Motion</span><button class="chip" type="button" id="btnMotion">OFF</button></div>
     <div class="set-row"><span>Button Layout</span><button class="chip on" type="button" id="btnHand">Right-Handed</button></div>
+    <div class="set-row"><span>Tutorial</span><button class="chip on" type="button" id="btnTutReplay" aria-label="Replay the tutorial">REPLAY</button></div>
     <div class="set-row"><span>Offline Cache</span><button class="chip amber on" type="button" id="btnUpdateSW">CHECK UPDATE</button></div>
     <div class="set-row"><span>Save Data</span><button class="chip rose-btn" type="button" id="btnResetData">RESET DATA</button></div>
   </div>
@@ -347,18 +356,6 @@
   </div>
 </div>
 
-<!-- FIRST-RUN TUTORIAL MODAL -->
-<div class="overlay" id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="tutTitle">QUICK BRIEFING · 1/3</span><button class="ico-btn" type="button" id="btnTutSkipX" aria-label="Skip tutorial">✕</button></div>
-    <div id="tutBody" style="font-size:11px;line-height:1.48;color:var(--text);padding:8px;border:1px solid var(--border);border-radius:6px;background:rgba(12,9,20,0.88);"></div>
-    <div class="row2">
-      <button class="btn-main" type="button" id="btnTutSkip">SKIP</button>
-      <button class="btn-main cyan" type="button" id="btnTutNext">NEXT</button>
-    </div>
-  </div>
-</div>
-
 <!-- 1v1 SETUP MODAL -->
 <div class="overlay" id="p2Modal" role="dialog" aria-modal="true" aria-labelledby="p2ModalTitle">
   <div class="modal">
@@ -424,17 +421,18 @@
   </div>
 </div>
 
-<script src="./js/core.js?v=17.6.1"></script>
-<script src="./js/data.js?v=17.6.1"></script>
-<script src="./js/characters.js?v=17.6.1"></script>
-<script src="./js/art.js?v=17.6.1"></script>
-<script src="./js/audio.js?v=17.6.1"></script>
-<script src="./js/arena.js?v=17.6.1"></script>
-<script src="./js/match.js?v=17.6.1"></script>
-<script src="./js/ai.js?v=17.6.1"></script>
-<script src="./js/actions.js?v=17.6.1"></script>
-<script src="./js/ui.js?v=17.6.1"></script>
-<script src="./js/campaign.js?v=17.6.1"></script>
-<script src="./js/main.js?v=17.6.1"></script>
+<script src="./js/core.js?v=17.7.0"></script>
+<script src="./js/data.js?v=17.7.0"></script>
+<script src="./js/characters.js?v=17.7.0"></script>
+<script src="./js/art.js?v=17.7.0"></script>
+<script src="./js/audio.js?v=17.7.0"></script>
+<script src="./js/arena.js?v=17.7.0"></script>
+<script src="./js/match.js?v=17.7.0"></script>
+<script src="./js/ai.js?v=17.7.0"></script>
+<script src="./js/actions.js?v=17.7.0"></script>
+<script src="./js/ui.js?v=17.7.0"></script>
+<script src="./js/campaign.js?v=17.7.0"></script>
+<script src="./js/tutorial.js?v=17.7.0"></script>
+<script src="./js/main.js?v=17.7.0"></script>
 </body>
 </html>

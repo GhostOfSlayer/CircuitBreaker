@@ -667,3 +667,29 @@ button:disabled, [aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; po
 .boss-art .art-img { object-fit: contain; object-position: 50% 100%; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 .boss-art.art-off { display: none; }
 @media (prefers-reduced-motion: reduce) { .art-wrap > .art-img { transition: none; } }
+
+/* GUIDED FIRST ROUND: hint box on top of the console, so it never covers the table. */
+.tut-hint {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 88px; flex-shrink: 0;
+  padding: 8px 10px; border-radius: 8px; border: 1px solid var(--amber); background: rgba(52,34,14,0.92);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.35; color: var(--text); transition: opacity 0.15s ease;
+}
+.tut-hint.wait { opacity: 0.45; }
+.tut-hint b { color: #ffe2a3; }
+.tut-title { display: block; font-size: 11px; font-weight: 900; letter-spacing: 0.12em; }
+.tut-hint .tut-title { color: var(--amber); }
+.tut-btns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.tut-btn {
+  min-width: 58px; min-height: 32px; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+  border: 1px solid var(--border-hi); color: var(--muted); background: rgba(12,9,20,0.7);
+}
+.tut-btn.ok { border-color: var(--amber); color: #1a1206; background: var(--amber); }
+.tut-off { opacity: 0.3; }
+.tut-focus { outline: 2px solid var(--amber); outline-offset: 2px; animation: softPulse 1.3s ease-in-out infinite; }
+@media (max-width: 480px) { .tut-hint { min-height: 106px; } } /* room for four lines, so the table never moves */
+@media (min-width: 1100px) and (min-height: 600px) { .tut-hint { min-height: 128px; font-size: 14px; } }
+@media (max-height: 500px) and (max-width: 899px) {
+  .tut-hint { min-height: 60px; padding: 4px 8px; font-size: 12px; } .tut-btns { flex-direction: row; }
+  .tut-hint:not(.hidden) ~ .turn-pill-row, .tut-hint:not(.hidden) ~ .toast { display: none; } /* no room for both on a phone held sideways */
+}
+@media (prefers-reduced-motion: reduce) { .tut-focus { animation: none; } }

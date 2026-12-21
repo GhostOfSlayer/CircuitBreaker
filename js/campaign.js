@@ -555,8 +555,7 @@ function refreshCampaignCard() {
 
 $('btnCampaign').addEventListener('click', () => {
   Audio.unlock();
-  if (!stats.tutorialDone) { tutStep = 0; tutPendingSolo = 'CAMPAIGN'; renderTut(); openModal('tutorialModal'); return; }
-  Campaign.launch();
+  if (!Tutorial.firstRun('CAMPAIGN')) Campaign.launch();
 });
 $('btnMapMenu').addEventListener('click', () => {
   showChoice({

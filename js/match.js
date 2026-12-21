@@ -9,7 +9,7 @@ let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1
 let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
 let toastLeft = 0, scanHoloLeft = 0, bannerLeft = 0, flashHitLeft = 0, copyBtnTimer = null, hitStop = 0;
 let lastModalFocus = null;
-let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0, resetArmedTimer = null, tutStep = 0, tutPendingSolo = false;
+let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0, resetArmedTimer = null;
 
 function getFocusable(root) {
   return Array.from(root.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
@@ -94,7 +94,7 @@ function resetMatchState() {
   casings.length = 0; ejectArcs.length = 0; particles.length = 0; hitStop = 0; turnTimer = 0; turnMax = 0;
   gun.angle = AIM_REST; gun.targetAngle = AIM_REST; gun.recoil = 0; gun.flash = 0;
   G = null;
-  updateTimerUI();
+  updateTimerUI(); Tutorial.sync();
 }
 
 function dailyInfo() {
@@ -166,6 +166,7 @@ function showScreen(id) {
   resizeAll();
 }
 function goHome() {
+  if (Tutorial.active()) Tutorial.markDone(); // leaving it counts as skipping it
   resetMatchState(); swapped1v1 = false; phase = 'HOME';
   $('railMode').textContent = 'MODE: MENU · Select a contract to begin.';
   showScreen('homeScreen'); refreshHome(); Audio.play('HOME');
@@ -216,6 +217,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     turnGraceUsed: 0,
     pendingCurtainAfterDeal: false,
     campaignNode: cfg.campaignNode || null,
+    script: cfg.script || null, tutorialNext: cfg.tutorialNext || null, railExplained: false,
     boss: boss ? boss.id : null, bossArmor: 0, lastP1Shot: null, rivalRead: null, readThisLoad: false,
     mods: !cfg.is2P && Array.isArray(cfg.mods) ? cfg.mods.filter((m) => MODS[m]) : [], huntUsed: false,
     p1: { hp: p1Hp, maxHp: p1Max, items: carriedItems, fuse: false, jammed: false, lastJammed: false },
@@ -251,6 +253,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
   }
   // A campaign duel cannot be restarted (that would undo a loss); exit keeps the run.
   $('btnRestart').classList.toggle('hidden', cfg.mode === 'CAMPAIGN');
+  Tutorial.sync(); // before the canvas is measured: the hint box takes room from the arena
   showScreen('gameScreen'); Audio.play(G.stage); drawFace('idle'); dealRound();
 }
 
@@ -356,14 +359,20 @@ function dealRound() {
   gun.targetAngle = AIM_REST;
 
   const cRng = G.chamberRng;
-  const count = 3 + Math.floor(cRng() * 4);
-  const arr = ['LIVE', 'BLANK'];
-  while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
-  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(cRng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  // The tutorial fixes the shells and trays of its first load.
+  const scripted = Boolean(G.script && G.rounds === 1);
+  let arr;
+  if (scripted) arr = G.script.chamber.slice();
+  else {
+    const count = 3 + Math.floor(cRng() * 4);
+    arr = ['LIVE', 'BLANK'];
+    while (arr.length < count) arr.push(cRng() < 0.5 ? 'LIVE' : 'BLANK');
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(cRng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  }
   G.chamber = arr; G.overclock = false; G.huntUsed = false;
   applyBossReload();
 
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 2 && !scripted; i++) {
     if (G.p1.items.length < 6) G.p1.items.push({ type: rollItem(G.p1), locked: false });
     if (G.p2.items.length < 6) G.p2.items.push({ type: rollItem(G.p2), locked: false });
   }
@@ -392,12 +401,18 @@ function dealRound() {
 
   $('cardTitle').textContent = blind
     ? `BLIND MANIFEST — ${arr.length} SHELLS LOADED`
-    : (G.is2P ? 'SHARED CHAMBER MANIFEST' : `ROUND ${G.rounds} MANIFEST`);
+    : (G.is2P ? 'SHARED MANIFEST · SHUFFLED' : `ROUND ${G.rounds} MANIFEST · SHUFFLED`);
   $('btnSkipCards').textContent = G.is2P ? 'BOTH READY — TAP TO LOAD' : 'TAP TO LOAD';
   const row = $('cardRow'); row.innerHTML = '';
   const back = cardBackSVG(G.stage);
 
-  const cards = arr.map((s, idx) => {
+  // The cards tell how many of each shell went in, never the firing order: they are laid out
+  // in an order of their own (sorted in the tutorial). fxRng, so seeded chambers stay the same.
+  const layout = arr.map((_, idx) => idx);
+  if (scripted) layout.sort((a, b) => (arr[a] < arr[b] ? 1 : arr[a] > arr[b] ? -1 : 0));
+  else for (let i = layout.length - 1; i > 0; i--) { const j = Math.floor(G.fxRng() * (i + 1)); [layout[i], layout[j]] = [layout[j], layout[i]]; }
+  const cards = layout.map((idx) => {
+    const s = arr[idx];
     const d = document.createElement('div'), isH = hide.has(idx);
     d.className = 'shell-card ' + (isH ? 'mirage' : (s === 'LIVE' ? 'live' : 'blank'));
     d.innerHTML = `<div class="front" style="display:flex;flex-direction:column;align-items:center;gap:2px;">${isH ? '<span style="font-size:18px">?</span><span>BLIND</span>' : shellSVG(s, 18) + `<span>${s}</span>`}</div><div class="back">${back}</div>`;
@@ -405,7 +420,7 @@ function dealRound() {
   });
   $('cardOverlay').classList.add('open'); Audio.sfx('card');
   pushLog(`R${G.rounds}: ${arr.length} shells loaded${blind ? ' (BLIND)' : ''}.`);
-  schedule(pace(2.4), () => finishDeal(cards));
+  if (!scripted) schedule(pace(2.4), () => finishDeal(cards)); // scripted: the player loads it, in their own time
 }
 
 function finishDeal(cards) {
@@ -472,7 +487,8 @@ function maybeRivalRead() {
   if (G.rounds <= 1 && G.turns <= 1) return null; // let the rival's opening line stand
   const c = charOf();
   if (!c || !(c.readChance > 0)) return null;
-  if (G.fxRng() >= c.readChance) return null;
+  const scripted = G.script && G.rounds === 1 && G.chamber.length === G.script.readAt;
+  if (!scripted && G.fxRng() >= c.readChance) return null;
   const t = rivalRead(G.chamber[0], aiReadsYouAsSelfShooter(), G.fxRng);
   if (!t || !t.line) return null;
   G.readThisLoad = true;

@@ -18,9 +18,10 @@ other file. This keeps the game working when opened straight from disk
 | 7 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks and tells (`maybeRivalRead`, `settleRivalRead`, `showRivalAim`) |
 | 8 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
 | 9 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
-| 10 | `ui.js` | DOM rendering, input, settings, Supply Depot, tutorial, button wiring |
+| 10 | `ui.js` | DOM rendering, input, settings, Supply Depot, button wiring |
 | 11 | `campaign.js` | Campaign mode: seeded branching map, rewards, shop, rest, events, saving the run (`stats.run`) |
-| 12 | `main.js` | Game loop and start-up; must stay last |
+| 12 | `tutorial.js` | The guided first round: scripted load, hints, which controls each step allows, first-run flag |
+| 13 | `main.js` | Game loop and start-up; must stay last |
 
 Rules for changes:
 

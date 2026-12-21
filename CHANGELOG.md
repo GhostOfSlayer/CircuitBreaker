@@ -1,3 +1,31 @@
+# CHANGELOG — CIRCUIT BREAKER v17.7.0 (First Round)
+
+The three pages of text before the first duel are gone. New players now learn at the table, in a short guided round.
+
+## Guided first round
+- One short hint at a time above the buttons: the shells, SCAN, SHOOT SELF on a BLANK, a rival call (purple chip), SHOOT RIVAL, the rival's turn, the HOT RAIL, then a last choice with no help. Only the control a step is about can be used.
+- The first load is scripted; if the last choice goes wrong it carries on as a normal duel until someone drops.
+- It opens once, the first time you press SOLO or CAMPAIGN, and then goes on to that mode. **SKIP** does the same at any point; leaving through the pause menu counts as skipping.
+- **Settings > Tutorial > REPLAY** plays it again (from the main menu, so it cannot throw away a running duel).
+- It pays no credits and leaves wins, rival records and the habits ECHO reads untouched.
+
+## Shell order stays hidden
+- The manifest cards used to appear in the exact firing order, so remembering them gave away every shell. They are now shuffled apart from the chamber (and say so), in every mode. The counts, the odds and the daily seed are the same as before.
+
+## Rival paintings
+- New paintings for VEX-9 CAUTIOUS (smirk), KNOX (hurt) and ECHO (calm), full bust and head crop. Same file names and sizes.
+
+## Code
+- `js/tutorial.js` (new): script, hints and `Tutorial`. The step is worked out from the match state, not tracked separately.
+- `js/match.js`: `cfg.script` fixes the first load. `js/actions.js`: `countsHabits()`.
+- `tests/tutorial.test.mjs` (new).
+
+## Compatibility
+- Save format unchanged; the existing `tutorialDone` flag is reused. Saves from before that flag count as done if any duel was finished (this check existed but never ran).
+- Cache `circuit-breaker-v17-7-0`; assets `?v=17.7.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.6.1 (Lighter loading, clearer map)
 
 ## Images load once

@@ -178,7 +178,13 @@ stats.perks = Array.isArray(stats.perks) ? stats.perks.filter((id) => PERKS.some
 if (typeof stats.bank !== 'number' || !Number.isFinite(stats.bank)) stats.bank = Number(stats.bank) || 0;
 // Win/loss record against each rival and boss (RIVALS dossier). Older saves have none.
 if (!stats.record || typeof stats.record !== 'object' || Array.isArray(stats.record)) stats.record = {};
-if (typeof stats.tutorialDone !== 'boolean') stats.tutorialDone = stats.wins > 0;
+// Saves from before this flag existed: anyone who has finished a duel has seen the game.
+// (Read from the raw save, because readStore() has already filled in the default.)
+(() => {
+  const saved = (window.CBStorage.read(null) || {}).cb13_stats;
+  if (!saved || typeof saved.tutorialDone === 'boolean') return;
+  stats.tutorialDone = stats.wins > 0 || Object.keys(stats.mem).length > 0;
+})();
 
 const savePrefs = () => { prefs.ver = SCHEMA_VER; writeStore('cb13_prefs', prefs); };
 const saveStats = () => { stats.ver = SCHEMA_VER; writeStore('cb13_stats', stats); };

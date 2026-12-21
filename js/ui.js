@@ -1,4 +1,4 @@
-// CircuitBreaker: DOM rendering, input, settings, Supply Depot, tutorial and button wiring.
+// CircuitBreaker: DOM rendering, input, settings, Supply Depot and button wiring.
 // Classic script: shares top-level names with the other js/ files (see js/README.md).
 'use strict';
 
@@ -73,7 +73,7 @@ function render() {
 
   $('railMode').textContent = `${G.caseCode || G.sectorTag || G.mode} · ${STAGES[G.stage].label} · R${G.rounds} (${G.chamber.length} left)`;
 
-  const pulseFirst = G.rounds === 1 && G.turns === 1 && myTurn && !G.is2P && stats.wins === 0;
+  const pulseFirst = G.rounds === 1 && G.turns === 1 && myTurn && !G.is2P && stats.wins === 0 && !Tutorial.active();
   $('btnOpp').classList.toggle('first-pulse', pulseFirst);
 
   const row = $('itemRow');
@@ -126,6 +126,7 @@ function render() {
   $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : `SHOOT ${seatThem}`;
   $('subOpp').textContent = joltNext ? `BLANK = JOLT YOU ⚡` : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'LIVE = 1 DMG');
   $('subSelf').textContent = joltNext ? 'BLANK = JOLT + KEEP ⚡' : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'BLANK = KEEP TURN');
+  Tutorial.sync();
 }
 
 function cancelHold(pointerId = null, firing = false) {
@@ -146,7 +147,7 @@ function bindTrig(btnId, fillId, target) {
   btn.addEventListener('pointerdown', (e) => {
     if (e.button === 2) return;
     e.preventDefault(); Audio.unlock();
-    if (phase !== 'TURN' || !G || isOverlayBlocking()) return;
+    if (phase !== 'TURN' || !G || isOverlayBlocking() || !Tutorial.allows(target)) return;
     if (prefs.trigger === 'tap') { fire(target, false); return; }
     if (hold) return;
     clearInspectTimer();
@@ -203,6 +204,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (k === 'escape') {
+    if (openOverlay && openOverlay.id === 'choiceModal' && Tutorial.active()) { Tutorial.leave(); return; }
     if (openOverlay && openOverlay.id !== 'curtainOverlay' && openOverlay.id !== 'receiptModal') { closeModal(openOverlay.id); return; }
   }
   if (k === 'm') { toggleMute(); return; }
@@ -237,6 +239,10 @@ function syncPrefs() {
   $('btnMotion').setAttribute('aria-pressed', String(prefs.reducedMotion));
   $('btnHand').setAttribute('aria-pressed', String(prefs.hand === 'L'));
   $('btnModeToggle').setAttribute('aria-pressed', String(prefs.trigger === 'tap'));
+  // Replaying the tutorial would throw away a running duel, so it starts from the menu only.
+  $('btnTutReplay').disabled = phase !== 'HOME';
+  $('btnTutReplay').textContent = phase === 'HOME' ? 'REPLAY' : 'FROM MENU';
+  if (Tutorial.active()) Tutorial.sync();
   $('rngMaster').value = prefs.master; $('rngMusic').value = prefs.music;
   $('rngSfx').value = prefs.sfx; $('rngAmb').value = prefs.amb;
 }
@@ -267,41 +273,15 @@ function renderDepot() {
 $('btnDepot').addEventListener('click', () => { renderDepot(); openModal('depotModal'); });
 $('btnDepotClose').addEventListener('click', () => closeModal('depotModal'));
 
-const TUT_STEPS = [
-  { t: 'QUICK BRIEFING · 1/3', b: '<b>CHAMBER &amp; TRIGGERS:</b> Every rack loads 3–6 shells (at least 1 LIVE &amp; 1 BLANK). <b>SHOOT RIVAL</b> to deal damage; <b>SHOOT SELF</b> on a BLANK to keep your turn. Hold trigger 0.4s to fire, or toggle <b>HOLD → TAP</b>.' },
-  { t: 'QUICK BRIEFING · 2/3', b: '<b>ITEMS &amp; TELLS:</b> Tap an item to use it (hold or right-click to inspect). <b>SCAN</b> peeks, <b>EJECT</b> clears the top shell, <b>CELL</b> heals, <b>SPLICE</b> swaps the next two shells, <b>DECOY</b> corrupts enemy scans. Rail items come later: <b>GROUND</b>, <b>SURGE</b>, <b>SHUNT</b>, <b>FUSE</b>.' },
-  { t: 'QUICK BRIEFING · 3/3', b: '<b>HOT RAIL (0/4):</b> You share the energy rail on the table. Every <b>BLANK</b> fired adds <b>+1</b>, whoever fires it. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1 HP)</b>. At <b>3/4</b> a blank hurts you, so the safe self-shot is gone: watch the rail before you pull.' }
-];
 function launchSoloNow() {
   const startItems = [];
   if (hasPerk('KIT_SCAN')) startItems.push('SCANNER');
   if (hasPerk('KIT_CELL')) startItems.push('PATCH');
   startMatch(Object.assign(soloCfg(SOLO_SECTORS[0]), { startItems }));
 }
-function renderTut() {
-  const s = TUT_STEPS[tutStep];
-  $('tutTitle').textContent = s.t;
-  $('tutBody').innerHTML = s.b;
-  $('btnTutNext').textContent = tutStep < TUT_STEPS.length - 1 ? 'NEXT' : 'START DUEL';
-}
-function finishTut() {
-  stats.tutorialDone = true; saveStats();
-  closeModal('tutorialModal');
-  if (tutPendingSolo) {
-    const pending = tutPendingSolo; tutPendingSolo = false;
-    if (pending === 'CAMPAIGN') Campaign.launch(); else launchSoloNow();
-  }
-}
-$('btnTutSkip').addEventListener('click', finishTut);
-$('btnTutSkipX').addEventListener('click', finishTut);
-$('btnTutNext').addEventListener('click', () => {
-  if (tutStep < TUT_STEPS.length - 1) { tutStep++; renderTut(); }
-  else finishTut();
-});
 $('btnSolo').addEventListener('click', () => {
   Audio.unlock();
-  if (!stats.tutorialDone) { tutStep = 0; tutPendingSolo = true; renderTut(); openModal('tutorialModal'); return; }
-  launchSoloNow();
+  if (!Tutorial.firstRun('SOLO')) launchSoloNow();
 });
 $('btnIron').addEventListener('click', () => { Audio.unlock(); closeModal('modesModal'); const i0 = IRON_STAGES[0]; startMatch({ mode: 'IRONMAN', stage: i0.stage, oppId: i0.oppId, hp: i0.hp, sectorIndex: 0, sectorTag: i0.label, twist: i0.twist }); });
 $('btnDaily').addEventListener('click', () => { Audio.unlock(); const d = dailyInfo(); startMatch({ mode: 'DAILY', stage: d.stage, caseCode: d.code, seed: d.seed, oppId: d.oppId, hp: 4 }); });
