@@ -9,7 +9,7 @@ let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1
 let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
 let toastLeft = 0, scanHoloLeft = 0, bannerLeft = 0, flashHitLeft = 0, copyBtnTimer = null, hitStop = 0;
 let lastModalFocus = null;
-let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0, resetArmedTimer = null;
+let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0;
 
 function getFocusable(root) {
   return Array.from(root.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
