@@ -30,6 +30,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `rival-anim.test.mjs` | Rival body pose (hit flinch, low-HP panic, victory bounce, defeat slump, reduced motion) and what triggers it |
 | `layout.test.mjs` | Desktop side-by-side duel layout vs phone column vs tablet |
 | `save-compat.test.mjs` | Older saves (v14.2, v14.3) load with credits and perks intact under the new item set |
+| `tutorial.test.mjs` | Guided first round: every step and what it allows, skip, replay from Settings, first-run flag in new and old saves, nothing recorded, hints fit on phone and desktop |
 | `campaign.test.mjs` | Campaign map generation (300 seeds), duels carrying HP/items/credits, rewards, shop, rest, events, boss, payouts, save and resume |
 | `bosses.test.mjs` | Campaign bosses: WARDEN plate, MIMIC mirror, OVERSEER hot house, map/intro, old saved maps; VEX-9 style labels and the MIMIC badge on the map |
 | `mods.test.mjs` | Campaign MODS: each of the 9 item upgrades, player-only, MOD BAY after elites, shop mod, reward bias, old runs |

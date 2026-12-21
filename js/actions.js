@@ -2,11 +2,14 @@
 // Classic script: shares top-level names with the other js/ files (see js/README.md).
 'use strict';
 
+// Habits are what ECHO and the MIMIC read about the player; the tutorial's forced moves are not habits.
+const countsHabits = () => Boolean(G && !G.is2P && G.mode !== 'TUTORIAL');
+
 function useItem(idx) {
   if (phase !== 'TURN' || !G || !G.chamber.length || hold !== null || isOverlayBlocking()) return;
   clearInspectTimer();
   const me = G.turn === 'P1' ? G.p1 : G.p2, them = G.turn === 'P1' ? G.p2 : G.p1, it = me.items[idx];
-  if (!it) return;
+  if (!it || !Tutorial.allows(it.type)) return;
   if (it.locked) { toast('Locked by ROBOT rule.', 'err'); return; }
   const cap = G.is2P || (G.turn === 'P1' && hasMod('OVERCHARGE')) ? me.maxHp : Math.max(1, me.maxHp - 1);
   if (it.type === 'PATCH' && me.hp >= cap) { toast(G.is2P ? 'Charges full.' : 'CELL caps at max-1 HP.', 'err'); return; }
@@ -30,7 +33,7 @@ function useItem(idx) {
 
   if (it.type === 'SCANNER') {
     G.scannedThisTurn = true;
-    if (G.turn === 'P1' && !G.is2P) { stats.habits.scanUsed = (stats.habits.scanUsed || 0) + 1; saveStats(); }
+    if (G.turn === 'P1' && countsHabits()) { stats.habits.scanUsed = (stats.habits.scanUsed || 0) + 1; saveStats(); }
     const real = G.chamber[0];
     const decoyHit = G.turn === 'P1' ? G.decoyForP2 : G.decoyForP1;
     const shown = decoyHit ? (real === 'LIVE' ? 'BLANK' : 'LIVE') : real;
@@ -69,7 +72,7 @@ function useItem(idx) {
       return;
     }
   } else if (it.type === 'SPLICE') {
-    if (G.turn === 'P1' && !G.is2P) { stats.habits.flipUsed = (stats.habits.flipUsed || 0) + 1; saveStats(); }
+    if (G.turn === 'P1' && countsHabits()) { stats.habits.flipUsed = (stats.habits.flipUsed || 0) + 1; saveStats(); }
     [G.chamber[0], G.chamber[1]] = [G.chamber[1], G.chamber[0]];
     if (G.rivalRead && !G.rivalRead.mirror) { G.rivalRead = null; pushLog('SPLICE: the rival\'s call no longer points at the top shell.'); }
     G.p1Baited = false; G.p2Baited = false;
@@ -112,7 +115,7 @@ function useItem(idx) {
     me.hp = Math.min(cap, me.hp + 1); G.lastAction = `${who} USED CELL (+1)`; Audio.sfx('item_smoke'); toast('CELL: +1 charge restored.', 'good');
     pushLog(`${who}: CELL (+1 HP)`, 'good');
   } else if (it.type === 'DECOY') {
-    if (G.turn === 'P1' && !G.is2P) { stats.habits.decoyUsed = (stats.habits.decoyUsed || 0) + 1; saveStats(); }
+    if (G.turn === 'P1' && countsHabits()) { stats.habits.decoyUsed = (stats.habits.decoyUsed || 0) + 1; saveStats(); }
     if (G.turn === 'P1') G.decoyForP1 = true; else G.decoyForP2 = true;
     if (G.is2P) {
       toast('YOUR DECOY armed (hidden from opponent).', 'good');
@@ -158,7 +161,7 @@ function passTurnAndReload(shooter, keptSelfBlank = false) {
 
 function fire(target, fromAI = false) {
   if (!G || !G.chamber.length) return;
-  if (!fromAI && (phase !== 'TURN' || isOverlayBlocking())) return;
+  if (!fromAI && (phase !== 'TURN' || isOverlayBlocking() || !Tutorial.allows(target))) return;
   phase = 'RESOLVING'; cancelHold(null, true); clearInspectTimer(); clearScanHolo(); updateTimerUI();
 
   const shooter = G.turn;
@@ -187,7 +190,7 @@ function fire(target, fromAI = false) {
     spawnSmoke(shell === 'LIVE');
 
     if (shooter === 'P1' && !G.is2P) G.lastP1Shot = isSelf ? 'SELF' : 'OPP';
-    if (shooter === 'P1' && !G.is2P) {
+    if (shooter === 'P1' && countsHabits()) {
       if (isSelf && shell === 'BLANK') { stats.habits.selfBlank++; G.matchHabits.selfBlank++; saveStats(); }
       else if (!isSelf) { stats.habits.oppShot++; G.matchHabits.oppShot++; saveStats(); }
     }
@@ -229,7 +232,7 @@ function fire(target, fromAI = false) {
         toastKind = 'err';
       } else if (jolt === 'fused') {
         toastMsg = 'BLANK FILLED THE RAIL — FUSE BLOWN';
-      } else if (isSelf && shooter === 'P1' && !G.is2P) {
+      } else if (isSelf && shooter === 'P1' && !G.is2P && G.mode !== 'TUTORIAL') {
         if (G.p1.hp === 1 && !G.scannedThisTurn && !G.lastStandUsed) {
           G.lastStandUsed = true;
           let bonusTxt = '+30 CR';
@@ -339,6 +342,7 @@ function rivalLastWord(p1Win) {
 function endMatch(p1Win) {
   // Campaign: beating a duel or elite returns to the map; only the boss ends the run.
   if (G.mode === 'CAMPAIGN' && p1Win && !Campaign.isBossFight()) { Campaign.duelWon(); return; }
+  if (Tutorial.active()) { Tutorial.finished(p1Win); return; }
   phase = 'GAMEOVER'; clearInspectTimer(); clearScanHolo(); updateTimerUI();
   const lh = $('lowHpFx'); if (lh) lh.classList.remove('on', 'still');
   drawFace(p1Win ? 'dead' : 'win'); Audio.sfx(p1Win ? 'win' : 'lose');
