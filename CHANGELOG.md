@@ -1,4 +1,4 @@
-# CHANGELOG — CIRCUIT BREAKER v17.11.0 (Settings and save backup)
+# CHANGELOG — CIRCUIT BREAKER v17.11.0 (Settings, save backup and Greek)
 
 ## Settings
 - The Settings sheet is grouped: SOUND, PLAY, SAVE, ABOUT. Sound toggle and volumes, speed, haptics, **Reduced Motion**, button layout and tutorial replay are unchanged in behaviour.
@@ -11,8 +11,14 @@
 - Importing or deleting keeps the previous save in a backup slot (`cb_save_backup`); **RESTORE PREVIOUS SAVE** brings it back (and keeps the replaced save as the new backup, so it can be undone).
 - Only progress and settings go in the file. Nothing is sent anywhere.
 
+## Language (Greek / English)
+- First visit: Greek if the browser asks for Greek first, otherwise English. **Settings → Language (ΕΛ / EN)** switches at once and the choice is saved in `prefs.lang` (it is also kept by export/import). `<html lang>` follows it.
+- Translated: home and menus, Settings, backup and delete sheets, feedback sheet and its messages, tutorial (hints and end card), the field manual (item descriptions and the HOT RAIL note), match buttons and labels, item and rival-action toasts, share text, Supply Depot perk texts, update messages.
+- **Not translated (stays English):** rival dialogue, tells and aim lines, rival bios and the Rivals dossier, Lore logs, Campaign events, rewards, shop and MOD texts, the action log, and text drawn on the table canvas. Names of items, rivals and rules (SCAN, SURGE, HOT RAIL, VEX-9) stay as they are on purpose. Any text without a Greek entry falls back to English, so nothing breaks.
+- How it works: English is the source. `js/lang-el.js` holds the Greek (English text -> Greek); `js/i18n.js` swaps text that is in the page or that the game writes into it, and `t('English {0}', value)` covers text built in code. Adding a language later means one more dictionary file.
+
 ## Compatibility
-- Saves unchanged (schema 14.3). Cache `circuit-breaker-v17-11-0`; assets `?v=17.11.0`. New file `js/backup.js`.
+- Saves unchanged (schema 14.3); `prefs.lang` is a new optional field that older versions ignore. Cache `circuit-breaker-v17-11-0`; assets `?v=17.11.0`. New files `js/backup.js`, `js/lang-el.js`, `js/i18n.js`.
 
 ---
 

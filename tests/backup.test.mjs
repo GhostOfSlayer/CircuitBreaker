@@ -147,6 +147,6 @@ test('reduced motion starts ON when the device asks for it, and the Settings she
     await page.waitForFunction(() => Boolean(window.__CB__));
     assert.equal(await page.evaluate(() => window.__CB__.prefs.reducedMotion), true);
     const secs = await page.evaluate(() => [...document.querySelectorAll('#setModal .set-sec')].map((e) => e.textContent));
-    assert.deepEqual(secs, ['SOUND', 'PLAY', 'SAVE', 'ABOUT']);
+    assert.deepEqual(secs, ['LANGUAGE', 'SOUND', 'GAMEPLAY', 'SAVE', 'ABOUT']);
   } finally { await browser.close(); }
 });

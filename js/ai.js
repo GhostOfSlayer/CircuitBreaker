@@ -29,7 +29,7 @@ function aiTurn() {
       const i = findIdx('PATCH'); if (i === -1 || G.p2.hp >= cap) return;
       G.p2.items.splice(i, 1); G.p2.hp++;
       Audio.sfx('item_smoke');
-      toast(`${name} used CELL (+1)`); pushLog(`${name}: CELL (+1 HP)`);
+      toast(t('{0} used CELL (+1)', name)); pushLog(`${name}: CELL (+1 HP)`);
     });
   }
 
@@ -39,7 +39,7 @@ function aiTurn() {
       const i = findIdx('FUSE'); if (i === -1 || G.p2.fuse) return;
       G.p2.items.splice(i, 1); G.p2.fuse = true;
       Audio.sfx('item_cuff');
-      toast(`${name} armed a FUSE.`); pushLog(`${name}: FUSE armed`);
+      toast(t('{0} armed a FUSE.', name)); pushLog(`${name}: FUSE armed`);
     });
   }
 
@@ -52,7 +52,7 @@ function aiTurn() {
       const i = findIdx('DECOY'); if (i === -1 || G.decoyForP2) return;
       G.p2.items.splice(i, 1); G.decoyForP2 = true;
       Audio.sfx('item_decoy');
-      toast(`${name} armed a DECOY (lamp flickers).`, 'good'); pushLog(`${name}: DECOY armed`, 'good');
+      toast(t('{0} armed a DECOY (lamp flickers).', name), 'good'); pushLog(`${name}: DECOY armed`, 'good');
     });
   }
 
@@ -69,7 +69,7 @@ function aiTurn() {
       tail.push(() => {
         const i = findIdx('GROUND'); if (i === -1 || !railHotFor(G.p2)) return;
         G.p2.items.splice(i, 1); G.rail = 0;
-        Audio.sfx('sweep'); toast(`${name} used GROUND (rail drained).`, 'good'); pushLog(`${name}: GROUND (RAIL → 0)`);
+        Audio.sfx('sweep'); toast(t('{0} used GROUND (rail drained).', name), 'good'); pushLog(`${name}: GROUND (RAIL → 0)`);
       });
     }
 
@@ -89,7 +89,7 @@ function aiTurn() {
           showBanner('READ: CORRUPT', 1050); pushLog(`${name} scanned a DECOY!`, 'good');
         } else {
           known = real;
-          Audio.sfx('item_scan'); toast(`${name} checked with SCAN.`); pushLog(`${name}: used SCAN`);
+          Audio.sfx('item_scan'); toast(t('{0} checked with SCAN.', name)); pushLog(`${name}: used SCAN`);
         }
         render();
         schedule(pace(0.52), doPostScan);
@@ -117,7 +117,7 @@ function aiTurn() {
         G.invertedTop = false;
         G.p1Baited = false; G.p2Baited = false;
         addCasing(ejected === 'LIVE', wasInv);
-        toast(`${name} used EJECT → ${ejected}`, 'good'); pushLog(`${name}: EJECT → ${ejected}`);
+        toast(t('{0} used EJECT → {1}', name, ejected), 'good'); pushLog(`${name}: EJECT → ${ejected}`);
         known = null;
         if (!G.chamber.length) { render(); schedule(pace(0.5), () => passTurnAndReload('P2', false)); return; }
         const nextOdds = getAiOdds();
@@ -144,7 +144,7 @@ function aiTurn() {
         const odds = getAiOdds();
         known = odds.sureBlank ? 'BLANK' : (odds.sureLive ? 'LIVE' : null);
         Audio.sfx('item_flip');
-        toast(`${name} used SPLICE!`, 'good'); pushLog(`${name}: SPLICE (top two shells swapped)`, 'good');
+        toast(t('{0} used SPLICE!', name), 'good'); pushLog(`${name}: SPLICE (top two shells swapped)`, 'good');
         render();
         schedule(pace(0.46), () => doOffenseAndFire());
         return;
@@ -195,7 +195,7 @@ function aiTurn() {
         offSteps.push(() => {
           const i = findIdx('SURGE'); if (i === -1 || G.overclock || G.forcedOverclock || G.rail < SURGE_COST) return;
           G.p2.items.splice(i, 1); G.rail -= SURGE_COST; G.overclock = true;
-          Audio.sfx('item_saw'); toast(`${name} used SURGE (2x)!`, 'err'); pushLog(`${name}: SURGE armed (-${SURGE_COST} RAIL, 2x)`, 'bad');
+          Audio.sfx('item_saw'); toast(t('{0} used SURGE (2x)!', name), 'err'); pushLog(`${name}: SURGE armed (-${SURGE_COST} RAIL, 2x)`, 'bad');
         });
       }
       // SHUNT right before a sure LIVE at P1: the turn passes and P1 inherits a hot rail.
@@ -204,7 +204,7 @@ function aiTurn() {
         offSteps.push(() => {
           const i = findIdx('SHUNT'); if (i === -1 || G.rail >= RAIL_MAX - 1) return;
           G.p2.items.splice(i, 1); G.rail = Math.min(RAIL_MAX - 1, G.rail + SHUNT_GAIN);
-          Audio.sfx('item_steal'); toast(`${name} used SHUNT — rail ${G.rail}/${RAIL_MAX}!`, 'err'); pushLog(`${name}: SHUNT (RAIL ${G.rail}/${RAIL_MAX})`, 'bad');
+          Audio.sfx('item_steal'); toast(t('{0} used SHUNT — rail {1}/{2}!', name, G.rail, RAIL_MAX), 'err'); pushLog(`${name}: SHUNT (RAIL ${G.rail}/${RAIL_MAX})`, 'bad');
         });
       }
 

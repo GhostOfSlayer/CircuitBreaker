@@ -17,14 +17,14 @@ const TUTORIAL_SCRIPT = {
 };
 
 const TUTORIAL_HINTS = {
-  shells: { t: 'THE SHELLS', b: () => '<b>2 LIVE, 3 BLANK</b>, in hidden order. LIVE takes 1 HP, BLANK does nothing. Load them.' },
-  scan: { t: 'ITEMS', b: () => 'Items are free to use on your turn. Tap <b>SCAN</b> to peek at the next shell.' },
-  self: { t: 'SHOOT SELF', b: (press) => `It is a BLANK. ${press} <b>SHOOT SELF</b>: a blank on yourself hurts nobody and you <b>keep the turn</b>.` },
-  tell: { t: 'RIVAL TELLS', b: (press) => `The <b>purple chip</b> is VEX-9 calling the next shell: LIVE. It never lies, others do. ${press} <b>SHOOT VEX-9</b>.` },
-  rival: { t: 'RIVAL TURN', b: () => 'A shot at the other side <b>passes the turn</b>. VEX-9 plays by the same rules as you.' },
-  rail: { t: 'HOT RAIL', b: () => 'Every BLANK fired heats the shared <b>RAIL</b>, now 2/4. Whoever fills it to 4/4 <b>loses 1 HP</b>.', ack: 'GOT IT' },
-  choice: { t: 'YOUR CALL', b: () => '1 LIVE and 1 BLANK left, VEX-9 has 1 HP. Use your last <b>SCAN</b>, or gamble.' },
-  free: { t: 'FINISH IT', b: () => 'New shells, new items. <b>Hold an item</b> to read it. Take VEX-9 down to 0 HP.' }
+  shells: { t: 'THE SHELLS', b: () => t('<b>2 LIVE, 3 BLANK</b>, in hidden order. LIVE takes 1 HP, BLANK does nothing. Load them.') },
+  scan: { t: 'ITEMS', b: () => t('Items are free to use on your turn. Tap <b>SCAN</b> to peek at the next shell.') },
+  self: { t: 'SHOOT SELF', b: (press) => t('It is a BLANK. {0} <b>SHOOT SELF</b>: a blank on yourself hurts nobody and you <b>keep the turn</b>.', t(press)) },
+  tell: { t: 'RIVAL TELLS', b: (press) => t('The <b>purple chip</b> is VEX-9 calling the next shell: LIVE. It never lies, others do. {0} <b>SHOOT VEX-9</b>.', t(press)) },
+  rival: { t: 'RIVAL TURN', b: () => t('A shot at the other side <b>passes the turn</b>. VEX-9 plays by the same rules as you.') },
+  rail: { t: 'HOT RAIL', b: () => t('Every BLANK fired heats the shared <b>RAIL</b>, now 2/4. Whoever fills it to 4/4 <b>loses 1 HP</b>.'), ack: 'GOT IT' },
+  choice: { t: 'YOUR CALL', b: () => t('1 LIVE and 1 BLANK left, VEX-9 has 1 HP. Use your last <b>SCAN</b>, or gamble.') },
+  free: { t: 'FINISH IT', b: () => t('New shells, new items. <b>Hold an item</b> to read it. Take VEX-9 down to 0 HP.') }
 };
 // What each guided step lets the player do; steps not listed allow everything.
 const TUTORIAL_ONLY = { scan: 'SCANNER', self: 'SELF', tell: 'OPP', rail: 'NOTHING' };
@@ -84,7 +84,7 @@ const Tutorial = {
     const go = next === 'CAMPAIGN' ? 'START CAMPAIGN' : next === 'SOLO' ? 'START SOLO LADDER' : 'BACK TO MENU';
     showChoice({
       title: p1Win ? 'TRAINING COMPLETE' : 'VEX-9 GOT YOU',
-      text: `${p1Win ? 'You know the table now.' : 'No harm done, this one was practice.'} The <b>?</b> button explains every item, and <b>RIVALS</b> on the menu says who lies.`,
+      text: t(p1Win ? 'You know the table now. The <b>?</b> button explains every item, and <b>RIVALS</b> on the menu says who lies.' : 'No harm done, this one was practice. The <b>?</b> button explains every item, and <b>RIVALS</b> on the menu says who lies.'),
       options: [
         { label: go, kind: 'cyan', fn: () => this.leave() },
         { label: 'PLAY TRAINING AGAIN', fn: () => this.start(next) }

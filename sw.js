@@ -10,6 +10,8 @@ const CODE_FILES = [
   './js/backup.js',
   './js/analytics.js',
   './js/data.js',
+  './js/lang-el.js',
+  './js/i18n.js',
   './js/characters.js',
   './js/art.js',
   './js/audio.js',

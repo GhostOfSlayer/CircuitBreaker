@@ -527,7 +527,7 @@ function beginTurn(keptTurn = false) {
   if (me.jammed) {
     me.jammed = false; me.lastJammed = true;
     const whoName = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : G.oppDef.name);
-    toast(`${whoName} JAMMED — SKIPPED`, 'good');
+    toast(t('{0} JAMMED — SKIPPED', whoName), 'good');
     pushLog(`${whoName} skipped turn (JAM).`, 'good');
     G.turn = G.turn === 'P1' ? 'P2' : 'P1';
     effectiveKept = false;

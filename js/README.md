@@ -36,3 +36,5 @@ Rules for changes:
 - On every release run `npm run sync 1.2.3`: it sets the `?v=`, title and badge in `index.html`,
   `APP_VERSION` in `core.js` and the generated block in `sw.js` (`CACHE_NAME` and the file lists,
   including every webp in `assets/art/`). Never edit that block by hand; a test fails if it is out of date.
+
+- Text for players: write it in English. In code, `t('Rail is {0}', x)` when a value is inside; plain strings and anything in `index.html` are swapped automatically while Greek is on. Add the Greek to `js/lang-el.js` (same `{0}` placeholders). Do not read `textContent` to decide game logic (it may be Greek): use a flag or `dataset`.
