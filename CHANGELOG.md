@@ -1,3 +1,13 @@
+# CHANGELOG — CIRCUIT BREAKER v17.7.1 (Original KNOX and ECHO)
+
+## Rival paintings
+- KNOX (hurt) and ECHO (calm) are back to their original paintings, full bust and head crop, so each looks like the same character in all three expressions. The new VEX-9 CAUTIOUS smirk from v17.7.0 stays.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-7-1`; assets `?v=17.7.1`, so devices that already cached the v17.7.0 paintings load the restored ones.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.7.0 (First Round)
 
 The three pages of text before the first duel are gone. New players now learn at the table, in a short guided round.
