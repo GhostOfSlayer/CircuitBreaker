@@ -1,5 +1,5 @@
 // Characters: every rival and boss has a story, dialogue and a readable tell,
-// the tells follow each character's honesty, results are remembered per rival,
+// the tells (the rival's call on the next shell as your turn starts) follow each character's honesty, results are remembered per rival,
 // and the RIVALS dossier shows it all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,83 +25,188 @@ test('every rival and boss has a full character sheet', async () => {
   assert.deepEqual(r.order, r.ids);
 });
 
-test('KNOX is always honest and says when he is sure', async () => {
+// Helper run in the page: put the player at the start of a fresh turn (not the
+// opening turn of the match) with a chosen chamber and a pinned fx rng.
+const atPlayerTurn = `(T, oppId, chamber, rng) => {
+  T.start(oppId);
+  T.setup({ turn: 'P1', chamber });
+  const G = T.cb.G;
+  G.rounds = 2; G.turns = 3;
+  G.fxRng = rng;
+  T.cb.beginTurn(false);
+  return G;
+}`;
+
+test('every rival that talks has shell calls, and readChance fits its profile', async () => {
   const r = await game((T) => {
-    T.start('KNOX');
-    const L = T.cb.CHARACTERS.KNOX.lines;
-    const out = [];
-    for (const [target, sure] of [['OPP', true], ['SELF', false], ['OPP', false], ['SELF', true]]) {
-      for (let i = 0; i < 20; i++) {
-        const t = T.cb.rivalTell(target, sure, null, Math.random);
-        const pool = target === 'OPP' ? L.aimOpp : L.aimSelf;
-        const prefix = sure ? L.sure[0] : L.unsure[0];
-        out.push(t.honest && t.line.startsWith(prefix + ' ') && pool.includes(t.line.slice(prefix.length + 1)));
-      }
+    const out = {};
+    for (const id of T.cb.CHARACTER_ORDER) {
+      const c = T.cb.CHARACTERS[id];
+      out[id] = { chance: c.readChance, honesty: c.honesty, calls: Boolean(c.lines.readLive && c.lines.readBlank), mirror: Boolean(c.lines.mirrorSelf) };
     }
-    return out.every(Boolean);
+    return out;
   });
-  assert.ok(r);
+  for (const [id, c] of Object.entries(r)) {
+    assert.ok(c.chance >= 0 && c.chance <= 1, `${id} readChance`);
+    if (c.honesty > 0) assert.ok(c.calls && c.chance > 0, `${id} is honest > 0 so it must call shells`);
+    if (c.mirror) assert.ok(c.chance > 0, `${id} mirror must speak`);
+  }
+  assert.equal(r.VEX_CALC.chance, 0);
+  assert.equal(r.OVERSEER.chance, 0);
+  assert.ok(r.KNOX.chance < r.MIRA.chance, 'KNOX talks less than MIRA');
 });
 
-test('the tell is shown above the rival right before it shoots, and matches the shot', async () => {
+test('the call comes as YOUR turn starts, about the shell you are about to fire, and stays up for the whole turn', async () => {
+  const r = await game((T, src) => {
+    const at = new Function('return ' + src)();
+    const G = at(T, 'KNOX', ['LIVE', 'BLANK', 'BLANK'], () => 0);
+    const L = T.cb.CHARACTERS.KNOX.lines;
+    const chip = document.getElementById('tellRow').textContent;
+    const log = document.getElementById('railLog').textContent;
+    return { phase: T.cb.phase, read: G.rivalRead, bark: G.bark, chip, log, live: L.readLive };
+  }, atPlayerTurn);
+  assert.equal(r.phase, 'TURN', 'the player can act on it');
+  assert.equal(r.read.said, 'LIVE');
+  assert.equal(r.read.honest, true);
+  assert.ok(r.live.includes(r.read.line));
+  assert.equal(r.bark, r.read.line);
+  assert.ok(r.chip.includes(r.read.line), r.chip);
+  assert.ok(r.log.includes(r.read.line), r.log);
+});
+
+test('the call is settled when that shell is fired: the log says TRUE or A LIE, and the chip goes', async () => {
+  const r = await game((T, src) => {
+    const at = new Function('return ' + src)();
+    // rng 0 -> it speaks; next draw 0.99 -> MIRA lies (honesty 0.5)
+    const seq = [0, 0.99, 0];
+    const G = at(T, 'MIRA', ['BLANK', 'LIVE', 'LIVE'], () => seq.length ? seq.shift() : 0.5);
+    const read = { ...G.rivalRead };
+    T.shoot('SELF');
+    return { read, after: G.rivalRead, chip: document.getElementById('tellRow').textContent, log: document.getElementById('railLog').textContent };
+  }, atPlayerTurn);
+  assert.equal(r.read.honest, false);
+  assert.equal(r.read.said, 'LIVE', 'a lie calls the opposite of the real BLANK');
+  assert.equal(r.after, null);
+  assert.ok(!r.chip.includes(r.read.line));
+  assert.ok(r.log.includes('MIRA-0 called LIVE: A LIE') || /called LIVE: A LIE/.test(r.log), r.log);
+});
+
+test('EJECT settles the call, SPLICE voids it, and a new load allows a new one', async () => {
+  const r = await game((T, src) => {
+    const at = new Function('return ' + src)();
+    let G = at(T, 'VEX_CAUTIOUS', ['LIVE', 'BLANK', 'BLANK'], () => 0);
+    G.p1.items = [{ type: 'EJECT', locked: false }, { type: 'SPLICE', locked: false }];
+    const first = G.rivalRead && G.rivalRead.said;
+    T.cb.useItem(0);
+    T.cb.flush(() => T.cb.phase === 'TURN');
+    const afterEject = G.rivalRead;
+    const ejectLog = document.getElementById('railLog').textContent;
+    // Same load: no second call even on a new turn.
+    G.turns++; T.cb.beginTurn(false);
+    const sameLoad = G.rivalRead;
+    // Fresh load: a call is possible again; SPLICE then voids it.
+    G = at(T, 'VEX_CAUTIOUS', ['BLANK', 'LIVE', 'BLANK'], () => 0);
+    G.p1.items = [{ type: 'SPLICE', locked: false }];
+    const second = G.rivalRead && G.rivalRead.said;
+    T.cb.useItem(0);
+    return { first, afterEject, ejectLog, sameLoad, second, afterSplice: G.rivalRead };
+  }, atPlayerTurn);
+  assert.equal(r.first, 'LIVE');
+  assert.equal(r.afterEject, null);
+  assert.ok(/called LIVE: TRUE/.test(r.ejectLog), r.ejectLog);
+  assert.equal(r.sameLoad, null, 'at most one call per load');
+  assert.equal(r.second, 'BLANK');
+  assert.equal(r.afterSplice, null);
+});
+
+test('honest rivals are always right, the GAMBLER about 8 in 10, MIRA about half', async () => {
   const r = await game((T) => {
-    T.start('KNOX');
-    T.setup({ turn: 'P2', chamber: ['LIVE', 'LIVE'], p2Hp: 5 });
-    const shot = T.aiDecide();
-    const G = T.cb.G;
-    return { shot, tell: G.lastTell, bark: G.bark, L: T.cb.CHARACTERS.KNOX.lines };
+    const rate = (id, n, extra) => {
+      T.start(id, extra);
+      let ok = 0;
+      for (let i = 0; i < n; i++) {
+        const shell = i % 2 ? 'LIVE' : 'BLANK';
+        const t = T.cb.rivalRead(shell, false, Math.random);
+        if (t.said === shell && t.honest) ok++;
+        else if (t.said === shell || t.honest) return -1; // said and honest must agree
+      }
+      return ok / n;
+    };
+    return { knox: rate('KNOX', 400), cautious: rate('VEX_CAUTIOUS', 400), warden: rate('KNOX', 200, { boss: 'WARDEN', hp: 6 }), gambler: rate('VEX_GAMBLER', 3000), mira: rate('MIRA', 3000) };
   });
-  assert.equal(r.shot, 'OPP');
-  assert.equal(r.tell.target, 'OPP');
-  assert.equal(r.tell.honest, true);
-  assert.equal(r.bark, r.tell.line);
-  assert.ok(r.L.aimOpp.some((l) => r.bark.endsWith(l)), r.bark);
-  assert.ok(r.bark.startsWith(r.L.sure[0]), 'an all-live chamber is a sure read: ' + r.bark);
+  assert.equal(r.knox, 1);
+  assert.equal(r.cautious, 1);
+  assert.equal(r.warden, 1);
+  assert.ok(r.gambler > 0.74 && r.gambler < 0.86, `gambler ${r.gambler}`);
+  assert.ok(r.mira > 0.42 && r.mira < 0.58, `mira ${r.mira}`);
 });
 
-test('MIRA lies about half the time and her lies point the wrong way', async () => {
+test('VEX CALC and the OVERSEER never call a shell', async () => {
+  const r = await game((T, src) => {
+    const at = new Function('return ' + src)();
+    const calc = at(T, 'VEX_CALC', ['LIVE', 'BLANK'], () => 0).rivalRead;
+    const direct = T.cb.rivalRead('LIVE', false, () => 0);
+    return { calc, direct };
+  }, atPlayerTurn);
+  assert.equal(r.calc, null);
+  assert.equal(r.direct, null);
+});
+
+test('ECHO says how it reads you, and that read is the one its AI plays on', async () => {
+  const r = await game((T, src) => {
+    const at = new Function('return ' + src)();
+    let G = at(T, 'ECHO', ['BLANK', 'LIVE', 'LIVE'], () => 0);
+    const straight = { read: { ...G.rivalRead }, ai: T.cb.aiReadsYouAsSelfShooter() };
+    T.start('ECHO');
+    T.setup({ turn: 'P1', chamber: ['BLANK', 'LIVE', 'LIVE'], matchSelfBlank: 3 });
+    G = T.cb.G; G.rounds = 2; G.turns = 3; G.fxRng = () => 0;
+    T.cb.beginTurn(false);
+    const selfish = { read: { ...G.rivalRead }, ai: T.cb.aiReadsYouAsSelfShooter() };
+    return { straight, selfish, L: T.cb.CHARACTERS.ECHO.lines };
+  }, atPlayerTurn);
+  assert.equal(r.straight.read.mirror, true);
+  assert.equal(r.straight.ai, false);
+  assert.ok(r.L.mirrorOpp.includes(r.straight.read.line));
+  assert.equal(r.selfish.ai, true);
+  assert.equal(r.selfish.read.readsSelf, true);
+  assert.ok(r.L.mirrorSelf.includes(r.selfish.read.line));
+});
+
+test('no call on the opening turn (the rival\'s intro line stands) or with one shell left', async () => {
+  const r = await game((T, src) => {
+    const at = new Function('return ' + src)();
+    T.start('MIRA');
+    const G = T.cb.G;
+    G.fxRng = () => 0;
+    G.rounds = 1; G.turns = 0; G.turn = 'P1'; G.readThisLoad = false; G.rivalRead = null;
+    T.cb.beginTurn(false);
+    const opening = G.rivalRead;
+    const last = at(T, 'MIRA', ['LIVE'], () => 0).rivalRead;
+    return { opening, last };
+  }, atPlayerTurn);
+  assert.equal(r.opening, null);
+  assert.equal(r.last, null);
+});
+
+test('the rival\'s line right before it fires matches the shot (flavor, always true)', async () => {
   const r = await game((T) => {
     T.start('MIRA');
-    const L = T.cb.CHARACTERS.MIRA.lines;
-    const lie = T.cb.rivalTell('OPP', false, null, () => 0.9);
-    const truth = T.cb.rivalTell('OPP', false, null, () => 0.1);
-    let honest = 0;
-    for (let i = 0; i < 2000; i++) if (T.cb.rivalTell('SELF', false, null, Math.random).honest) honest++;
-    return { lie, truth, lieOk: L.aimSelf.includes(lie.line), truthOk: L.aimOpp.includes(truth.line), rate: honest / 2000 };
+    T.setup({ turn: 'P2', chamber: ['LIVE', 'LIVE'], p2Hp: 5 });
+    const shot = T.aiDecide();
+    return { shot, bark: T.cb.G.bark, L: T.cb.CHARACTERS.MIRA.lines };
   });
-  assert.equal(r.lie.honest, false);
-  assert.ok(r.lieOk);
-  assert.equal(r.truth.honest, true);
-  assert.ok(r.truthOk);
-  assert.ok(r.rate > 0.42 && r.rate < 0.58, `rate ${r.rate}`);
+  assert.equal(r.shot, 'OPP');
+  assert.ok(r.L.aimOpp.includes(r.bark), r.bark);
 });
 
-test('the GAMBLER tells the truth about 8 times in 10', async () => {
-  const rate = await game((T) => {
-    T.start('VEX_GAMBLER');
-    let honest = 0;
-    for (let i = 0; i < 3000; i++) if (T.cb.rivalTell(i % 2 ? 'OPP' : 'SELF', false, null, Math.random).honest) honest++;
-    return honest / 3000;
-  });
-  assert.ok(rate > 0.74 && rate < 0.86, `rate ${rate}`);
-});
-
-test('VEX CALC says nothing useful, ECHO mirrors your last shot', async () => {
+test('rival calls never appear in a 2-player duel', async () => {
   const r = await game((T) => {
-    T.start('VEX_CALC');
-    const calc = T.cb.rivalTell('OPP', true, null, Math.random);
-    T.start('ECHO');
-    T.setup({ chamber: ['BLANK', 'LIVE', 'LIVE'] });
-    T.shoot('SELF');
+    T.cb.startMatch({ mode: '1V1', is2P: true, stage: 'STD' });
     const G = T.cb.G;
-    const echo = T.cb.rivalTell('OPP', false, G.lastP1Shot, Math.random);
-    return { calc, last: G.lastP1Shot, echo, L: T.cb.CHARACTERS.ECHO.lines };
+    G.turn = 'P1'; G.rounds = 2; G.turns = 3; G.fxRng = () => 0; G.chamber = ['LIVE', 'BLANK'];
+    return T.cb.maybeRivalRead();
   });
-  assert.equal(r.calc.line, '…');
-  assert.equal(r.calc.honest, false);
-  assert.equal(r.last, 'SELF');
-  assert.equal(r.echo.mirror, true);
-  assert.ok(r.L.mirrorSelf.includes(r.echo.line));
+  assert.equal(r, null);
 });
 
 test('the opening line depends on how the last duel against that rival went', async () => {

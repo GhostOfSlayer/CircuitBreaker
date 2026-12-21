@@ -1,3 +1,29 @@
+# CHANGELOG — CIRCUIT BREAKER v17.6.0 (Tells)
+
+Rival tells now give you something to act on. They used to come a split second before the rival fired, when you could no longer do anything with them.
+
+## Tells
+- **When**: as **your** turn starts, the rival may call the **next shell** ("Top one is live.", "Relax, darling. That one is empty."). At most once per load, never on the opening turn of a match and never with only one shell left.
+- **Stays up**: the call shows as a purple chip on the table (also on phones, where the speech line is hidden) and in the log, until that shell leaves the top. Fire it or EJECT it and the log says whether the call was **TRUE** or **A LIE**. SPLICE voids it.
+- **Who to trust** (RIVALS dossier):
+  - VEX-9 CAUTIOUS: always true, speaks about half the time.
+  - VEX-9 GAMBLER: right about 8 times in 10.
+  - MIRA-0: talks most, but half her calls are lies.
+  - KNOX and the WARDEN: always true, but rarely talk.
+  - VEX-9 CALC and the OVERSEER: never call a shell.
+  - ECHO and the MIMIC: say how they read **you**. "You like shooting yourself" means they are baiting your SCANs with DECOYs and holding back on themselves; that is exactly what their AI plays on.
+- The line just before a rival fires is now plain flavor and always matches the shot.
+
+## Code
+- `js/characters.js`: `readChance` and `readLive` / `readBlank` lines per rival; `rivalRead()` and `rivalAimLine()` replace `rivalTell()`.
+- `js/match.js`: `maybeRivalRead()` (start of the player's turn), `settleRivalRead()` (shell fired or ejected), `showRivalAim()` replaces `showRivalTell()`. `js/ai.js`: `aiReadsYouAsSelfShooter()`, shared by ECHO's AI and its tell.
+- `tests/characters.test.mjs`: tell tests rewritten for the new timing.
+
+## Compatibility
+- Saves unchanged (the call lives only in the running match). Cache `circuit-breaker-v17-6-0`; assets `?v=17.6.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.5.0 (Sound)
 
 Reworked sound effects for every key moment, and a simple way to swap in real recordings later.

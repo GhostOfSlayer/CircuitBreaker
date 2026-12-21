@@ -26,6 +26,12 @@ function render() {
 
   // Diegetic tell badges paired with canvas visuals
   const tells = [];
+  // The rival's call on the next shell (or, for mirrors, its read of you). Stays up
+  // until that shell leaves the top. The chip shows the words; the RIVALS dossier says who lies.
+  if (!G.is2P && G.rivalRead && G.rivalRead.line) {
+    const r = G.rivalRead;
+    tells.push(`<span class="tell-chip read${r.mirror ? ' mirror' : ''}" title="${r.mirror ? 'How the rival reads you' : 'The rival\'s call on the next shell'}">${escapeHtml(G.oppDef.name)}: “${escapeHtml(r.line)}”</span>`);
+  }
   if (G.twist) tells.push(`<span class="tell-chip">${G.twist === 'BLIND_MANIFEST' ? 'TWIST: BLIND MANIFEST' : 'TWIST: FORCED 2x SURGE'}</span>`);
   if (G.boss === 'WARDEN') tells.push(`<span class="tell-chip${G.bossArmor ? ' hot' : ''}">PLATE ${G.bossArmor ? 'UP · next LIVE on it = 0' : 'DOWN'}</span>`);
   else if (G.boss === 'MIMIC') tells.push(`<span class="tell-chip">MIRROR · copies your items (${G.p2.items.length}/6)</span>`);
@@ -346,7 +352,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.5.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.6.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

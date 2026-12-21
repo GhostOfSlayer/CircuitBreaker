@@ -36,7 +36,7 @@ const HOOK = `<script>
     startMatch, dealRound, beginTurn, aiTurn, useItem, rollItem, rerollChamber,
     chargeRail, getAiOdds, syncIntelOnReveal,
     passTurnAndReload, makeRng, soloCfg, buyPerk, hasPerk, endMatch, launchSoloNow,
-    Campaign, genCampaignMap, campaignPool, campaignBossOf, campaignModOffers, saveStats, BOSSES, BOSS_HOT_HOUSE_RAIL, MODS, MOD_IDS, hasMod, surgeCost, render, CHARACTERS, CHARACTER_ORDER, rivalTell, charIntro, showRivalTell, recordResult,
+    Campaign, genCampaignMap, campaignPool, campaignBossOf, campaignModOffers, saveStats, BOSSES, BOSS_HOT_HOUSE_RAIL, MODS, MOD_IDS, hasMod, surgeCost, render, CHARACTERS, CHARACTER_ORDER, rivalAimLine, rivalRead, maybeRivalRead, settleRivalRead, aiReadsYouAsSelfShooter, charIntro, showRivalAim, recordResult,
     campaignConsts: { CAMPAIGN_FLOORS, CAMPAIGN_LANES, CAMPAIGN_START_HP, CAMPAIGN_MAX_HP_CAP, CAMPAIGN_TRAY, CAMPAIGN_WIN_BONUS, CAMPAIGN_DUEL_CR, CAMPAIGN_ELITE_CR, CAMPAIGN_SKIP_CR, CAMPAIGN_EVENTS, NODE_TYPES, SHOP_PRICES },
     fire: (t, fromAI) => fire(t, fromAI),
     // Advance the game's task queue in simulated time, in the same order the
@@ -148,6 +148,7 @@ export async function installHelpers(page) {
         G.rail = rail;
         G.p1.fuse = p1Fuse; G.p2.fuse = p2Fuse;
         G.scannedThisTurn = false;
+        G.rivalRead = null; G.readThisLoad = false;
         cb.phase = turn === 'P1' ? 'TURN' : 'RESOLVING';
         document.querySelectorAll('.overlay.open').forEach((o) => o.classList.remove('open'));
         return G;

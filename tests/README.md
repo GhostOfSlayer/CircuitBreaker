@@ -33,7 +33,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `campaign.test.mjs` | Campaign map generation (300 seeds), duels carrying HP/items/credits, rewards, shop, rest, events, boss, payouts, save and resume |
 | `bosses.test.mjs` | Campaign bosses: WARDEN plate, MIMIC mirror, OVERSEER hot house, map/intro, old saved maps |
 | `mods.test.mjs` | Campaign MODS: each of the 9 item upgrades, player-only, MOD BAY after elites, shop mod, reward bias, old runs |
-| `characters.test.mjs` | Characters: full sheet for every rival/boss, tells and their honesty (KNOX sure/unsure, MIRA lies, GAMBLER 8/10, CALC silent, ECHO mirrors), rematch intros, per-rival record and last word, RIVALS dossier, old saves |
+| `characters.test.mjs` | Characters: full sheet for every rival/boss, tells (call on the next shell at the start of your turn, stays up until the shell leaves, TRUE/LIE in the log; KNOX always true, MIRA half, GAMBLER 8/10, CALC silent, ECHO says how it reads you), rematch intros, per-rival record and last word, RIVALS dossier, old saves |
 | `files.test.mjs` | `index.html` loads every `js/` file (main.js last), strict mode, offline precache in `sw.js`, clean boot |
 | `art.test.mjs` | Painted art: every webp exists and is precached, mood -> calm/smirk/hurt, duel portrait and boss paintings, table drawing, SVG fallback |
 | `audio.test.mjs` | Sound effects: gunshot, blank click, reload, shock, win, lose all play; mute silences them and is saved; the deal plays reload; files in `SFX_FILES` replace a sound and missing files fall back |

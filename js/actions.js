@@ -51,6 +51,7 @@ function useItem(idx) {
   } else if (it.type === 'EJECT') {
     const wasInv = G.invertedTop;
     const s = G.chamber.shift(); if (s === 'LIVE') G.ejected++;
+    settleRivalRead(s);
     syncIntelOnReveal(s, wasInv);
     G.invertedTop = false;
     G.p1Baited = false; G.p2Baited = false;
@@ -70,6 +71,7 @@ function useItem(idx) {
   } else if (it.type === 'SPLICE') {
     if (G.turn === 'P1' && !G.is2P) { stats.habits.flipUsed = (stats.habits.flipUsed || 0) + 1; saveStats(); }
     [G.chamber[0], G.chamber[1]] = [G.chamber[1], G.chamber[0]];
+    if (G.rivalRead && !G.rivalRead.mirror) { G.rivalRead = null; pushLog('SPLICE: the rival\'s call no longer points at the top shell.'); }
     G.p1Baited = false; G.p2Baited = false;
     G.lastAction = `${who} USED SPLICE`; Audio.sfx('item_flip'); toast('SPLICE: Next two shells swapped.', 'good');
     pushLog(`${who}: SPLICE`);
@@ -173,6 +175,7 @@ function fire(target, fromAI = false) {
     $('flashFx').classList.remove('telegraph');
     Audio.applyVol(false);
     const shell = G.chamber.shift();
+    settleRivalRead(shell);
     const wasInverted = G.invertedTop;
     syncIntelOnReveal(shell, wasInverted);
     G.invertedTop = false;
