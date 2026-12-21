@@ -718,3 +718,10 @@ button:disabled, [aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; po
 #fbStatus.err { color: var(--amber); }
 #fbCopy[hidden] { display: none; }
 #fbSend:has(+ #fbCopy[hidden]) { grid-column: 1 / -1; }
+/* Settings sections and the backup / delete sheets */
+.set-sec { font-size: 10px; font-weight: 900; letter-spacing: 0.14em; color: var(--amber); margin-top: 4px; }
+.set-note { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.bk-file { display: flex; align-items: center; justify-content: center; cursor: pointer; text-align: center; }
+#bkStatus { min-height: 16px; font-size: 12px; font-weight: 800; color: var(--cyan-hi); }
+#bkStatus.err { color: var(--amber); }
+#bkRestore:disabled { opacity: 0.45; }

@@ -1,3 +1,21 @@
+# CHANGELOG — CIRCUIT BREAKER v17.11.0 (Settings and save backup)
+
+## Settings
+- The Settings sheet is grouped: SOUND, PLAY, SAVE, ABOUT. Sound toggle and volumes, speed, haptics, **Reduced Motion**, button layout and tutorial replay are unchanged in behaviour.
+- Reduced Motion already started ON when the device asks for less motion (`prefers-reduced-motion`); a note under the switch now says so.
+- **Delete Progress** replaces the double-tap RESET DATA. It opens a clear confirmation sheet (KEEP MY PROGRESS / DELETE PROGRESS). It erases credits, wins, lore, perks, rival records and any Campaign run, and keeps your settings. The old save is kept as a backup first.
+
+## Save backup (Settings → Export / Import)
+- **Export**: DOWNLOAD FILE (`circuitbreaker-save-YYYY-MM-DD.json`, a few KB) or COPY TEXT.
+- **Import**: paste the text or choose the file. The file is checked first (right format, not from a newer game, numbers and lists of the right type, saved Campaign run valid, size limit, prototype keys dropped). A bad file shows a reason and **never touches** the current save.
+- Importing or deleting keeps the previous save in a backup slot (`cb_save_backup`); **RESTORE PREVIOUS SAVE** brings it back (and keeps the replaced save as the new backup, so it can be undone).
+- Only progress and settings go in the file. Nothing is sent anywhere.
+
+## Compatibility
+- Saves unchanged (schema 14.3). Cache `circuit-breaker-v17-11-0`; assets `?v=17.11.0`. New file `js/backup.js`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.10.0 (Feedback button)
 
 ## Feedback

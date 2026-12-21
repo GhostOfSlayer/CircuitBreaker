@@ -78,6 +78,7 @@ document.querySelectorAll('.opp-ava').forEach(el => {
   }
 });
 Feedback.bind();
+Backup.bind();
 refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
 setTimeout(() => preloadArt([SOLO_SECTORS[0].oppId]), 400); // after first paint: the table and the first Solo rival only
 

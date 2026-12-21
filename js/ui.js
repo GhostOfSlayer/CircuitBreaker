@@ -396,24 +396,6 @@ $('btnHaptics').addEventListener('click', () => { prefs.haptics = !prefs.haptics
 $('btnMotion').addEventListener('click', () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); });
 $('btnHand').addEventListener('click', () => { prefs.hand = prefs.hand === 'R' ? 'L' : 'R'; savePrefs(); syncPrefs(); });
 $('btnModeToggle').addEventListener('click', () => { prefs.trigger = prefs.trigger === 'hold' ? 'tap' : 'hold'; savePrefs(); syncPrefs(); });
-$('btnResetData').addEventListener('click', () => {
-  const b = $('btnResetData');
-  if (!b.classList.contains('armed')) {
-    b.classList.add('armed'); b.textContent = 'TAP TO CONFIRM';
-    if (resetArmedTimer) clearTimeout(resetArmedTimer);
-    resetArmedTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'RESET DATA'; resetArmedTimer = null; }, 3500);
-    return;
-  }
-  if (resetArmedTimer) { clearTimeout(resetArmedTimer); resetArmedTimer = null; }
-  b.classList.remove('armed'); b.textContent = 'RESET DATA';
-  try { [STORAGE_KEY, ...LEGACY_KEYS, 'cb13_prefs', 'cb13_stats'].forEach(k => localStorage.removeItem(k)); } catch {}
-  prefs = makeDefaultPrefs();
-  stats = makeDefaultStats();
-  savePrefs(); saveStats();
-  Audio.applyVol(); syncPrefs();
-  closeModal('setModal'); goHome();
-  toast('All local save data reset.', 'good');
-});
 $('btnUpdateSW').addEventListener('click', async () => {
   const b = $('btnUpdateSW');
   if (updateBtnTimer) { clearTimeout(updateBtnTimer); updateBtnTimer = null; }
