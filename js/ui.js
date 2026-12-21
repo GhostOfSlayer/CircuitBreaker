@@ -199,7 +199,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'escape') {
     if (openOverlay && openOverlay.id !== 'curtainOverlay' && openOverlay.id !== 'receiptModal') { closeModal(openOverlay.id); return; }
   }
-  if (k === 'm') { prefs.mute = !prefs.mute; savePrefs(); Audio.applyVol(); syncPrefs(); return; }
+  if (k === 'm') { toggleMute(); return; }
   if (k === '?' || (e.shiftKey && k === '/')) { if ($('helpModal').classList.contains('open')) closeModal('helpModal'); else if (!openOverlay) openModal('helpModal'); return; }
   if (k === 'p' && phase !== 'HOME' && phase !== 'MAP') {
     const pm = $('pauseModal');
@@ -216,6 +216,9 @@ window.addEventListener('keydown', (e) => {
 
 function syncPrefs() {
   $('btnMute').classList.toggle('muted', prefs.mute);
+  $('btnSound').textContent = prefs.mute ? 'OFF' : 'ON';
+  $('btnSound').classList.toggle('on', !prefs.mute);
+  $('btnSound').setAttribute('aria-pressed', String(!prefs.mute));
   $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
   $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
   $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
@@ -312,7 +315,9 @@ $('btnHome').addEventListener('click', () => {
   openModal('pauseModal');
   toast('Tap EXIT TO MENU to leave match.', 'good');
 });
-$('btnMute').addEventListener('click', () => { prefs.mute = !prefs.mute; savePrefs(); Audio.applyVol(); syncPrefs(); });
+function toggleMute() { prefs.mute = !prefs.mute; savePrefs(); Audio.unlock(); Audio.applyVol(); syncPrefs(); }
+$('btnMute').addEventListener('click', toggleMute);
+$('btnSound').addEventListener('click', toggleMute);
 $('btnHelp').addEventListener('click', () => openModal('helpModal'));
 $('btnHelpClose').addEventListener('click', () => closeModal('helpModal'));
 $('btnHelpOk').addEventListener('click', () => closeModal('helpModal'));
@@ -341,7 +346,7 @@ $('btnSwapSides').addEventListener('click', () => {
 });
 $('btnRecHome').addEventListener('click', goHome);
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.4.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || 'CIRCUIT BREAKER v17.5.0'} · ${$('recStamp').textContent} · RANK ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

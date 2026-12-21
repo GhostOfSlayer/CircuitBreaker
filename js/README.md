@@ -13,7 +13,7 @@ other file. This keeps the game working when opened straight from disk
 | 2 | `data.js` | Rules constants and game data: items, campaign mods and bosses, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
 | 3 | `characters.js` | Characters for every rival and boss: bio, play style, dialogue, pre-shot tells with per-rival honesty (`rivalTell`), opening lines (`charIntro`) |
 | 4 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces; loader for the painted art in `assets/art/` (`artImg`, `artKey`, `artFaceHTML`) with the SVG kept as fallback |
-| 5 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music) |
+| 5 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music); `SFX_FILES` swaps in recorded files from `assets/sfx/` |
 | 6 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
 | 7 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks and tells (`showRivalTell`) |
 | 8 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
