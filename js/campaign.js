@@ -312,7 +312,7 @@ const Campaign = {
     const r = this.run;
     showChoice({
       title: `BOSS · ${b.name}`,
-      text: `<b>${b.rule}</b> — ${escapeHtml(b.desc)}<br><br>${b.hp} HP · You: HP ${r.hp}/${r.maxHp} · tray ${r.items.length}/${CAMPAIGN_TRAY}.`,
+      text: `${artFaceHTML(artKey(b.id), '', 'boss-art')}<b>${b.rule}</b> — ${escapeHtml(b.desc)}<br><br>${b.hp} HP · You: HP ${r.hp}/${r.maxHp} · tray ${r.items.length}/${CAMPAIGN_TRAY}.`,
       options: [
         { label: 'SIT DOWN', sub: 'Start the boss duel', kind: 'rose', fn: () => { closeModal('choiceModal'); this.startFight(n); } },
         { label: 'NOT YET', kind: 'cyan', fn: () => closeModal('choiceModal') }
@@ -497,12 +497,13 @@ const Campaign = {
       const state = r.visited.includes(n.id) ? 'done' : (avail.has(n.id) ? 'open' : 'locked');
       const who = n.type === 'BOSS' ? campaignBossOf(n).name : (FIGHT_TYPES.includes(n.type) ? OPPONENTS[n.oppId].name : t.label);
       const aria = `${t.label}${FIGHT_TYPES.includes(n.type) ? ' vs ' + who : ''}, floor ${n.floor + 1}${state === 'open' ? ', available' : (state === 'done' ? ', cleared' : '')}`;
-      return `<button type="button" class="map-node t-${n.type.toLowerCase()} ${state}${n.id === r.at ? ' here' : ''}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(n.type === 'BOSS' ? campaignBossOf(n).short : t.desc)}"><span class="mn-ico">${t.icon}</span><span class="mn-lbl">${who}</span></button>`;
+      return `<button type="button" class="map-node t-${n.type.toLowerCase()} ${state}${n.id === r.at ? ' here' : ''}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(n.type === 'BOSS' ? campaignBossOf(n).short : t.desc)}">${n.type === 'BOSS' ? artFaceHTML(artKey(campaignBossOf(n).id, 'idle', true), `<span class="mn-ico">${t.icon}</span>`, 'mn-art') : `<span class="mn-ico">${t.icon}</span>`}<span class="mn-lbl">${who}</span></button>`;
     }).join('');
     $('mapBoard').classList.toggle('still', Boolean(prefs.reducedMotion));
     $('mapBoard').innerHTML = `<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodesHtml}`;
     $('mapBoard').querySelectorAll('.map-node.open').forEach((b) => b.addEventListener('click', () => this.enter(b.dataset.node)));
     const boss = campaignBossOf(r.map[CAMPAIGN_FLOORS - 1][0]);
+    preloadArt([boss.id]);
     $('mapHint').textContent = r.pending ? 'Your last duel was interrupted. Tap it to sit back down.' : `Boss: ${boss.name} · ${boss.short}`;
     const first = $('mapBoard').querySelector('.map-node.open');
     if (first && first.scrollIntoView) { try { first.scrollIntoView({ block: 'center' }); } catch {} }

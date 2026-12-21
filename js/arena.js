@@ -147,6 +147,9 @@ function drawTableRival(ctx, dx, dy, tableY, opp, seats, seatAccent, eyeCol, moo
   ctx.translate(dx + pose.dx, tableY + 4 + pose.dy);
   ctx.rotate(pose.rot); const zoom = arenaZoom() * pose.scale; ctx.scale(zoom, zoom);
   ctx.translate(-dx, -(tableY + 4));
+  const artId = seats ? null : currentArtId(opp);
+  const painted = artId ? artImg(artKey(artId, mood)) : null;
+  if (painted) { drawPaintedRival(ctx, painted, dx, dy, tableY, artId, mood, pose, t); ctx.restore(); return; }
   const id = seats ? 'DUELIST' : opp.id;
   const jitter = (!prefs.reducedMotion && (mood === 'corrupt' || mood === 'panic') && id === 'ECHO')
     ? Math.sin(t * 42) * 2.5 : 0;
@@ -353,6 +356,62 @@ function drawTableRival(ctx, dx, dy, tableY, opp, seats, seatAccent, eyeCol, moo
   ctx.restore();
 }
 
+// A red silhouette of a painting, made once per image (for the hit flash).
+const redTints = new WeakMap();
+function redTint(img) {
+  let c = redTints.get(img);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,84,112,0.75)'; x.fillRect(0, 0, c.width, c.height);
+    redTints.set(img, c);
+  }
+  return c;
+}
+
+// The painted rival (assets/art): one bust per expression, seated behind the desk and moved by
+// the same pose as the drawn one. The desk is drawn over its lower edge.
+function drawPaintedRival(ctx, img, dx, dy, tableY, id, mood, pose, t) {
+  const h = Math.min(250, Math.max(150, tableY / arenaZoom() + 18));
+  const w = h * img.naturalWidth / img.naturalHeight;
+  const x = dx - w / 2, y = dy + 74 - h;
+  if (mood === 'dead') { ctx.filter = 'grayscale(0.85) brightness(0.55)'; ctx.globalAlpha = 0.8; }
+  if ((id === 'ECHO' || id === 'MIMIC') && !prefs.reducedMotion && (mood === 'corrupt' || mood === 'panic' || pose.flash > 0.2)) {
+    const a = ctx.globalAlpha; ctx.globalAlpha = 0.35 * a; // ECHO glitches: a ghost copy slides beside it
+    ctx.drawImage(img, x + Math.sin(t * 42) * 6, y, w, h);
+    ctx.globalAlpha = a;
+  }
+  ctx.drawImage(img, x, y, w, h);
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  if (pose.flash > 0.03) {                     // impact flash: a red copy of the bust fades out
+    ctx.globalAlpha = Math.min(1, 0.6 * pose.flash);
+    ctx.drawImage(redTint(img), x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+  if (pose.sweat) {                            // sweat drops sliding down the face
+    ctx.fillStyle = 'rgba(160, 220, 255, 0.85)';
+    for (let d = 0; d < 3; d++) {
+      const ph = (t * 0.9 + d * 0.37) % 1;
+      const sxd = dx + (d - 1) * w * 0.14;
+      ctx.beginPath(); ctx.ellipse(sxd, y + h * 0.12 + ph * h * 0.18, 1.8, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+}
+
+// Painted backdrop (assets/art/arena.webp): cover-fit over the wall, lamp and window centred.
+function drawArenaBackdrop(img, w, h) {
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  const s = Math.max(w / iw, h / ih);
+  const sw = w / s, sh = h / s;
+  const sx = (iw - sw) / 2, sy = Math.max(0, Math.min(ih - sh, ih * 0.42 - sh / 2));
+  aCtx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  const shade = aCtx.createLinearGradient(0, 0, 0, h);   // darken so the rival and HUD read clearly
+  shade.addColorStop(0, 'rgba(7,5,12,0.55)'); shade.addColorStop(0.6, 'rgba(12,9,20,0.30)'); shade.addColorStop(1, 'rgba(12,9,20,0.62)');
+  aCtx.fillStyle = shade; aCtx.fillRect(0, 0, w, h);
+}
+
 function drawArena(dt) {
   aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const st = STAGES[(G && G.stage) || 'MIRAGE'] || STAGES.MIRAGE;
@@ -365,6 +424,13 @@ function drawArena(dt) {
   const decoyArmed = G && !G.is2P && G.decoyForP2;
   const lampFlicker = (!prefs.reducedMotion && decoyArmed) ? (0.68 + Math.sin(t * 29) * 0.32) : 1;
 
+  const backdrop = artImg('arena');
+  if (backdrop) {
+    drawArenaBackdrop(backdrop, aW, tableY + 30);
+    if (decoyArmed) {                          // armed DECOY: the room light flickers amber
+      aCtx.fillStyle = `rgba(245,195,94,${(0.10 * lampFlicker).toFixed(3)})`; aCtx.fillRect(0, 0, aW, tableY + 30);
+    }
+  } else {
   const wall = aCtx.createLinearGradient(0, 0, 0, tableY);
   wall.addColorStop(0, '#07050c'); wall.addColorStop(0.65, '#120b20'); wall.addColorStop(1, '#1b112d');
   aCtx.fillStyle = wall; aCtx.fillRect(0, 0, aW, tableY);
@@ -436,6 +502,7 @@ function drawArena(dt) {
   aCtx.shadowColor = '#f5c35e'; aCtx.shadowBlur = decoyArmed ? 18 : 10;
   aCtx.fillRect(aW / 2 - 34, aH * 0.13, 68, 3);
   aCtx.shadowBlur = 0;
+  }
 
   const dx = aW / 2, dy = tableY - 46 + breath;
   const eyeCol = (dealerMood === 'corrupt' || dealerMood === 'win') ? '#f5c35e'
@@ -468,6 +535,13 @@ function drawArena(dt) {
     const rw = 88, rh = 8, rx0 = dx - rw / 2, ry0 = tableY + 12;
     const segW = 18, segGap = 5;
     const rHot = G.rail >= RAIL_MAX - 1;
+    const cable = artImg('rail');
+    if (cable) {                               // the ARC RAIL cable glows brighter as it charges
+      const cw = Math.min(aW * 0.44, 168), ch = cw * cable.naturalHeight / cable.naturalWidth;
+      aCtx.globalAlpha = 0.28 + 0.6 * Math.min(1, G.rail / RAIL_MAX) * (rHot && !prefs.reducedMotion ? 0.85 + Math.sin(t * 18) * 0.15 : 1);
+      aCtx.drawImage(cable, dx - cw / 2, ry0 + rh / 2 - ch / 2, cw, ch);
+      aCtx.globalAlpha = 1;
+    }
     aCtx.fillStyle = 'rgba(12,9,20,0.86)';
     aCtx.strokeStyle = rHot ? '#f5c35e' : '#3d4c6e';
     aCtx.lineWidth = 1;
@@ -519,6 +593,13 @@ function drawArena(dt) {
   aCtx.beginPath(); aCtx.ellipse(0, 12 * gunScale, 92 * gunScale, 16 * gunScale, -0.05, 0, Math.PI * 2); aCtx.fill();
   aCtx.rotate(gun.angle);
   aCtx.scale(gunScale, gunScale);
+  const gunArt = artImg('shotgun');
+  if (gunArt) {                                // painted shotgun, muzzle at +x like the drawn one
+    const gw = 236, gh = gw * gunArt.naturalHeight / gunArt.naturalWidth;
+    if (hot) { aCtx.shadowColor = '#ff5470'; aCtx.shadowBlur = 16; }
+    aCtx.drawImage(gunArt, -118, -gh * 0.42, gw, gh);
+    aCtx.shadowBlur = 0;
+  } else {
   aCtx.fillStyle = '#2a2f42'; aCtx.strokeStyle = '#181020'; aCtx.lineWidth = 2;
   aCtx.beginPath(); aCtx.moveTo(-105, -10); aCtx.lineTo(-42, -8); aCtx.lineTo(-42, 12); aCtx.lineTo(-108, 18); aCtx.closePath(); aCtx.fill(); aCtx.stroke();
   aCtx.fillStyle = '#171a27'; aCtx.strokeStyle = hot ? '#ff5470' : '#54c6ff'; aCtx.shadowColor = hot ? '#ff5470' : '#54c6ff'; aCtx.shadowBlur = hot ? 18 : 8;
@@ -531,6 +612,7 @@ function drawArena(dt) {
   aCtx.fillRect(28, -9, 34, 18); aCtx.strokeRect(28, -9, 34, 18);
   aCtx.fillStyle = '#383e54'; aCtx.fillRect(22, -11, 86, 8);
   aCtx.fillStyle = '#1e2230'; aCtx.fillRect(22, -2, 74, 7);
+  }
   if (gun.flash > 0.05) {
     const fl = aCtx.createRadialGradient(112, -7, 4, 118, -7, 74);
     fl.addColorStop(0, gun.flashCol); fl.addColorStop(1, 'transparent');

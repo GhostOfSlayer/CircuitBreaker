@@ -73,11 +73,12 @@ function loop(now) {
 document.querySelectorAll('.opp-ava').forEach(el => {
   const o = OPPONENTS[el.dataset.ava];
   if (o) {
-    el.innerHTML = buildPortraitSVG(o, 'idle', null, 32);
+    el.innerHTML = portraitHTML(o.id, 'idle', 32);
     el.style.borderColor = o.accent || 'var(--border-hi)';
   }
 });
 refreshHome(); syncPrefs(); resizeAll(); requestAnimationFrame(loop);
+setTimeout(() => preloadArt(), 400); // after first paint: the duel scene's paintings
 
 try {
   const modeParam = new URLSearchParams(location.search).get('mode');
