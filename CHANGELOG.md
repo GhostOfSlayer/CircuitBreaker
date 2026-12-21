@@ -1,3 +1,17 @@
+# CHANGELOG — CIRCUIT BREAKER v17.10.0 (Feedback button)
+
+## Feedback
+- New **FEEDBACK** button on the home screen (and in Settings). The player writes a comment, sees exactly what will be sent, and presses SEND. Nothing is sent by itself.
+- The report holds the comment, the app version, a rough device type (like `Android · Chrome · touch`, never the raw user agent), the window size, the current screen and mode, and the last 10 error messages. No name, no email, nothing from the save. A privacy line says so on the sheet.
+- Errors (`error` and unhandled promise rejections) are now kept in a small log (`cb_errors` in localStorage, last 10, short) so a report can show what broke.
+- Comments go to a free **Google Form** (cross-origin POST, no server). The address and the two entry ids live in one place: `FEEDBACK_FORM` at the top of `js/feedback.js`. The form is set up (questions «Σχόλια» and «Στοιχεία»). If it is ever empty, or offline, or if sending fails, the button shares the report with the phone's share sheet, or copies it.
+- Sending is limited to once every 30 seconds per page load, and an empty comment is refused. One count (`feedback`) goes to GoatCounter, with no text.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-10-0`; assets `?v=17.10.0`. New file `js/feedback.js`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.9.0 (Usage counts)
 
 ## Anonymous analytics

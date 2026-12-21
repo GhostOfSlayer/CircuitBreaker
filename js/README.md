@@ -10,19 +10,20 @@ other file. This keeps the game working when opened straight from disk
 | Order | File | What it holds |
 | --- | --- | --- |
 | 1 | `core.js` | Save storage and migration, app-update prompt, `$()`, `readStore`/`writeStore`, `roundRectPath` |
-| 2 | `analytics.js` | `Analytics`: anonymous GoatCounter counts (open, play, share, first duel...); skipped offline, on localhost or with Do Not Track; change `ANALYTICS_CODE` or set it to `''` to switch off |
-| 3 | `data.js` | Rules constants and game data: items, campaign mods and bosses, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
-| 4 | `characters.js` | Characters for every rival and boss: bio, play style, dialogue, tells: the rival's call on the next shell as your turn starts, with per-rival honesty (`rivalRead`), pre-shot aim lines (`rivalAimLine`), opening lines (`charIntro`) |
-| 5 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces; loader for the painted art in `assets/art/` (`artImg`, `artKey`, `artFaceHTML`) with the SVG kept as fallback |
-| 6 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music); `SFX_FILES` swaps in recorded files from `assets/sfx/` |
-| 7 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
-| 8 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks and tells (`maybeRivalRead`, `settleRivalRead`, `showRivalAim`) |
-| 9 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
-| 10 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
-| 11 | `ui.js` | DOM rendering, input, settings, Supply Depot, button wiring |
-| 12 | `campaign.js` | Campaign mode: seeded branching map, rewards, shop, rest, events, saving the run (`stats.run`) |
-| 13 | `tutorial.js` | The guided first round: scripted load, hints, which controls each step allows, first-run flag |
-| 14 | `main.js` | Game loop and start-up; must stay last |
+| 2 | `feedback.js` | `Feedback`: the FEEDBACK sheet (comment + version, rough device type, window size, last 10 JS errors). Sends to a Google Form set in `FEEDBACK_FORM` (top of the file); while that is empty it shares or copies the report. Loaded second so its error log sees every later script |
+| 3 | `analytics.js` | `Analytics`: anonymous GoatCounter counts (open, play, share, first duel...); skipped offline, on localhost or with Do Not Track; change `ANALYTICS_CODE` or set it to `''` to switch off |
+| 4 | `data.js` | Rules constants and game data: items, campaign mods and bosses, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |
+| 5 | `characters.js` | Characters for every rival and boss: bio, play style, dialogue, tells: the rival's call on the next shell as your turn starts, with per-rival honesty (`rivalRead`), pre-shot aim lines (`rivalAimLine`), opening lines (`charIntro`) |
+| 6 | `art.js` | SVG art: items, shells, card backs, rival portraits and faces; loader for the painted art in `assets/art/` (`artImg`, `artKey`, `artFaceHTML`) with the SVG kept as fallback |
+| 7 | `audio.js` | Procedural Web Audio (`Audio.sfx`, music); `SFX_FILES` swaps in recorded files from `assets/sfx/` |
+| 8 | `arena.js` | Canvas drawing: home screen, table, gun, effects, the animated rival |
+| 9 | `match.js` | Match state, dealing, the HOT RAIL, turns, rival barks and tells (`maybeRivalRead`, `settleRivalRead`, `showRivalAim`) |
+| 10 | `ai.js` | `aiTurn()`: the rival's decisions for every personality |
+| 11 | `actions.js` | `useItem()`, `fire()`, passing the turn, `endMatch()` |
+| 12 | `ui.js` | DOM rendering, input, settings, Supply Depot, button wiring |
+| 13 | `campaign.js` | Campaign mode: seeded branching map, rewards, shop, rest, events, saving the run (`stats.run`) |
+| 14 | `tutorial.js` | The guided first round: scripted load, hints, which controls each step allows, first-run flag |
+| 15 | `main.js` | Game loop and start-up; must stay last |
 
 Rules for changes:
 

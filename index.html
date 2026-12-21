@@ -27,8 +27,8 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v17.9.0 — First Round</title>
-<link rel="stylesheet" href="./css/style.css?v=17.9.0" />
+<title>CIRCUIT BREAKER v17.10.0 — First Round</title>
+<link rel="stylesheet" href="./css/style.css?v=17.10.0" />
 </head>
 <body>
 <div class="grain"></div>
@@ -44,7 +44,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v17.9.0 · FIRST ROUND</span>
+              <span class="badge">v17.10.0 · FIRST ROUND</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -123,6 +123,7 @@
             <button class="btn-main" type="button" id="btnLore">LORE (<span id="loreCnt">1/8</span>)</button>
             <button class="btn-main" type="button" id="btnHomeSet">SETTINGS</button>
           </div>
+          <button class="btn-main" type="button" id="btnHomeFeedback" aria-haspopup="dialog" aria-controls="fbModal">FEEDBACK</button>
           <div class="credit-note">Original indie neo-noir tactical chamber duel with Shared Energy Rail.</div>
         </div>
       </div>
@@ -309,8 +310,25 @@
     <div class="set-row"><span>Button Layout</span><button class="chip on" type="button" id="btnHand">Right-Handed</button></div>
     <div class="set-row"><span>Tutorial</span><button class="chip on" type="button" id="btnTutReplay" aria-label="Replay the tutorial">REPLAY</button></div>
     <div class="set-row"><span>Privacy</span><span id="privacyNote" style="font-size:11px;line-height:1.35;color:var(--muted);text-align:right;max-width:62%;">Anonymous counts only (opens, play, shares). No cookies, no personal data, nothing from your save. Skipped offline or with Do Not Track.</span></div>
+    <div class="set-row"><span>Feedback</span><button class="chip amber on" type="button" id="btnSetFeedback" aria-haspopup="dialog" aria-controls="fbModal">SEND FEEDBACK</button></div>
     <div class="set-row"><span>Offline Cache</span><button class="chip amber on" type="button" id="btnUpdateSW">CHECK UPDATE</button></div>
     <div class="set-row"><span>Save Data</span><button class="chip rose-btn" type="button" id="btnResetData">RESET DATA</button></div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="overlay" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="fbTitle">FEEDBACK</span><button class="ico-btn" type="button" id="btnFbClose" aria-label="Close">✕</button></div>
+    <label class="drawer-lbl" for="fbComment">WHAT HAPPENED? WHAT WOULD YOU CHANGE?</label>
+    <textarea id="fbComment" class="fb-text" rows="4" maxlength="1000" placeholder="A bug, an idea, anything"></textarea>
+    <div class="fb-note" id="fbPrivacy">Sends only what you type, plus the app version, a rough device type (like Android · Chrome · touch), the window size and recent error messages. No name, no email, nothing from your save. Nothing is sent unless you press the button.</div>
+    <details class="fb-details"><summary>See what will be sent</summary><textarea id="fbReport" class="fb-text" rows="7" readonly aria-label="Report that will be sent"></textarea></details>
+    <div class="row2">
+      <button class="btn-main cyan" type="button" id="fbSend">SEND</button>
+      <button class="btn-main" type="button" id="fbCopy">COPY</button>
+    </div>
+    <div id="fbStatus" role="status" aria-live="polite"></div>
   </div>
 </div>
 
@@ -447,19 +465,20 @@
   </div>
 </div>
 
-<script src="./js/core.js?v=17.9.0"></script>
-<script src="./js/analytics.js?v=17.9.0"></script>
-<script src="./js/data.js?v=17.9.0"></script>
-<script src="./js/characters.js?v=17.9.0"></script>
-<script src="./js/art.js?v=17.9.0"></script>
-<script src="./js/audio.js?v=17.9.0"></script>
-<script src="./js/arena.js?v=17.9.0"></script>
-<script src="./js/match.js?v=17.9.0"></script>
-<script src="./js/ai.js?v=17.9.0"></script>
-<script src="./js/actions.js?v=17.9.0"></script>
-<script src="./js/ui.js?v=17.9.0"></script>
-<script src="./js/campaign.js?v=17.9.0"></script>
-<script src="./js/tutorial.js?v=17.9.0"></script>
-<script src="./js/main.js?v=17.9.0"></script>
+<script src="./js/core.js?v=17.10.0"></script>
+<script src="./js/feedback.js?v=17.10.0"></script>
+<script src="./js/analytics.js?v=17.10.0"></script>
+<script src="./js/data.js?v=17.10.0"></script>
+<script src="./js/characters.js?v=17.10.0"></script>
+<script src="./js/art.js?v=17.10.0"></script>
+<script src="./js/audio.js?v=17.10.0"></script>
+<script src="./js/arena.js?v=17.10.0"></script>
+<script src="./js/match.js?v=17.10.0"></script>
+<script src="./js/ai.js?v=17.10.0"></script>
+<script src="./js/actions.js?v=17.10.0"></script>
+<script src="./js/ui.js?v=17.10.0"></script>
+<script src="./js/campaign.js?v=17.10.0"></script>
+<script src="./js/tutorial.js?v=17.10.0"></script>
+<script src="./js/main.js?v=17.10.0"></script>
 </body>
 </html>

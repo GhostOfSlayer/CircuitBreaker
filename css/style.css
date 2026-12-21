@@ -707,3 +707,14 @@ button:disabled, [aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; po
   .tut-hint:not(.hidden) ~ .turn-pill-row, .tut-hint:not(.hidden) ~ .toast { display: none; } /* no room for both on a phone held sideways */
 }
 @media (prefers-reduced-motion: reduce) { .tut-focus { animation: none; } }
+
+/* Feedback sheet */
+.fb-text { width: 100%; box-sizing: border-box; resize: vertical; padding: 8px 9px; border-radius: 6px; border: 1px solid var(--border); background: rgba(12,9,20,0.92); color: var(--text); font: inherit; font-size: 13px; }
+.fb-text:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.fb-note { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.fb-details summary { font-size: 11px; font-weight: 800; color: var(--cyan-hi); padding: 6px 0; }
+.fb-details .fb-text { font-size: 11px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+#fbStatus { min-height: 16px; font-size: 12px; font-weight: 800; color: var(--cyan-hi); }
+#fbStatus.err { color: var(--amber); }
+#fbCopy[hidden] { display: none; }
+#fbSend:has(+ #fbCopy[hidden]) { grid-column: 1 / -1; }
