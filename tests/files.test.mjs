@@ -44,9 +44,22 @@ test('the asset version in index.html matches the service worker cache name', as
 
 test('the service worker precaches the stylesheet and every script for offline play', async () => {
   const sw = await read('sw.js');
-  const block = sw.slice(sw.indexOf('CRITICAL_ASSETS'), sw.indexOf('];', sw.indexOf('CRITICAL_ASSETS')));
+  const block = sw.slice(sw.indexOf('const CODE_FILES'), sw.indexOf('];', sw.indexOf('const CODE_FILES')));
   const files = ['css/style.css', ...(await readdir(path.join(ROOT, 'js'))).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f)];
-  for (const f of files) assert.ok(block.includes(`'./${f}'`), `${f} missing from CRITICAL_ASSETS`);
+  for (const f of files) assert.ok(block.includes(`'./${f}'`), `${f} missing from CODE_FILES`);
+  assert.match(sw, /const CRITICAL_ASSETS = \['\.\/', '\.\/index\.html'\];/);
+});
+
+test('versions and the sw.js file lists match tools/sync-version.mjs (run `npm run sync` after adding art or bumping)', async () => {
+  const { plan, currentVersion } = await import('../tools/sync-version.mjs');
+  const v = currentVersion(ROOT);
+  assert.deepEqual(Object.keys(plan(ROOT, v).files), [], 'generated files are out of date');
+  const html = await read('index.html');
+  assert.equal(html.match(/\.js\?v=([\d.]+)"/)[1], v);
+  assert.match(await read('js/art.js'), /const ART_V = APP_VERSION;/);
+  // A bump would touch index.html, core.js and sw.js, and nothing else.
+  assert.deepEqual(Object.keys(plan(ROOT, '99.0.0').files).sort(), ['index.html', 'js/core.js', 'sw.js']);
+  assert.match(plan(ROOT, '99.0.0').files['sw.js'], /const CACHE_NAME = 'circuit-breaker-v99-0-0';/);
 });
 
 let browser, context;

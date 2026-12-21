@@ -180,6 +180,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     if (cfg.is2P && !keepSeries) { series = { p1: 0, p2: 0 }; swapped1v1 = false; }
   }
   lastConfig = Object.assign({}, cfg);
+  preloadArt(matchArtIds(cfg)); // this rival's three moods now, the next sector's in the background
   const boss = (!cfg.is2P && cfg.boss && BOSSES[cfg.boss]) || null;
   const baseOpp = OPPONENTS[boss ? boss.oppId : cfg.oppId] || OPPONENTS.VEX_CAUTIOUS;
   // A boss keeps its rival's AI, voice and portrait (same id) under its own name.

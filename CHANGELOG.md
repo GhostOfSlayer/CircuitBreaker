@@ -1,3 +1,26 @@
+# CHANGELOG — CIRCUIT BREAKER v17.6.1 (Lighter loading, clearer map)
+
+## Images load once
+- **Cache-first paintings**: once a painting is in the offline cache, the service worker answers it straight away. Launches no longer re-request every image from the network. Cache keys keep the `?v=`, so a new version never shows an older file.
+- **No double download on the first visit**: the service worker now fetches the same `?v=` URLs the page uses, so anything the page already loaded comes from the browser cache instead of a second download (about 3 MB down to about 1.5 MB of paintings on a first visit).
+- **Preload only who is next**: the home screen warms the table and the first Solo rival instead of all six rivals (18 paintings). A match warms the current rival's three moods and the next sector's rival; the campaign map warms the boss and the rivals on the nodes you can pick next.
+- A painting missing from the cache is fetched without the 3.5 s timeout, so a slow phone connection no longer gives up on it.
+
+## Campaign map
+- The three VEX-9 units show their style under the name (**CAUTIOUS**, **GAMBLER**, **CALC**) in their own colour, also in the node's screen-reader label and tooltip.
+- The MIMIC boss badge now shows both mirrored heads (full painting, framed) instead of the unreadable seam of the head crop.
+
+## Code
+- `tools/sync-version.mjs` (`npm run sync [version]`): sets the version in `index.html` (`?v=`, title, badge) and `APP_VERSION` in `js/core.js`, and regenerates the block in `sw.js` (`VERSION`, `CACHE_NAME`, `CODE_FILES`, `ART_FILES` from `assets/art/`). `--check` fails if anything is out of date; a test runs it.
+- `js/art.js`: `ART_V` reads `APP_VERSION`; `preloadArt(ids)` has no "every rival" default; `matchArtIds(cfg)`. `js/ui.js` uses `APP_VERSION`.
+- `js/campaign.js`: `campaignRivalLabel()`, `campaignBossMapArt()`.
+- Tests: `tests/sw.test.mjs` (real local server and service worker: one download per painting, no network on a cached launch, offline), preload and map tests in `art.test.mjs` / `bosses.test.mjs`.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-6-1`; assets `?v=17.6.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.6.0 (Tells)
 
 Rival tells now give you something to act on. They used to come a split second before the rival fired, when you could no longer do anything with them.

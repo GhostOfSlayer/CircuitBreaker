@@ -104,3 +104,29 @@ test('a missing painting falls back to the SVG portrait', async () => {
   assert.ok(r.svgShown);
   assert.equal(r.img, null);
 });
+
+test('paintings are preloaded only for who is up now and next, not every rival', async () => {
+  const r = await game((T) => {
+    const keys = () => Object.keys(artCache).filter((k) => !k.startsWith('faces/'));
+    const fresh = () => { for (const k of Object.keys(artCache)) delete artCache[k]; };
+    fresh(); preloadArt([SOLO_SECTORS[0].oppId]);
+    const home = keys().sort();
+    const ids = {
+      solo1: matchArtIds(soloCfg(SOLO_SECTORS[0])),
+      solo9: matchArtIds(soloCfg(SOLO_SECTORS[8])),
+      iron: matchArtIds({ mode: 'IRONMAN', oppId: IRON_STAGES[0].oppId, sectorIndex: 0 }),
+      boss: matchArtIds({ mode: 'CAMPAIGN', oppId: 'ECHO', boss: 'MIMIC' }),
+      duo: matchArtIds({ mode: '1V1', is2P: true, oppId: 'KNOX' })
+    };
+    fresh(); T.start('MIRA'); // a Solo sector-1 config: MIRA now, sector 2's VEX_CAUTIOUS next
+    const duel = keys().filter((k) => /-(calm|smirk|hurt)$/.test(k)).sort();
+    return { home, ids, duel };
+  });
+  assert.deepEqual(r.home, ['VEX_CAUTIOUS-calm', 'VEX_CAUTIOUS-hurt', 'VEX_CAUTIOUS-smirk', 'arena', 'rail', 'shotgun']);
+  assert.deepEqual(r.ids.solo1, ['VEX_CAUTIOUS']); // sector 2 is VEX_CAUTIOUS again
+  assert.deepEqual(r.ids.solo9, ['VEX_CALC']);
+  assert.equal(r.ids.iron.length, 2);
+  assert.deepEqual(r.ids.boss, ['MIMIC']);
+  assert.deepEqual(r.ids.duo, []);
+  assert.deepEqual(r.duel, ['MIRA-calm', 'MIRA-hurt', 'MIRA-smirk', 'VEX_CAUTIOUS-calm', 'VEX_CAUTIOUS-hurt', 'VEX_CAUTIOUS-smirk']);
+});
