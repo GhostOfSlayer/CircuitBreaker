@@ -1,3 +1,16 @@
+# CHANGELOG — CIRCUIT BREAKER v17.9.0 (Usage counts)
+
+## Anonymous analytics
+- The game now counts a few events with GoatCounter: page open, PLAY, first tutorial finished, first duel (win or lose), campaign floor reached, Share and PWA install. No cookies, no personal data, no fingerprinting, no consent banner. Nothing from your save is sent.
+- Each count is one tiny image request with only the event name. It is skipped offline, on localhost / `file://`, and when the browser sends Do Not Track, and any failure is ignored, so play never breaks.
+- Settings has a **Privacy** line that says so.
+- Setup (once): create a free site at goatcounter.com with the code `circuitbreaker-game`. To use another code, change `ANALYTICS_CODE` in `js/analytics.js` (empty switches analytics off).
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-9-0`; assets `?v=17.9.0`. New file `js/analytics.js`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.8.0 (Play and Share)
 
 ## One button to start

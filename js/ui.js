@@ -353,6 +353,7 @@ function resultShareText() {
 }
 let shareBtnTimers = {};
 async function shareText(text, btn, idleLabel) {
+  Analytics.send('share');
   const flash = (label) => {
     btn.textContent = label;
     clearTimeout(shareBtnTimers[btn.id]);

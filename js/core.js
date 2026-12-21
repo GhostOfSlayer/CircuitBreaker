@@ -3,7 +3,7 @@
 'use strict';
 
 // Release version. Set by tools/sync-version.mjs together with every ?v= in index.html and sw.js.
-const APP_VERSION = '17.8.0';
+const APP_VERSION = '17.9.0';
 const STORAGE_KEY = 'circuit_breaker_save_v14_3';
 const LEGACY_KEYS = ['circuit_breaker_save_v14_2', 'circuit_breaker_save_v14_1', 'circuit_breaker_save_v14_0', 'circuit_breaker_save_v13_2'];
 const SCHEMA_VER = 14.3;
