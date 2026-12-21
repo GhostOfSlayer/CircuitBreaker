@@ -9,7 +9,11 @@
 //   action  the form's  https://docs.google.com/forms/d/e/<FORM_ID>/formResponse  address
 //   comment the entry id of the question that receives the player's comment, e.g. 'entry.123456789'
 //   details the entry id of the question that receives the version/device/error text
-const FEEDBACK_FORM = { action: '', comment: '', details: '' };
+const FEEDBACK_FORM = {
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLSfTS2cpM6Rq1vvbBF8RgYwDwFoyqKEwI5H1L9ZR8_wJU2lCwA/formResponse',
+  comment: 'entry.1543077941', // question "Σχόλια"
+  details: 'entry.2004310699' // question "Στοιχεία"
+};
 
 const FEEDBACK_ERRORS_KEY = 'cb_errors';
 const FEEDBACK_MAX_ERRORS = 10;
