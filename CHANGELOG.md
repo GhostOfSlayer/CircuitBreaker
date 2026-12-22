@@ -1,3 +1,14 @@
+# CHANGELOG — CIRCUIT BREAKER v17.15.0 (Last moves in feedback)
+
+## Feedback
+- The report now includes the last 10 lines of the action log (oldest first), so a bug can be followed. They show in **See what will be sent** before anything goes out, and the privacy line says so (EN and ΕΛ).
+- The moves are sent in English. Nothing new is stored: the log lives in memory, so after a reload it is empty until a match is played.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-15-0`; assets `?v=17.15.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.14.0 (real sounds)
 
 - Gunshot, heavy gunshot, blank click, reload, electric shock, win and lose now play recorded CC0 sounds (see `assets/sfx/CREDITS.md`). The synthesized versions remain as fallback if a file does not load.
