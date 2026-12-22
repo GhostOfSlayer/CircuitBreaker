@@ -21,8 +21,25 @@ test('panel: the current hits whoever the line points at after both turns', () =
 });
 
 test('panel: with best play the opening is close to even', () => {
-  const v = Math.max(...[2, 3].map((i) => 1 - Brain.value(15 ^ (3 | 1 << i), -1, 2, 5, 5)), Brain.send(3, -1, 1, 5, 5, 1).val);
+  const { HP, HOLD, START: { rail } } = Brain, m = 1; // one line on the rival
+  const v = Math.max(...[1, 2, 3].map((i) => 1 - Brain.value(15 ^ (m | 1 << i), -1, Math.min(Brain.MAX, rail + HOLD), HP, HP)), Brain.send(m, -1, rail, HP, HP, 1).val, Brain.send(m, -1, rail, HP, HP, 2).val);
   assert.ok(v > 0.4 && v < 0.6, `first player wins ${v}`);
+});
+
+test('panel: KNOX keeps its warning and the calculator gives real odds', () => {
+  const knox = RIVALS.find((r) => r.warn);
+  for (let n = 0; n < 300; n++) {
+    const m = n % 16, hot = n % 5 - 1, rail = 1 + n % 5;
+    if (Brain.canStrike(m, hot, rail)) {
+      const a = Brain.act(m, hot, rail, 4, 4, knox, true);
+      assert.ok(a.type === 'send' && a.L === 3 && !a.secret && m >> a.line & 1 && a.line !== hot);
+    }
+  }
+  const calc = RIVALS.find((r) => r.odds); let back = 0; // what it says about your send is how it really defends
+  for (let n = 0; n < 1500; n++) if (!Brain.resolve(0b0111, 0, false, Brain.defend(0b0111, -1, 3, 7, 7, 2, 1, 0.6, calc, [0, 0, 0, 0]), 2).hitsOther) back++;
+  assert.ok(Math.abs(back / 1500 - Brain.risk(0b0111, -1, 3, 7, 7, 2, 0, false)) < 0.06);
+  const easy = Brain.found(0b0001, -1, 3, 7, 7, 1), hard = Brain.found(0b1111, -1, 3, 7, 7, 1);
+  assert.ok(hard > 0.15 && hard < 0.35 && easy > hard, `${easy} ${hard}`);
 });
 
 test('panel: every rival only makes legal moves and speaks as often and as truly as rivals.js says', () => {
