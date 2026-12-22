@@ -25,6 +25,7 @@ const Net = {
     };
     // The goodbye is locked in advance: a page that is closing has no time to do it.
     const bye = await lock({ p: room.id, bye: true, log: [] }); room.bye = () => { for (const s of room.socks) if (s.ready) for (let i = 0; i < 3; i++) s.publish(topic, bye); };
+    if (room.dead) return room; // cancelled while it was being locked
     const tell = async () => {
       if (room.dead) return; const all = await lock({ p: room.id, hi: room.me, log: room.log });
       for (const s of room.socks) if (s.ready) s.publish(topic, all);

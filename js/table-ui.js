@@ -18,7 +18,7 @@ const Table = (() => {
   const claimText = (c) => T(c ? TEXT.sLive : TEXT.sDead);
 
   function open(opts) {
-    close(); o = opts; d = o.duel; who = o.who; me = o.me || 0; decide = null; delete d.known; Feedback.log.length = 0;
+    close(); o = opts; d = o.duel; who = o.who; me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; /* a duel saved by 19.0 has none */ Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
     fxClass(); Sound.start(); Sound.setHum(d.rail); render(); play();

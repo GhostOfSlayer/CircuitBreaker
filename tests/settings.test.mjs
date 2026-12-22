@@ -45,5 +45,6 @@ test('pause holds the table, and offers the rules and the settings; feedback sho
   const was = await p.evaluate(() => $('msg').textContent + Table.duel.rounds + Table.mode); await p.waitForTimeout(6000); assert.equal(await p.evaluate(() => $('msg').textContent + Table.duel.rounds + Table.mode), was);
   await p.click('#box [data-do=how]'); await p.keyboard.press('Escape'); await p.click('#box [data-do=settings]'); assert.equal(await p.locator('#box [data-do=wipe], #box [data-v^=lang]').count(), 0);
   await p.click('#box [data-v="text:l"]'); await p.click('#box [data-do=back]'); await p.click('#box [data-do=close]'); await p.waitForFunction(() => Table.mode !== 'wait');
+  await p.click('#menu'); await p.click('#box [data-do=settings]'); await p.fill('[data-pref=hum]', '0.5'); await p.waitForTimeout(1200); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); assert.ok(await p.evaluate(() => Sound.humG.gain.value > 0.008), 'the hum comes back');
   await p.click('#leave'); await p.click('[data-do=feedback]'); await p.click('#box summary'); assert.match(await p.innerText('#fbData'), /Version: [\s\S]*Last moves/); assert.deepEqual(p.errors, []);
 });

@@ -15,7 +15,7 @@ const Backup = {
   valid(k, v) {
     const obj = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x), num = (x) => typeof x === 'number' && x >= 0, int = (x, max) => Number.isInteger(x) && x >= 0 && x <= max;
     const list = (x, ok, max = 20) => Array.isArray(x) && x.length <= max && x.every(ok), two = (x, ok) => list(x, ok, 2) && x.length === 2, lamp = (x) => Boolean(rivalById(x)), perk = (x) => Run.PERKS.includes(x), aids = (x) => list(x, (a) => Duel.AIDS.includes(a), Duel.BAG);
-    const duel = (d) => obj(d) && d.v === 2 && two(d.hp, Number.isFinite) && two(d.max, (n) => int(n, 99)) && int(d.rail, Duel.MAX) && ['hide', 'pull', 'over'].includes(d.phase) && int(d.turn, 1) && two(d.bag, aids) && two(d.fuse, (f) => typeof f === 'boolean') && ['seen', 'lies', 'put'].every((f) => two(d[f], num)) && (d.phase !== 'pull' || obj(d.lever));
+    const duel = (d) => obj(d) && d.v === 2 && two(d.hp, Number.isFinite) && two(d.max, (n) => int(n, 99)) && int(d.rail, Duel.MAX) && ['hide', 'pull', 'over'].includes(d.phase) && int(d.turn, 1) && two(d.bag, aids) && two(d.fuse, (f) => typeof f === 'boolean') && ['seen', 'lies'].every((f) => two(d[f], num)) && (d.put === undefined || two(d.put, num)) && (d.phase !== 'pull' || obj(d.lever));
     const run = (r) => obj(r) && r.v === 3 && num(r.seed) && typeof r.day === 'string' && int(r.at, r.day ? 3 : 7) && list(r.perks, perk) && list(r.beat, lamp) && aids(r.bag) && num(r.left) && ['path', 'reward', 'duel', 'over'].includes(r.step) && lamp(r.id) && (r.step === 'duel' ? duel(r.duel) : r.duel === null) && (r.step === 'reward' ? list(r.offer, (p) => p === null || perk(p), 2) && r.beat.length > 0 : true);
     const page = ([id, p]) => lamp(id) && obj(p) && ['w', 'l', 'n', 'lies', 'on', 'hit'].every((f) => num(p[f])) && list(p.a, num, 4) && list(p.L, num) && list(p.T, num);
     const rules = {
@@ -64,7 +64,7 @@ const Settings = (() => {
         open(`[data-v="${v}"]`, from); $('box').scrollTop = was;
       }, backup, wipe, update, back: from || (() => App.goHome())
     }, true);
-    for (const r of $('box').querySelectorAll('[data-pref]')) { r.oninput = () => { Prefs.set(r.dataset.pref, +r.value); Sound.level(); }; r.onchange = () => { Sound.start(); Sound.setHum(1, false); if (r.dataset.pref === 'vol') Sound.use(); else Sound.preview(); }; }
+    for (const r of $('box').querySelectorAll('[data-pref]')) { r.oninput = () => { Prefs.set(r.dataset.pref, +r.value); Sound.level(); }; r.onchange = () => { const rest = () => { const at = App.screen === 'table'; Sound.setHum(at ? Table.duel.rail : 1, at); }; Sound.start(); rest(); if (r.dataset.pref === 'vol') Sound.use(); else Sound.preview(rest); }; }
     const f = $('box').querySelector(focus || 'h2'); if (f && f.tagName === 'BUTTON') f.focus(); else { $('box').querySelector('button').focus(); $('box').scrollTop = 0; }
   }
 

@@ -8,6 +8,8 @@
 - Feedback shows **what will be sent** before you send it.
 - Online, you are told when **your friend leaves**, instead of waiting for ever.
 - The sound switch moved from the home page into Settings.
+- A duel left halfway in v19.0 no longer freezes after the update.
+- On small phones the names of the aids and of your light fit their buttons.
 - Rules, lamps and saves unchanged. Cache `circuit-breaker-v19-2-0`; assets `?v=19.2.0`.
 
 ---

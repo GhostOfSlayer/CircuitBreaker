@@ -15,7 +15,7 @@ const Sound = {
   },
   set(on) { this.on = on; if (this.ac) { this.level(); if (on) this.ac.resume(); } },
   level() { if (this.ac) this.master.gain.setTargetAtTime(this.on ? Prefs.vol : 0, this.ac.currentTime, 0.02); },
-  preview() { this.setHum(3); clearTimeout(this.shown); this.shown = setTimeout(() => this.setHum(1, false), 900); }, // lets you hear the hum while you set it
+  preview(rest) { this.setHum(3); clearTimeout(this.shown); this.shown = setTimeout(rest, 900); }, // lets you hear the hum while you set it; rest() puts it back
   setHum(rail, on = true) {
     this.rail = rail; if (!this.ac) return;
     const t = this.ac.currentTime, k = 1 + (rail - 1) * 0.19;
