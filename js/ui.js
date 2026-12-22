@@ -230,6 +230,7 @@ function syncPrefs() {
   $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
   $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
   $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
+  document.documentElement.classList.toggle('reduced-motion', Boolean(prefs.reducedMotion)); // lets the stylesheet stop its pulses too
   $('btnHand').textContent = prefs.hand === 'R' ? 'Right-Handed' : 'Left-Handed';
   $('triggerRow').classList.toggle('left', prefs.hand === 'L');
   $('btnModeToggle').textContent = prefs.trigger === 'hold' ? 'HOLD' : 'TAP';
