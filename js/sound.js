@@ -7,19 +7,21 @@ const Sound = {
     if (this.ac) { if (this.on && !document.hidden) this.ac.resume(); return; }
     try {
       const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)();
-      this.out = ac.createDynamicsCompressor(); this.master = ac.createGain(); this.master.gain.value = this.on ? 1 : 0; this.out.connect(this.master).connect(ac.destination);
+      this.out = ac.createDynamicsCompressor(); this.master = ac.createGain(); this.master.gain.value = this.on ? Prefs.vol : 0; this.out.connect(this.master).connect(ac.destination);
       const f = this.humF = ac.createBiquadFilter(), g = this.humG = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0;
       this.hum = [['sawtooth', 50, 0.5], ['sawtooth', 50.4, 0.5], ['sine', 100, 0.8]].map(([t, hz, v]) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = t; o.frequency.value = hz; a.gain.value = v; o.connect(a).connect(f); o.start(); return [o, hz]; });
       f.connect(g).connect(this.out);
     } catch { this.ac = null; }
   },
-  set(on) { this.on = on; if (this.ac) { this.master.gain.setTargetAtTime(on ? 1 : 0, this.ac.currentTime, 0.02); if (on) this.ac.resume(); } },
+  set(on) { this.on = on; if (this.ac) { this.level(); if (on) this.ac.resume(); } },
+  level() { if (this.ac) this.master.gain.setTargetAtTime(this.on ? Prefs.vol : 0, this.ac.currentTime, 0.02); },
+  preview() { this.setHum(3); clearTimeout(this.shown); this.shown = setTimeout(() => this.setHum(1, false), 900); }, // lets you hear the hum while you set it
   setHum(rail, on = true) {
     this.rail = rail; if (!this.ac) return;
     const t = this.ac.currentTime, k = 1 + (rail - 1) * 0.19;
     for (const [o, hz] of this.hum) o.frequency.setTargetAtTime(hz * k, t, 0.15);
     this.humF.frequency.setTargetAtTime(180 + rail * 90, t, 0.2);
-    this.humG.gain.setTargetAtTime(on ? 0.018 + rail * 0.012 : 0, t, on ? 0.25 : 0.015);
+    this.humG.gain.setTargetAtTime(on ? (0.018 + rail * 0.012) * Prefs.hum : 0, t, on ? 0.25 : 0.015);
   },
   noise(len, type, hz, q, vol, when = 0) {
     const ac = this.ac; if (!ac) return;

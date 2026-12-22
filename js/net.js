@@ -20,14 +20,19 @@ const Net = {
     this.close();
     const topic = 'cblamps/' + this.hex((await this.sha('room ' + secret)).slice(0, 12)), key = await crypto.subtle.importKey('raw', await this.sha('key ' + secret), 'AES-GCM', false, ['encrypt', 'decrypt']);
     const room = this.room = { secret, id: this.secret(), me, them: null, log: [], read: 0, got: [], waiting: null, seen: 0, up: 0, dead: false, socks: [] };
+    const lock = async (what) => {
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(what)))), all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return all;
+    };
+    // The goodbye is locked in advance: a page that is closing has no time to do it.
+    const bye = await lock({ p: room.id, bye: true, log: [] }); room.bye = () => { for (const s of room.socks) if (s.ready) for (let i = 0; i < 3; i++) s.publish(topic, bye); };
     const tell = async () => {
-      if (room.dead) return; const iv = crypto.getRandomValues(new Uint8Array(12)), body = new TextEncoder().encode(JSON.stringify({ p: room.id, hi: room.me, log: room.log }));
-      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body)), all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+      if (room.dead) return; const all = await lock({ p: room.id, hi: room.me, log: room.log });
       for (const s of room.socks) if (s.ready) s.publish(topic, all);
     };
     const hear = async (bytes) => {
       let m; try { m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12)))); } catch { return; }
       if (room.dead || !m || m.p === room.id || !Array.isArray(m.log) || room.them && room.them.id !== m.p) return; // a third phone is ignored
+      if (m.bye) { if (room.them && !room.left) { room.left = true; onChange(); } return; }
       const fresh = !room.them; if (fresh) { room.them = { id: m.p, ...m.hi }; tell(); }
       const back = Date.now() - room.seen > 15000; room.seen = Date.now(); if (m.log.length > room.got.length) room.got = m.log;
       if (fresh || back) onChange(); feed();
@@ -42,8 +47,9 @@ const Net = {
     this.relays.forEach((u) => join(u)); room.beat = setInterval(() => { tell(); if (room.them) onChange(); }, 4000); room.wake = () => { if (!document.hidden) tell(); }; document.addEventListener('visibilitychange', room.wake);
     return room;
   },
-  close() { const r = this.room; if (!r) return; this.room = null; r.dead = true; clearInterval(r.beat); document.removeEventListener('visibilitychange', r.wake); for (const s of r.socks) s.close(); }
+  close() { const r = this.room; if (!r) return; this.room = null; r.dead = true; if (r.them && !r.left && r.bye) r.bye(); clearInterval(r.beat); document.removeEventListener('visibilitychange', r.wake); for (const s of r.socks) s.close(); }
 };
+addEventListener('pagehide', (e) => { if (!e.persisted) Net.close(); }); // closing the game says goodbye too
 // The few parts of MQTT 3.1.1 this needs: connect, subscribe to one topic, publish, ping.
 function Mqtt(url, topic, hear, onUp, onDown) {
   const enc = (s) => { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; };

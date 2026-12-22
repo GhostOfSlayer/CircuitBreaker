@@ -56,12 +56,20 @@ test('two phones with one link play a duel and a rematch over a relay that loses
     assert.ok(r.seen.length > 10 && r.seen.every((m) => !/claim|live|salt|VERA/.test(m)), 'the relay sees only scrambled bytes'); clean(a); clean(b);
   } finally { r.close(); }
 });
+test('a friend who leaves is told to the other one, in the middle of a duel and after it', async () => {
+  const r = await relay(), start = async () => {
+    const a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u]; }, r.url); await aim(a); await a.click('[data-do=online]'); const link = await a.innerText('.link');
+    const b = await g.open({ q: new URL(link).hash, ls: learned }); await aim(b); await b.click('[data-do=join]'); await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open))); return [a, b];
+  };
+  const [a, b] = await start(); await b.click('#leave'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); clean(b);
+  const [c, d] = await start(); await Promise.all([playOn(c), playOn(d)]); await d.close(); await c.waitForFunction(() => /φίλος σου έφυγε/.test($('onState').textContent)); assert.ok(await c.isDisabled('#box [data-do=more]')); clean(c); r.close();
+});
 test('two phones with different versions do not start a duel', async () => {
   const r = await relay(), a = await g.open({ ls: learned }), b = await g.open({ ls: learned }); for (const p of [a, b]) await p.evaluate((u) => { Net.relays = [u]; }, r.url); await a.click('[data-do=online]'); const secret = (await a.innerText('.link')).split('=')[1];
   await b.evaluate((s) => Net.open(s, { lamp: 'DIM' }), secret); await a.waitForFunction(() => /διαφορετική έκδοση/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); r.close();
 });
 test('language and sound are remembered, and every button is big enough to tap', async () => {
-  const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=sound]'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /Ήχος: όχι[\s\S]*English/);
+  const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=settings]'); await p.click('#box [data-v="sound:false"]'); await p.click('#box .main'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /English/); assert.equal(await p.evaluate(() => Sound.on), false);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)), []);
   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight) <= 40); clean(p);
 });

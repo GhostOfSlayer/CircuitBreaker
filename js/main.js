@@ -30,14 +30,21 @@ const App = (() => {
     $('home').innerHTML = `<div class="hero" aria-hidden="true"><img class="l" src="${Table.art('VERA')}" alt=""><img class="r" src="${Table.art('AMPER')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
       <nav>${!learned() && !r ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.score(r))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
       <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, log.score === null ? T(TEXT.dailySub) : T(TEXT.dailyDone, log.score))}${btn('list', TEXT.list, T(TEXT.listSub))}</div></nav>
-      ${top.pot ? `<p class="best">${T(TEXT.best, num(top.pot))}</p>` : ''}<div class="foot">${[['how', TEXT.how], ['sound', Sound.on ? TEXT.soundOn : TEXT.soundOff], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
+      ${top.pot ? `<p class="best">${T(TEXT.best, num(top.pot))}</p>` : ''}<div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
   }
   $('home').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; Sound.start(); Sound.tick();
-    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, daily, pvp, online: () => host(), list, feedback, install,
-      how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), sound: () => { Sound.set(!Sound.on); store.set('sound', Sound.on); home(); }, lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
+    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, daily, pvp, online: () => host(), list, feedback, install, settings: () => Settings.open(),
+      how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
   };
   $('leave').onclick = () => goHome();
+  // Pause: the table waits while a dialog is open. Settings here leave out what would reload the page or change language mid-sentence.
+  function menu() {
+    box(`<h2>${T(TEXT.paused)}</h2><button class="main" data-do="close">${T(TEXT.resume)}</button><nav><button data-do="how">${T(TEXT.how)}</button><button data-do="settings">${T(TEXT.set)}</button></nav>${homeBtn()}`, null, {
+      how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="back">${T(TEXT.back)}</button>`, null, { back: menu }, true),
+      settings: () => Settings.open('', menu), home: () => goHome() }, true);
+  }
+  $('menu').onclick = () => { Sound.start(); Sound.tick(); menu(); };
 
   // ---- the night and the Daily ----
   function newNight() {
@@ -119,6 +126,7 @@ const App = (() => {
   async function meet(secret, me) {
     const room = await Net.open(secret, { lamp: store.get('mylamp', 'FLICK'), v: APP_VERSION }, () => {
       const el = $('onState'); if (el && !room.them) el.textContent = T(room.up > 0 ? TEXT.onWait : TEXT.onLink);
+      if (room.left) return gone(room);
       if (room.playing) Table.message(T(room.quiet() ? TEXT.mQuiet : TEXT.mFriend));
       if (room.them && !room.started) {
         room.started = true; if (room.them.v === APP_VERSION) begin(room, me); // two versions may have different rules
@@ -126,25 +134,34 @@ const App = (() => {
       }
     });
   }
+  // A duel that is already decided keeps its result; only the rematch goes.
+  function gone(room) {
+    if (!room.began || Net.room !== room || room.playing && Table.duel.phase === 'over') return;
+    const more = document.querySelector('#box[open] [data-do=more]');
+    if (more) { more.disabled = true; $('onState').textContent = T(TEXT.onLeft); return; }
+    room.playing = false; Table.close(); box(`<h2>${T(TEXT.onLeft)}</h2><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
+  }
   // The host's first word is the seed. Both phones then run the same duel; whoever lost last time hides first.
   async function begin(room, me, round = 0) {
+    room.began = true;
     if (me === 0 && !round) room.send({ t: 'S', seed: Math.random() * 2 ** 32 >>> 0 }); if (!round) room.seed = me ? (await room.next()).seed : room.log[0].seed;
     if (Net.room !== room) return; closeBox(); run = null; show('table'); room.playing = true;
     Table.open({ duel: Duel.create({ turn: round % 2, seed: room.seed + round * 7919 >>> 0 }), who: rivalById(room.them.lamp) || RIVALS[1], net: room, me, done: ({ won }) => {
       room.playing = false; box(`<h2>${T(won ? TEXT.onWon : TEXT.onLost)}</h2><button class="main" data-do="more">${T(TEXT.rematch)}</button><p id="onState" role="status"></p>${homeBtn()}`, null, { home: () => goHome(), more: async (_, el) => { el.disabled = true; $('onState').textContent = T(TEXT.rematchWait); room.send({ t: 'G' }); await room.next(); if (Net.room === room) begin(room, me, round + 1); } });
+      if (room.left) gone(room);
     } });
   }
 
   // ---- feedback, install ----
   function feedback() {
-    box(`<h2>${T(TEXT.fbT)}</h2><p>${T(TEXT.fbP)}</p><label for="fbText">${T(TEXT.fbLabel)}</label><textarea id="fbText" rows="4" maxlength="1000"></textarea><p id="fbStatus" role="status"></p><button class="main" data-do="send">${T(TEXT.fbSend)}</button><button class="plain" data-do="close">${T(TEXT.close)}</button>`, null, {
+    box(`<h2>${T(TEXT.fbT)}</h2><p>${T(TEXT.fbP)}</p><label for="fbText">${T(TEXT.fbLabel)}</label><textarea id="fbText" rows="4" maxlength="1000"></textarea><details><summary>${T(TEXT.fbSee)}</summary><pre id="fbData"></pre></details><p id="fbStatus" role="status"></p><button class="main" data-do="send">${T(TEXT.fbSend)}</button><button class="plain" data-do="close">${T(TEXT.close)}</button>`, null, {
       send: async (_, el) => { const v = $('fbText').value.trim(); if (v.length < 3) { $('fbStatus').textContent = T(TEXT.fbShort); return; } el.disabled = true; const r = await Feedback.send(v); if (!$('fbStatus')) return; el.disabled = false; $('fbStatus').textContent = T(r === 'sent' ? TEXT.fbSent : r === 'wait' ? TEXT.fbWait : TEXT.fbFail); if (r === 'sent') $('fbText').value = ''; }
-    }, true); $('fbText').focus();
+    }, true); $('fbData').textContent = Feedback.details(); $('fbText').focus();
   }
   async function install() { if (await Install.ask()) return home(); box(`<h2>${T(TEXT.inT)}</h2><p>${T(TEXT[Install.steps(navigator.userAgent, navigator.maxTouchPoints)])}</p><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true); }
 
   function start() {
-    Lang.init(); Sound.on = store.get('sound', true) !== false; if (history.state && history.state.in) history.replaceState(null, '');
+    Lang.init(); Prefs.init(); Sound.on = store.get('sound', true) !== false; if (history.state && history.state.in) history.replaceState(null, '');
     const secret = Net.asked(), mode = new URLSearchParams(location.search).get('mode'); if (secret || mode) history.replaceState(null, '', location.pathname);
     home(); if (secret) return guest(secret);
     let before = false; try { before = Object.keys(localStorage).some((k) => /^(circuit_breaker_save|panel-(done|book|best|run)$)/.test(k)); } catch { /* private mode */ }
