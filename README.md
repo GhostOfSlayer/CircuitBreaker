@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-f5c35e?style=for-the-badge&labelColor=0c0914)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-17.13.0-cf4fb5?style=flat-square&labelColor=0c0914)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-17.14.0-cf4fb5?style=flat-square&labelColor=0c0914)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=0c0914)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 [![PWA](https://img.shields.io/badge/PWA-installable%20%C2%B7%20offline-54c6ff?style=flat-square&labelColor=0c0914)](#-install-and-play-offline)
 [![No build step](https://img.shields.io/badge/build%20step-none-42e695?style=flat-square&labelColor=0c0914)](#-run-it-locally)
@@ -111,7 +111,7 @@ More in [tests/README.md](tests/README.md). Code layout: [js/README.md](js/READM
 ## 🙏 Credits
 
 - Designed and built by **[GhostOfSlayer](https://github.com/GhostOfSlayer)**, with code written together with **Claude** (Anthropic AI).
-- **Art note:** the rival portraits and scene paintings are **AI-generated** and curated by the author. The item icons, shells and fallback portraits are SVG made in code. Sound effects and music are synthesized in the browser.
+- **Art note:** the rival portraits and scene paintings are **AI-generated** and curated by the author. The item icons, shells and fallback portraits are SVG made in code. The main sound effects are CC0 recordings ([CREDITS.md](assets/sfx/CREDITS.md)); the rest and the music are synthesized in the browser.
 - **Inspired by [Buckshot Roulette](https://store.steampowered.com/app/2835570/Buckshot_Roulette/)** by Mike Klubnika. CIRCUIT BREAKER is an independent fan-inspired game with its own setting, rules and characters, and is not affiliated with it.
 
 <div align="center"><sub>▶ <a href="https://ghostofslayer.github.io/CircuitBreaker/">ghostofslayer.github.io/CircuitBreaker</a></sub></div>

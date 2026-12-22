@@ -1,6 +1,7 @@
 // Sound effects (js/audio.js): the synthesized sounds play, mute silences them and
 // is saved, the deal plays the reload sound, and recorded files in SFX_FILES
 // replace a synthesized sound (falling back to it when a file is missing).
+import { access, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { useGame } from './harness.mjs';
@@ -19,20 +20,37 @@ const SPY = () => {
   window.__spy = spy;
 };
 
-test('every core sound effect is listed in SFX_FILES and plays a synthesized sound', async () => {
-  const r = await game((T, [core, spy]) => {
+test('every core sound effect is listed in SFX_FILES and has a synthesized fallback', async () => {
+  const r = await game(async (T, [core, spy]) => {
     new Function(spy)();
+    await Audio.filesLoading;
+    Audio.buffers = {}; // as if no file had loaded
     const out = {};
     for (const k of core) {
       const before = window.__spy.osc + window.__spy.sources.length;
       Audio.sfx(k);
       out[k] = window.__spy.osc + window.__spy.sources.length - before;
     }
-    return { out, keys: Object.keys(SFX_FILES), files: Object.values(SFX_FILES) };
+    return { out, keys: Object.keys(SFX_FILES) };
   }, [CORE, `(${SPY})()`]);
   assert.deepEqual(r.keys, CORE);
-  assert.ok(r.files.every((f) => f === null), 'no files by default: all synthesized');
   for (const k of CORE) assert.ok(r.out[k] >= 2, `${k} makes sound (${r.out[k]} nodes)`);
+});
+
+test('every file in SFX_FILES exists, is small, is cached for offline play, and decodes', async () => {
+  const r = await game(async () => {
+    Audio.unlock();
+    await Audio.loadFiles();
+    return { files: SFX_FILES, loaded: Object.keys(Audio.buffers).sort() };
+  });
+  assert.deepEqual(r.loaded, [...CORE].sort());
+  const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const url of Object.values(r.files)) {
+    const file = new URL('../' + url.replace('./', ''), import.meta.url);
+    await access(file);
+    assert.ok((await readFile(file)).length < 200 * 1024, `${url} under 200 KB`);
+    assert.ok(sw.includes(`'${url}'`), `${url} missing from sw.js`);
+  }
 });
 
 test('mute silences every sound and is saved to the save data; Settings > Sound and the ♪ button agree', async () => {
@@ -67,6 +85,8 @@ test('loading the shells into the gun plays the reload sound', async () => {
 test('a recorded file in SFX_FILES replaces the synthesized sound; a missing file falls back', async () => {
   const r = await game(async (T, spy) => {
     new Function(spy)();
+    await Audio.filesLoading;
+    Audio.buffers = {};
     SFX_FILES.live = './tests/fixtures/beep.wav';
     SFX_FILES.win = './assets/sfx/does-not-exist.ogg';
     await Audio.loadFiles();

@@ -1,3 +1,9 @@
+# CHANGELOG — CIRCUIT BREAKER v17.14.0 (real sounds)
+
+- Gunshot, heavy gunshot, blank click, reload, electric shock, win and lose now play recorded CC0 sounds (see `assets/sfx/CREDITS.md`). The synthesized versions remain as fallback if a file does not load.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.13.0 (License, TAP, openers, keyboard)
 
 ## License
