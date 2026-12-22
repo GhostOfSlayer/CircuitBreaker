@@ -3,6 +3,7 @@
 'use strict';
 const Table = (() => {
   const ALL = [0, 1, 2, 3], PCT = (x) => Math.round(100 * x);
+  const was = []; // which way each lever was last drawn, so that only one that moved swings
   let d, o, who, me = 0, holder = 0, ui, book = store.get('book', {}), token = 0, skip = null;
   // ui.show holds what is on screen while the current runs, because d has already moved on.
   const fresh = () => ({ mode: 'wait', sel: -1, load: 1, secret: false, claim: -1, item: '', msg: '', say: '', face: 'calm', fire: -1, dealt: 0, show: null });
@@ -22,10 +23,12 @@ const Table = (() => {
   }
 
   function open(opts) {
-    token++; o = opts; d = o.duel; who = o.who; me = holder = 0; ui = fresh(); Feedback.log.length = 0;
+    token++; was.length = 0; preload(); o = opts; d = o.duel; who = o.who; me = holder = 0; ui = fresh(); Feedback.log.length = 0;
     ui.say = d.pvp ? '' : say(who.meet); Sound.start(); Sound.setHum(d.rail);
     go();
   }
+  // The hot cables and the other poses must be ready before the first strike, or it would blink.
+  const preload = () => [...ALL.map((i) => `./assets/ui/cables-${i + 1}.webp`), './assets/ui/btn-red.webp', './assets/ui/tag.webp'].forEach((src) => { new Image().src = src; });
   const save = () => { if (o.save) o.save(); };
   // Whose move is it? The only place that decides, so a saved duel can continue from any point.
   function go() {
@@ -154,7 +157,7 @@ const Table = (() => {
       if (!rail.width) pts.shift(); // the first lesson has no rail on screen
       Fx.bolt(pts, r.dealt + 1, 0.6); Fx.bolt(pts, r.dealt, 0.45); if (r.dealt > 1) setTimeout(() => Fx.bolt(pts, r.dealt, 0.35), 140);
       Fx.burst(...end, 10 + 8 * r.dealt); document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 180);
-      if (onMe) { document.body.classList.add('hit'); try { navigator.vibrate?.(40 + 50 * r.dealt); } catch { /* not allowed */ } } else { $('scene').classList.add('struck'); setTimeout(() => $('scene').classList.remove('struck'), 420); }
+      if (onMe) { document.body.classList.add('hit'); try { navigator.vibrate?.(40 + 50 * r.dealt); } catch { /* not allowed */ } }
     } else Fx.burst(x, b.top + b.height / 2, 16);
   }
 
@@ -179,10 +182,11 @@ const Table = (() => {
     $('panel').setAttribute('aria-label', T(TEXT.panel));
     $('panel').innerHTML = ALL.map((i) => {
       const sel = ui.sel === i, turned = sel && (defending || ui.secret), dir = up(i) !== turned; // the picked line is drawn the way it will point
+      const swing = was[i] !== undefined && was[i] !== dir ? ' swing' : ''; was[i] = dir;
       const flow = sel || ui.fire === i, tag = lineTag(i, hot, out), off = out.includes(i), can = canTap(i);
       const dmg = sel && ui.mode === 'send' ? sendDamage()[hitFor(true) ? 0 : 1] : defending ? Duel.answerDamage(d) : 0;
       const badge = ui.fire === i ? `<span class="end">${ui.dealt ? '−' + ui.dealt : T(TEXT.stopped)}</span>` : sel && i !== hot && !(defending && up(i)) ? `<span class="end">${defending ? T(TEXT.maybe) + ' ' : ''}−${dmg}</span>` : '';
-      return `<button class="line ${dir ? 'to-up' : 'to-dn'}${can ? ' can' : ''}${sel ? ' sel' : ''}${flow ? ' flow' : ''}${hot === i ? ' burnt' : ''}${off ? ' off' : ''}${ui.fire === i ? ' fire' : ''}${d.lines[i] ? ' special' : ''}${guiding() && ui.sel < 0 && can ? ' guide' : ''}" data-k="l${i}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${sel}" aria-label="${T(TEXT.lineAria, i, up(i), n())}${tag ? ', ' + tag : ''}"><i class="scr a"></i><i class="scr b"></i><span class="wire up"></span><span class="wire dn"></span><span class="lever"></span><span class="lab">${lineName(i)}</span>${badge}${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
+      return `<button class="line ${dir ? 'to-up' : 'to-dn'}${swing}${can ? ' can' : ''}${sel ? ' sel' : ''}${flow ? ' flow' : ''}${hot === i ? ' burnt' : ''}${off ? ' off' : ''}${ui.fire === i ? ' fire' : ''}${d.lines[i] ? ' special' : ''}${guiding() && ui.sel < 0 && can ? ' guide' : ''}" data-k="l${i}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${sel}" aria-label="${T(TEXT.lineAria, i, up(i), n())}${tag ? ', ' + tag : ''}"><span class="sw"></span><span class="lab">${lineName(i)}</span>${badge}${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
     }).join('');
     $('rail').hidden = lesson() === 1; $('railT').textContent = T(TEXT.rail); $('railN').textContent = `${rail}/5`;
     $('cells').innerHTML = [1, 2, 3, 4, 5].map((k) => `<i class="${k <= rail ? 'on' : ui.mode === 'turn' && k <= rail + Duel.gain(d) ? 'soon' : ''}"></i>`).join(''); $('cells').className = rail >= 5 ? 'full' : '';
@@ -191,7 +195,9 @@ const Table = (() => {
       $('hp' + slot).innerHTML = (slot ? '' : `<span>${d.pvp ? T(TEXT.p, me + 1) : T(TEXT.you)}</span>`) + Array.from({ length: d.max[side] }, (_, k) => `<i class="${k < h ? '' : 'off'}"></i>`).join('') + `<span>${lives(h)[Lang.code === 'el' ? 0 : 1]}${extra ? ' · ' + extra : ''}</span>`;
     });
     const face = d.pvp ? (me ? 'KNOX' : 'MIRA') : who.id;
-    const src = art(face, ui.face); if ($('face').getAttribute('src') !== src) $('face').src = src;
+    const src = art(face, ui.face); if ($('face').getAttribute('src') !== src) $('face').src = $('glow').src = src;
+    const mood = ui.face === 'calm' ? 'idle' : ui.face; if ($('art').className !== `art ${mood}`) $('art').className = `art ${mood}`; // a change of pose plays its movement once
+    const live = ui.fire >= 0 && ui.dealt && up(ui.fire) ? ui.fire : ''; if ($('cables').dataset.on !== String(live)) $('cables').dataset.on = live;
     $('name').textContent = d.pvp ? T(TEXT.p, 2 - me) : who.name; $('tag').textContent = d.pvp ? '' : T(who.tag);
     $('say').textContent = ui.say; $('msg').textContent = ui.msg; $('leave').textContent = '✕'; $('leave').setAttribute('aria-label', T(TEXT.home));
     $('sideUp').textContent = T(TEXT.up); $('sideDn').textContent = T(TEXT.down);

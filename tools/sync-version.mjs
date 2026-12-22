@@ -7,7 +7,7 @@
 //
 // It writes: every ?v= in index.html, the title and badge version, APP_VERSION in
 // js/core.js (the painting URLs carry it), and the generated block in
-// sw.js (VERSION, CACHE_NAME, the js/ files and every webp under assets/art/).
+// sw.js (VERSION, CACHE_NAME, the js/ files and every webp under assets/art/ and assets/ui/).
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,9 +45,9 @@ function swBlock(version, scripts, art) {
     'const CODE_FILES = [',
     [q('css/style.css'), ...scripts.map(q)].join(',\n'),
     '];',
-    '// Every painting in assets/art/.',
+    '// Every painting in assets/art/ and every machine part in assets/ui/.',
     'const ART_FILES = [',
-    art.map((f) => q('assets/art/' + f)).join(',\n'),
+    art.map((f) => q('assets/' + f)).join(',\n'),
     '];',
     GEN_END
   ].join('\n');
@@ -72,7 +72,7 @@ export function plan(root = ROOT_DEFAULT, version = currentVersion(root)) {
   const a = sw.indexOf(GEN_START);
   const b = sw.indexOf(GEN_END);
   if (a === -1 || b === -1) throw new Error('sw.js: generated block markers not found');
-  const art = listFiles(path.join(root, 'assets/art'), '.webp');
+  const art = ['art', 'ui'].flatMap((dir) => listFiles(path.join(root, 'assets', dir), '.webp').map((f) => `${dir}/${f}`));
   next['sw.js'] = sw.slice(0, a) + swBlock(version, scripts, art) + sw.slice(b + GEN_END.length);
 
   // The README version badge (shields.io, `version-17.9.0-`), when the file exists.
