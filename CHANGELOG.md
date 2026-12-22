@@ -1,3 +1,13 @@
+# CHANGELOG — CIRCUIT BREAKER v17.17.2 (Install dialog pictures)
+
+## Install
+- The six pictures in the browser's install dialog are retaken from the current game (they showed v15.2 and "Solo Run"), and the home screen labels and the Solo Ladder shortcut match the current modes.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-17-2`; assets `?v=17.17.2`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.17.1 (No more cut-off text)
 
 ## Fixes

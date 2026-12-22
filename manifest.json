@@ -64,7 +64,7 @@
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Solo run, Daily seeded contracts, local 1v1 and more modes"
+      "label": "Campaign, Solo ladder, Daily case, local 1v1 and more modes"
     },
     {
       "src": "./screenshots/desktop-duel.webp",
@@ -85,12 +85,12 @@
       "sizes": "1920x1080",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Home screen with Solo, Daily, 1v1 and Ironman modes"
+      "label": "Home screen with Campaign, Solo ladder, Daily and 1v1"
     }
   ],
   "shortcuts": [
     {
-      "name": "Solo Run",
+      "name": "Solo Ladder",
       "short_name": "Solo",
       "url": "./index.html?mode=solo",
       "icons": [

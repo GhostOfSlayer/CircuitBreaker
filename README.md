@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-f5c35e?style=for-the-badge&labelColor=0c0914)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-17.17.1-cf4fb5?style=flat-square&labelColor=0c0914)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-17.17.2-cf4fb5?style=flat-square&labelColor=0c0914)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=0c0914)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 [![PWA](https://img.shields.io/badge/PWA-installable%20%C2%B7%20offline-54c6ff?style=flat-square&labelColor=0c0914)](#-install-and-play-offline)
 [![No build step](https://img.shields.io/badge/build%20step-none-42e695?style=flat-square&labelColor=0c0914)](#-run-it-locally)
