@@ -24,8 +24,7 @@ SOFTWARE.
 
 Scope: the license above covers the source code only. It does not cover:
 
-- the AI-generated art (assets/art/ and images made from it, such as app icons,
-  the share image and screenshots): all rights reserved by the owner,
-  Dimitrios (GhostOfSlayer);
-- the sound files: see the credits file in assets/sfx/.
+- the pictures (assets/, the app icons, the share image and the screenshots),
+  which are rendered by the scripts in tools/render/: all rights reserved by
+  the owner, Dimitrios (GhostOfSlayer);
 - the fonts in fonts/: SIL Open Font License 1.1, see the OFL files there.

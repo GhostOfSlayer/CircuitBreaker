@@ -1,7 +1,8 @@
-# Turns the renders of parts.py into the small pictures in assets/ui/. See parts.py.
+# Turns the renders of parts.py, lamps.py and machine.py into the small pictures in assets/. Run it last (`pack.py ui` skips the lamps).
 from PIL import Image,ImageFilter,ImageChops,ImageEnhance
-import os
-P=os.environ.get('RENDER_OUT','/tmp/panel-parts')+'/';O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/ui/');os.makedirs(O,exist_ok=True)
+import os,sys
+P=os.environ.get('RENDER_OUT','/tmp/lamp-renders')+'/'; ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/'); O=ROOT+'ui/'; LAMPS=ROOT+'lamps/'
+for d in (O,LAMPS): os.makedirs(d,exist_ok=True)
 def bloom(i,r=(5,22),k=1.0,pre=None):
     rgb=Image.new('RGB',i.size,(0,0,0));rgb.paste(i,(0,0),i.getchannel('A')); r_,g,b=rgb.split()
     m=ImageChops.multiply(r_.point(lambda v:255 if v>225 else 0),b.point(lambda v:255 if v<235 else 0)); m=ImageChops.multiply(m,ImageChops.subtract(r_,b).point(lambda v:255 if v>45 else 0))
@@ -14,21 +15,28 @@ def bloom(i,r=(5,22),k=1.0,pre=None):
 def lv(i,g,s=1.0):
     a=i.getchannel('A');r=i.convert('RGB').point(lambda v:min(255,int(255*(v/255)**g)));r=ImageEnhance.Color(r).enhance(s);r.putalpha(a);return r
 def save(i,n,q=82): i.save(O+n+'.webp',quality=q,method=6)
-w,h=250,round(250*4.1/2); fade=Image.new('L',(w,h),0); fade.paste(255,(20,16,w-20,h-16)); fade=fade.filter(ImageFilter.GaussianBlur(9))
-sheet=Image.new('RGBA',(w*9,h))
+
+op=lambda n: Image.open(P+n+'.png').convert('RGBA')
+# lamps: 9 characters, 4 poses
+for f in sorted(os.listdir(P+'lamps')) if 'ui' not in sys.argv else []:
+    n=f[:-4]; i=lv(Image.open(P+'lamps/'+f).convert('RGBA'),.86)
+    if n.startswith('LIFE'): continue
+    if not n.endswith('off'): i=bloom(i,(5,20),1.0 if not n.endswith('hurt') else 1.7)
+    i.save(LAMPS+n+'.webp',quality=80,method=6)
+w,h=Image.open(P+'lamps/LIFE-off.png').size; s=Image.new('RGBA',(w*2,h)); s.paste(lv(Image.open(P+'lamps/LIFE-off.png').convert('RGBA'),.6),(0,0)); s.paste(bloom(Image.open(P+'lamps/LIFE-calm.png').convert('RGBA'),(3,9),1.2),(w,0)); save(s,'life',88)
+# the machine, its rail and its lever (nine frames: rest, 3 near, 3 far, near live, far live)
+G=.8; save(lv(op('base'),G),'machine',82)
+for r in range(1,6): i=bloom(lv(op(f'rail{r}'),G),(6,22),1.1); m=Image.new('L',i.size,0); m.paste(255,(8,8,i.width-8,i.height-8)); i.putalpha(ImageChops.multiply(i.getchannel('A'),m.filter(ImageFilter.GaussianBlur(5)))); save(i,f'rail-{r}',80)
+a=op('lev0'); W=360; H=round(a.height*W/a.width); s=Image.new('RGBA',(W*9,H)); m=Image.new('L',(W,H),0); m.paste(255,(24,0,W-24,H-22)); m=m.filter(ImageFilter.GaussianBlur(10))
 for k in range(9):
-    i=lv(Image.open(P+f'm{k}.png').convert('RGBA').resize((w,h)),.82); 
-    if k>6:i=bloom(i,(6,24),1.1)
-    i.putalpha(ImageChops.multiply(i.getchannel('A'),fade)); sheet.paste(i,(k*w,0))
-save(sheet,'switch',80)
-for k in range(5):
-    i=lv(Image.open(P+f'c{k}.png').convert('RGBA'),.85); save(bloom(i,(6,26),1.2) if k else i,f'cables-{k}',78)
-f=Image.new('RGBA',(400,140))
-for k in range(2):
-    i=lv(Image.open(P+f'f{k}.png').convert('RGBA'),.8); c=Image.new('RGBA',(200,140)); c.paste(i,(10,(140-i.height)//2)); f.paste(bloom(c,(5,16),1.0) if k else c,(k*200,0))
-save(f,'fuse',84)
-pl=Image.open(P+'plaque.png').convert('RGB').crop((60,60,420,420)).resize((720,720),Image.LANCZOS); t=Image.new('RGB',(720,1440)); t.paste(pl,(0,0)); t.paste(pl.transpose(Image.FLIP_TOP_BOTTOM),(0,720)); save(t.resize((480,960)),'metal',88)
-ho=lv(Image.open(P+'hole.png').convert('RGBA'),.9); m=Image.new('L',ho.size,0); m.paste(255,(9,9,ho.width-9,ho.height-9)); m=m.filter(ImageFilter.GaussianBlur(4)); ho.putalpha(m); save(ho,'hole',80)
-for n in('red','dark'): save(lv(Image.open(P+f'b-{n}.png').convert('RGBA'),.6 if n=='red' else .68,1.15),'btn-'+n,80)
-save(lv(Image.open(P+'tag.png').convert('RGBA'),.75),'tag',84); save(lv(Image.open(P+'plaque.png').convert('RGBA'),.95),'plaque',72)
-print({f:os.path.getsize(O+f)//1024 for f in os.listdir(O)})
+    i=lv(op(f'lev{k}'),G); i=(bloom(i,(9,34),1.3) if k>6 else i).resize((W,H),Image.LANCZOS); i.putalpha(ImageChops.multiply(i.getchannel('A'),m)); s.paste(i,(W*k,0))
+save(s,'lever',82); lv(op('room'),.8).convert('RGB').save(O+'room.webp',quality=72,method=6)
+# buttons and frames
+t=op('plaque').convert('RGB').crop((60,60,420,420)).resize((720,720),Image.LANCZOS); q=Image.new('RGB',(720,1440)); q.paste(t,(0,0)); q.paste(t.transpose(Image.FLIP_TOP_BOTTOM),(0,720)); save(q.resize((480,960)),'metal',88)
+i=lv(op('hole'),.9); m=Image.new('L',i.size,0); m.paste(255,(9,9,i.width-9,i.height-9)); i.putalpha(m.filter(ImageFilter.GaussianBlur(4))); save(i,'hole',80)
+for n in('red','dark'): save(lv(op(f'b-{n}'),.6 if n=='red' else .68,1.15),'btn-'+n,80)
+save(lv(op('plaque'),.95),'plaque',72)
+# app icons: a grinning lamp
+f=bloom(lv(Image.open(P+'lamps/FLICK-sly.png').convert('RGBA'),.8),(5,20),1.0)
+def icon(n,z,k): b=Image.new('RGB',(560,560),(9,26,31)); g=Image.new('L',(560,560),0); g.paste(150,(140,150,420,430)); b.paste((150,60,12),(0,0),g.filter(ImageFilter.GaussianBlur(70))); j=f.resize((int(560*k),int(623*k)),Image.LANCZOS); b.paste(j,((560-j.width)//2,int(280-j.height*.40)),j); b.resize((z,z),Image.LANCZOS).save(ROOT+'../'+n+'.png',optimize=True)
+icon('icon-192',192,1.18); icon('icon-512',512,1.18); icon('icon-512-maskable',512,.95); icon('apple-touch-icon',180,1.15)

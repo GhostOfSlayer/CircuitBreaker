@@ -1,75 +1,47 @@
-// The real page on a small phone: every mode is played to its end by random taps.
+// The real page in a real browser, tapped at random to the end of every mode.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, playOn, tap } from './harness.mjs';
+import { launch, playOn, tap, relay } from './harness.mjs';
 let g; before(async () => { g = await launch(); }); after(() => g.close());
-const DONE = { 'panel-done': '3' };
-const fits = (page) => async () => {
-  const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, bad: /undefined|NaN|null|\[object/.exec(document.body.innerText)?.[0] })); assert.ok(r.wide <= 0, 'no sideways scroll'); assert.equal(r.bad, undefined);
-};
-test('a new player goes through three lessons into the climb', async () => {
-  const p = await g.open(); await p.click('[data-do=learn]');
-  for (let k = 0; k < 3; k++) { await p.click('#box [data-go]'); await playOn(p, fits(p)); if (k < 2) await p.click('#box [data-go]'); }
-  await p.click('#box [data-go]'); assert.equal(await p.evaluate(() => App.screen), 'path'); assert.deepEqual(p.errors, []);
+const learned = { 'panel-learned': 'true', 'panel-news19': 'true' }, clean = (p) => assert.deepEqual(p.errors, []);
+// Nothing on the table may be cut off, and the buttons must be on screen.
+const fits = async (p) => { const bad = await p.evaluate(() => { if (App.screen !== 'table' || $('box').open) return ''; const o = [], H = innerHeight; for (const b of document.querySelectorAll('#desk button, #name, #tag, .say')) { if (!b.offsetParent) continue; const r = b.getBoundingClientRect(); if (r.bottom > H + 1 || r.right > innerWidth + 1 || r.left < -1 || b.scrollWidth > b.clientWidth + 2) o.push(b.textContent); } return o.join(', '); }); assert.equal(bad, ''); };
+
+test('a new player learns at the first table: the first lie is caught, and the night goes on', async () => {
+  const p = await g.open(); await p.click('[data-do=night]'); await p.waitForSelector('#acts [data-do=you]'); assert.match(await p.innerText('#msg'), /τρεμόπαιξε/); assert.ok(await p.isDisabled('#acts [data-do=me]'));
+  await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 2); await p.click('[data-do=dead]'); await p.click('[data-do=say1]');
+  const end = await playOn(p, () => fits(p)); assert.ok(end); assert.ok(await p.evaluate(() => store.get('learned') && Table.notes.DIM.n > 0)); clean(p);
 });
-for (const [locale, letter] of [['el-GR', /[α-ω]/], ['en-GB', /^[^α-ωΑ-Ω]*$/]]) test(`the climb, the Daily and every rival in ${locale}`, async () => {
-  const p = await g.open({ locale, ls: DONE }), check = async () => { await fits(p)(); if (locale === 'en-GB') assert.match((await p.evaluate(() => document.body.innerText)).replace('Ελληνικά', ''), letter); };
-  assert.match(await p.innerText('.pitch'), letter);
-  for (let k = 0; k < 4; k++) { await p.click('[data-do=climb]'); await playOn(p, check); await p.click('#box [data-do=home]'); await p.waitForSelector('#home:not([hidden])'); }
-  await p.click('[data-do=daily]'); await playOn(p, check); await p.click('#box [data-do=home]'); await p.waitForSelector('#home:not([hidden])');
-  assert.match(await p.innerText('[data-do=daily]'), /\d+ (πόντοι|points)/);
-  // with every rival open, from the table of each boss too
-  await p.evaluate(() => { localStorage.setItem('panel-book', JSON.stringify(Object.fromEntries([...RIVALS, ...BOSSES].map((r) => [r.id, { w: 1, l: 0, said: 3, honest: 2 }])))); }); await p.reload();
-  for (let i = 0; i < 9; i++) { await p.click('[data-do=duel]'); await p.click(`#box [data-v="${i}"]`); await playOn(p, check); await p.click('#box [data-do=home]'); await p.waitForSelector('#home:not([hidden])'); }
-  assert.deepEqual(p.errors, []);
+for (const locale of ['el-GR', 'en-GB']) test(`the night, the Daily, every lamp and one phone for two, in ${locale}`, async () => {
+  const p = await g.open({ locale, ls: { ...learned, 'panel-notes': JSON.stringify(Object.fromEntries(['DIM', 'FLICK', 'AMPER', 'VERA', 'GLINT', 'NIXIE', 'CAGE', 'TWIN', 'ARC'].map((x) => [x, { w: 1, l: 1, n: 0, lies: 0, on: 0, hit: 0, a: [0, 0, 0, 0], L: [], T: [] }]))) } }), check = () => fits(p);
+  for (const mode of ['night', 'daily', 'pvp']) { await p.click(`#home [data-do=${mode}]`); if (mode === 'pvp') for (let i = 0; i < 400 && !await p.evaluate(() => Table.duel.phase === 'over'); i++) { if (await p.locator('#box[open] [data-go]').count()) await p.evaluate(() => document.querySelector('#box [data-go]').click()); await tap(p); await check(); await p.waitForTimeout(8); } await playOn(p, check); await p.click('#box [data-do=home]'); }
+  await p.click('[data-do=list]'); for (let i = 0; i < 9; i++) { await p.click(`#box [data-v="${i}"]`); await playOn(p, check); await p.click('#box [data-do=list]'); } clean(p);
 });
-test('a strong run reaches the top: the page handles all nine tables, rewards and the higher voltage', async () => {
-  const p = await g.open({ ls: DONE }); await p.click('[data-do=climb]');
-  for (let i = 0; i < 4000; i++) {
-    await p.evaluate(() => { if (App.run && App.run.duel) { App.run.duel.hp[0] = 7; App.run.duel.hp[1] = Math.min(1, App.run.duel.hp[1]); } });
-    const r = await tap(p); if (r.startsWith('box:')) break; if (!r) await p.waitForTimeout(4);
-  }
-  assert.match(await p.innerText('#box'), /κορυφή[\s\S]*Ξεκλείδωσες τάση 1/); await p.click('#box [data-go]'); assert.match(await p.innerText('#box h2'), /Τάση 1/); await p.click('#box [data-go]'); assert.equal(await p.evaluate(() => App.run.volt), 1); assert.deepEqual(p.errors, []);
+test('leaving with the pot, a whole night won, and the hard night after it', async () => {
+  const p = await g.open({ ls: learned }), win = () => p.evaluate(() => { const r = App.run; if (r.step === 'path') Run.sit(r); r.duel.phase = 'over'; r.duel.winner = 0; r.duel.hp = [2, 0]; store.set('night', r); });
+  await p.click('[data-do=night]'); await win(); await p.reload(); await p.click('[data-do=cont]'); await p.waitForSelector('[data-do=leave]'); assert.match(await p.innerText('.pot'), /100/); await p.click('[data-do=leave]'); assert.match(await p.innerText('#box'), /100/); await p.click('#box [data-go]');
+  for (let i = 0; i < 7; i++) { await win(); await p.reload(); await p.click('[data-do=cont]'); if (i < 6) await p.click('[data-do=take]'); } await p.waitForSelector('#box .score'); assert.match(await p.innerText('#box'), /12\.800/); await p.click('#box [data-go]'); await p.click('[data-do=hard]'); assert.equal(await p.evaluate(() => App.run.hard), 1); clean(p);
 });
-test('closing the game loses nothing: a run continues from the same point', async () => {
-  const p = await g.open({ ls: DONE }); await p.click('[data-do=climb]'); await p.click('[data-path="0"]');
-  for (let k = 0; k < 12; k++) {
-    await tap(p); await p.waitForTimeout(30); if (await p.evaluate(() => !App.run || App.run.step !== 'duel' || $('box').open)) break;
-    const a = await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('panel-run')); return [r.duel.hp, r.at]; });
-    await p.reload(); await p.click('[data-do=resume]'); const b = await p.evaluate(() => [App.run.duel ? App.run.duel.hp : null, App.run.at]); if (b[0]) assert.deepEqual(b[1], a[1]);
-  }
-  await p.goBack(); assert.equal(await p.evaluate(() => App.screen), 'home', 'the back button goes home'); assert.deepEqual(p.errors, []);
+test('closing the game loses nothing', async () => {
+  const p = await g.open({ ls: learned }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); const was = await p.evaluate(() => JSON.stringify(Table.duel)); await p.reload(); await p.click('[data-do=cont]'); await p.waitForSelector('#acts [data-do=me]'); assert.equal(await p.evaluate(() => JSON.stringify(Table.duel)), was); clean(p);
+  await p.goBack(); assert.ok(await p.isVisible('#home'));
 });
-test('1 v 1 hides the phone between players and never shows where the current is', async () => {
-  const p = await g.open({ ls: DONE }); await p.click('[data-do=pvp]');
-  for (let i = 0; i < 3000; i++) {
-    const r = await tap(p);
-    if (r.startsWith('box:')) { if (await p.evaluate(() => Table.duel.phase === 'over' && /Κέρδισε/.test($('box').innerText))) break; if (await p.evaluate(() => Boolean(Table.duel.sent))) assert.equal(await p.locator('#panel .sel, #panel .flow').count(), 0); await p.click('#box [data-go]'); }
-    else if (!r) await p.waitForTimeout(4);
-  }
-  assert.match(await p.innerText('#box h2'), /Κέρδισε ο Παίκτης [12]/); assert.deepEqual(p.errors, []);
+test('two phones with one link play a duel and a rematch over a relay that loses messages', async () => {
+  const r = await relay(0.25), a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u, 'ws://localhost:9/mqtt']; }, r.url); await aim(a);
+  await a.evaluate(() => { const i = window.setInterval; window.setInterval = (f, ms) => i(f, ms / 40); }); await a.click('[data-do=online]'); await a.click('#box [data-v=VERA]'); const link = await a.innerText('.link'); assert.match(link, /#r=[0-9a-f]{20}$/);
+  const b = await g.open({ q: new URL(link).hash, ls: { ...learned, 'panel-mylamp': '"NIXIE"' } }); assert.equal(await b.evaluate(() => location.hash), ''); await aim(b); await b.evaluate(() => { const i = window.setInterval; window.setInterval = (f, ms) => i(f, ms / 40); }); await b.click('[data-do=join]');
+  try {
+    for (let round = 0; round < 2; round++) {
+      await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open)));
+      const ends = await Promise.all([playOn(a, () => fits(a)), playOn(b, () => fits(b))]); assert.notEqual(ends[0], ends[1]);
+      const state = (p) => p.evaluate(() => { const { hp, rail, bag, winner, rounds, seed } = Table.duel; return { hp, rail, bag, winner, rounds, seed }; }); assert.deepEqual(await state(a), await state(b)); assert.match(await b.getAttribute('#face', 'src'), /VERA/); assert.match(await a.getAttribute('#face', 'src'), /NIXIE/);
+      if (!round) await Promise.all([a.click('#box [data-do=more]'), b.click('#box [data-do=more]')]);
+    }
+    assert.ok(r.seen.length > 10 && r.seen.every((m) => !/claim|live|salt|VERA/.test(m)), 'the relay sees only scrambled bytes'); clean(a); clean(b);
+  } finally { r.close(); }
 });
 test('language and sound are remembered, and every button is big enough to tap', async () => {
-  const p = await g.open({ ls: DONE }); await p.click('[data-do=lang]'); await p.click('[data-do=sound]'); await p.reload();
-  assert.match(await p.innerText('#home'), /New climb[\s\S]*Sound: off/); await p.click('[data-do=climb]'); await p.click('[data-path="0"]'); await p.click('[data-do=send]');
-  const small = await p.evaluate(() => [...document.querySelectorAll('#table button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)); assert.deepEqual(small, []);
-});
-test('a new climb asks before it erases the saved one', async () => {
-  const p = await g.open({ ls: DONE }), seed = () => p.evaluate(() => JSON.parse(localStorage.getItem('panel-run')).seed);
-  await p.click('[data-do=climb]'); await p.click('#path [data-home]'); await p.waitForSelector('#home:not([hidden])'); const a = await seed();
-  await p.click('[data-do=climb]'); assert.match(await p.innerText('#box'), /Έχεις ανοιχτή διαδρομή/); await p.click('#box [data-do=back]'); assert.equal(await seed(), a);
-  await p.click('[data-do=climb]'); await p.click('#box [data-go]'); assert.equal(await p.evaluate(() => App.run.seed), a); await p.click('#path [data-home]'); await p.waitForSelector('#home:not([hidden])');
-  await p.click('[data-do=climb]'); await p.click('#box [data-do=fresh]'); assert.equal(await p.evaluate(() => App.screen), 'path'); assert.notEqual(await seed(), a); assert.deepEqual(p.errors, []);
-});
-test('a climb that was saved on a locked reward goes on', async () => {
-  const p = await g.open({ ls: DONE });
-  await p.evaluate(() => { const r = Run.create({ seed: 1 }); Object.assign(r, { at: 6, beat: Array(7).fill('KNOX'), lines: ['HEAVY', 'PROOF', 'SPRING', 'SIPHON'], bag: ['SCAN', 'FUSE', 'GROUND', 'CELL'], step: 'reward', offer: [{ kind: 'items', ids: ['SCAN', 'CUT'] }, { kind: 'heal' }, { kind: 'items', ids: ['CELL', 'CUT'] }] }); localStorage.setItem('panel-run', JSON.stringify(r)); });
-  await p.reload(); await p.click('[data-do=resume]'); await p.click('[data-skip]'); assert.deepEqual(await p.evaluate(() => [App.run.at, App.run.step, App.run.bag.length]), [7, 'path', 4]); assert.deepEqual(p.errors, []);
-});
-test('the send button is on screen in a 1280x720 window, and the first lightning starts at the line', async () => {
-  const p = await g.open({ w: 1280, h: 720, ls: DONE }); await p.click('[data-do=climb]'); await p.click('[data-path="0"]'); await p.click('[data-do=send]');
-  assert.ok(await p.evaluate(() => document.querySelector('[data-do=fire]').getBoundingClientRect().bottom <= innerHeight));
-  await p.click('#leave'); await p.waitForSelector('#home:not([hidden])'); await p.evaluate(() => { window.bolts = []; Fx.bolt = (pts) => window.bolts.push(pts); });
-  await p.click('[data-do=lessons]'); await p.click('#box [data-go]'); await p.click('#panel .line.can'); await p.click('[data-do=fire]'); await p.waitForFunction(() => window.bolts.length);
-  assert.ok(await p.evaluate(() => { const b = $('panel').getBoundingClientRect(); return window.bolts[0][0][0] >= b.left; })); assert.deepEqual(p.errors, []);
+  const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=sound]'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /Ήχος: όχι[\s\S]*English/);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)), []);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight) <= 40); clean(p);
 });

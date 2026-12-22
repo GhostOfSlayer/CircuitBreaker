@@ -1,3 +1,16 @@
+# CHANGELOG — CIRCUIT BREAKER v19.0.0 (Lamps lie)
+
+A new game, made from scratch. The panel with four lines, its rivals, their pictures and the old modes are gone.
+
+- **One lever:** hide it live or dead, say which, and the other answers "I pull" or "You pull". The rail shows how many lives are at stake.
+- **Nine lamps in coats**, rendered in 3D. Each gives itself away with its light in its own way, and the game keeps notes on what you saw.
+- **The night:** seven tables, three bosses, a pot that doubles. Leave or stay. Winning opens the hard night.
+- **Friend online** with a link and no account, two players on one phone, and a Daily of three lamps.
+- The first table teaches the game while you play it.
+- Old saves are not used. Language and sound settings stay. Cache `circuit-breaker-v19-0-0`; assets `?v=19.0.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v18.1.0 (The Machine)
 
 The rules and the balance did not change. The whole game has a new look.
