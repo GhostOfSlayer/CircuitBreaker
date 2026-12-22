@@ -1,7 +1,19 @@
-# CHANGELOG — CIRCUIT BREAKER v17.17.1 (Install dialog pictures)
+# CHANGELOG — CIRCUIT BREAKER v17.17.2 (Install dialog pictures)
 
 ## Install
-- The six pictures in the browser's install dialog are retaken from the current game (they showed v15.2 and "Solo Run"), and the two home screen labels match the current modes.
+- The six pictures in the browser's install dialog are retaken from the current game (they showed v15.2 and "Solo Run"), and the home screen labels and the Solo Ladder shortcut match the current modes.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-17-2`; assets `?v=17.17.2`.
+
+---
+
+# CHANGELOG — CIRCUIT BREAKER v17.17.1 (No more cut-off text)
+
+## Fixes
+- Long messages under the fire buttons (for example a HOT RAIL jolt) now wrap to two lines instead of ending in "…".
+- The rival's full name (**VEX-9 · CAUTIOUS**) shows on 360px-wide phones.
+- The **ΓΕΓΟΝΟΣ** label on the Greek campaign map is no longer clipped.
 
 ## Compatibility
 - Saves unchanged. Cache `circuit-breaker-v17-17-1`; assets `?v=17.17.1`.

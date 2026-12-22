@@ -269,7 +269,7 @@ button:disabled, [aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; po
   100% { transform: translateY(0) scale(1); }
 }
 .dealer-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.dealer-name { font-family: var(--font-ui); font-size: calc(11px * var(--ts, 1)); font-weight: 900; letter-spacing: 0.04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dealer-name { font-family: var(--font-ui); font-size: calc(11px * var(--ts, 1)); font-weight: 900; letter-spacing: 0.02em; color: #fff; line-height: 1.2; overflow-wrap: anywhere; }
 .dealer-bark {
   font-size: calc(11px * var(--ts, 1)); line-height: 1.25; color: var(--muted); max-width: 100%;
   display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical;
@@ -419,7 +419,6 @@ button:disabled, [aria-disabled="true"] { opacity: 0.42; cursor: not-allowed; po
 .trig { line-height: 1.15; text-align: center; padding: 0 3px; }
 html.big-text .triggers { height: auto; }
 html.big-text .trig { padding: 4px 3px; }
-html.big-text .toast { white-space: normal; line-height: 1.25; }
 .triggers.left { flex-direction: row-reverse; }
 .trig {
   position: relative; flex: 1; border-radius: 8px; overflow: hidden;
@@ -453,8 +452,10 @@ html.big-text .toast { white-space: normal; line-height: 1.25; }
 .toast {
   min-height: 20px; padding: 3px 7px; border-radius: 5px; font-size: calc(11px * var(--ts, 1)); color: var(--cyan-hi);
   background: rgba(12,9,20,0.92); border: 1px solid var(--border);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  /* Long messages (a rail jolt, in Greek especially) take two lines. The height is kept, so the table never moves. */
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; min-height: calc(2.4em + 8px);
 }
+@media (max-height: 500px) { .toast { min-height: 20px; } }
 .toast.err { border-color: var(--rose); color: #ffc6d0; background: rgba(255,84,112,0.14); }
 .toast.good { border-color: var(--amber); color: var(--amber); background: rgba(245,195,94,0.14); }
 
@@ -611,6 +612,7 @@ html.big-text .toast { white-space: normal; line-height: 1.25; }
 .map-node .mn-ico { font-size: calc(var(--node) * 0.31); line-height: 1; }
 .map-node .mn-lbl { font-size: calc(8.5px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.03em; max-width: calc(var(--node) - 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .map-node .mn-sub { display: block; font-size: calc(7px * var(--ts, 1)); font-weight: 800; letter-spacing: 0.02em; line-height: 1.05; max-width: calc(var(--node) - 6px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[lang="el"] .map-node .mn-lbl { letter-spacing: 0; max-width: var(--node); } /* ΓΕΓΟΝΟΣ is a touch wider than EVENT */
 .map-node.has-sub .mn-ico { font-size: calc(var(--node) * 0.26); }
 .map-node.t-duel { border-color: rgba(84,198,255,0.75); }
 .map-node.t-elite { border-color: rgba(255,84,112,0.85); background: #2a1220; }
