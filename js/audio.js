@@ -9,13 +9,13 @@
    synthesized version, so the game never goes silent. See assets/sfx/README.md.
    Any other Audio.sfx() key (e.g. 'item_scan', 'card') can be added the same way. */
 const SFX_FILES = {
-  live: null,      // gunshot (LIVE shell, 1 damage)
-  live2x: null,    // heavy gunshot (LIVE shell with SURGE, 2 damage)
-  blank: null,     // blank click (BLANK shell)
-  reload: null,    // shells loaded into the gun after the deal
-  overload: null,  // electric shock (the ARC RAIL jolts someone)
-  win: null,       // duel won
-  lose: null       // duel lost
+  live: './assets/sfx/shot.mp3',           // gunshot (LIVE shell, 1 damage)
+  live2x: './assets/sfx/shot-heavy.mp3',   // heavy gunshot (LIVE shell with SURGE, 2 damage)
+  blank: './assets/sfx/dry-click.mp3',     // blank click (BLANK shell)
+  reload: './assets/sfx/reload.mp3',       // shells loaded into the gun after the deal
+  overload: './assets/sfx/zap.mp3',        // electric shock (the ARC RAIL jolts someone)
+  win: './assets/sfx/win.mp3',             // duel won
+  lose: './assets/sfx/lose.mp3'            // duel lost
 };
 // Loudness of recorded files relative to the synthesized sounds (1 = as recorded).
 const SFX_FILE_GAIN = 1.8;

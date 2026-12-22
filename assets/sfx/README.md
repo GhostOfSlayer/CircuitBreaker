@@ -1,22 +1,14 @@
-# Sound files (optional)
+# Sound files
 
-Every sound in CircuitBreaker is synthesized in code (`js/audio.js`), so this
-folder can stay empty. To replace a sound with a real recording:
+The main sounds are recorded CC0 files in this folder (sources in
+`CREDITS.md`). Everything else, and the music, is synthesized in
+`js/audio.js`. If a file is missing or will not load, the game quietly uses the
+synthesized sound instead.
 
-1. Put the file here, for example `assets/sfx/gunshot.ogg`. Use a sound you
-   may use freely, such as a **CC0** file (freesound.org lets you filter by
-   CC0 licence). `.ogg`, `.mp3` and `.wav` all work; `.mp3` plays everywhere,
-   including iPhone. Keep each file short and small (under ~100 KB).
-2. Open `js/audio.js` and write the path next to the sound in `SFX_FILES`:
-
-   ```js
-   const SFX_FILES = {
-     live: './assets/sfx/gunshot.mp3',   // gunshot
-     ...
-   ```
-
-3. Optional, for offline play: add the same path to `OPTIONAL_ASSETS` in
-   `sw.js` and bump `CACHE_NAME`.
+To swap a sound: put the new file here (`.mp3` plays everywhere, keep it under
+200 KB), point to it in `SFX_FILES` in `js/audio.js`, update the list in
+`OPTIONAL_ASSETS` in `sw.js`, add it to `CREDITS.md` and bump the version
+(`npm run sync -- x.y.z`). Set a key to `null` to go back to the synthesized sound.
 
 | Key | When it plays |
 | --- | --- |
@@ -29,7 +21,6 @@ folder can stay empty. To replace a sound with a real recording:
 | `lose` | You lose the duel |
 
 Any other key passed to `Audio.sfx()` (such as `item_scan`, `card`, `rack`)
-can be given a file the same way. If a file is missing or will not load, the
-game quietly uses the synthesized sound instead. Mute (the ♪ button, `M`, or
-Settings > Sound) silences files too. `SFX_FILE_GAIN` in `js/audio.js` sets how
-loud files play next to the synthesized sounds.
+can be given a file the same way. Mute (the ♪ button, `M`, or Settings > Sound)
+silences files too. `SFX_FILE_GAIN` in `js/audio.js` sets how loud files play
+next to the synthesized sounds.
