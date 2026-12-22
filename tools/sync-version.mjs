@@ -6,7 +6,7 @@
 //   node tools/sync-version.mjs --check  change nothing; exit 1 if anything is out of date
 //
 // It writes: every ?v= in index.html, the title and badge version, APP_VERSION in
-// js/core.js (js/art.js reads it for the painting URLs), and the generated block in
+// js/core.js (the painting URLs carry it), and the generated block in
 // sw.js (VERSION, CACHE_NAME, the js/ files and every webp under assets/art/).
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -45,7 +45,7 @@ function swBlock(version, scripts, art) {
     'const CODE_FILES = [',
     [q('css/style.css'), ...scripts.map(q)].join(',\n'),
     '];',
-    '// Every painting in assets/art/ (js/art.js falls back to SVG if one is missing).',
+    '// Every painting in assets/art/.',
     'const ART_FILES = [',
     art.map((f) => q('assets/art/' + f)).join(',\n'),
     '];',
@@ -63,8 +63,7 @@ export function plan(root = ROOT_DEFAULT, version = currentVersion(root)) {
   const scripts = [...html.matchAll(SCRIPT_TAG)].map((m) => m[1]);
   html = html
     .replace(/(\.(?:js|css))\?v=[\d.]+"/g, `$1?v=${version}"`)
-    .replace(/(<title>CIRCUIT BREAKER v)[\d.]+/, `$1${version}`)
-    .replace(/(<span class="badge">v)[\d.]+/, `$1${version}`);
+    .replace(/(<title>CIRCUIT BREAKER v)\d+\.\d+\.\d+/, `$1${version}`);
   next['index.html'] = html;
 
   next['js/core.js'] = read('js/core.js').replace(/const APP_VERSION = '[\d.]+';/, `const APP_VERSION = '${version}';`);

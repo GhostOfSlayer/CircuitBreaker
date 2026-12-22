@@ -3,551 +3,68 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0c0914" />
-<meta name="description" content="CIRCUIT BREAKER — A neo-noir turn-based tactical chamber duel with Shared Energy Rail, Solo ladder, Ironman, Daily contracts, and local 1v1." />
+<meta name="theme-color" content="#061a1f" />
+<meta name="description" content="CIRCUIT BREAKER: The Panel. A bluffing duel on an electrical panel. Hide current in one of four lines, lie about it, and find theirs. Free, in your browser, in Greek and English." />
 <link rel="canonical" href="https://ghostofslayer.github.io/CircuitBreaker/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="CIRCUIT BREAKER" />
-<meta property="og:title" content="CIRCUIT BREAKER — neo-noir chamber duel" />
-<meta property="og:description" content="Read the rival, bluff the rail, break the circuit. A free tactical duel in your browser, with a new Daily case every day." />
+<meta property="og:title" content="CIRCUIT BREAKER: The Panel" />
+<meta property="og:description" content="Hide the current. Lie about it. Find theirs. A free bluffing duel on an electrical panel." />
 <meta property="og:url" content="https://ghostofslayer.github.io/CircuitBreaker/" />
 <meta property="og:image" content="https://ghostofslayer.github.io/CircuitBreaker/og-image.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="CIRCUIT BREAKER: three rain-soaked rivals in a neon-lit chamber" />
+<meta property="og:image:alt" content="CIRCUIT BREAKER: four switches and a rival lit by the current" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="CIRCUIT BREAKER — neo-noir chamber duel" />
-<meta name="twitter:description" content="Read the rival, bluff the rail, break the circuit. A free tactical duel in your browser, with a new Daily case every day." />
+<meta name="twitter:title" content="CIRCUIT BREAKER: The Panel" />
+<meta name="twitter:description" content="Hide the current. Lie about it. Find theirs. A free bluffing duel on an electrical panel." />
 <meta name="twitter:image" content="https://ghostofslayer.github.io/CircuitBreaker/og-image.jpg" />
-<meta name="twitter:image:alt" content="CIRCUIT BREAKER: three rain-soaked rivals in a neon-lit chamber" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="manifest" id="cbManifestLink" href="./manifest.json" />
-<link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v17.17.3 — First Round</title>
-<link rel="stylesheet" href="./css/style.css?v=17.17.3" />
+<title>CIRCUIT BREAKER v18.0.0: The Panel</title>
+<link rel="stylesheet" href="./css/style.css?v=18.0.0" />
 </head>
 <body>
-<div class="grain"></div>
-<div class="flash-fx" id="flashFx"></div>
-<div class="low-hp-fx" id="lowHpFx"></div>
-
-<div class="shell-frame">
-  <div class="app" id="appRoot">
-    <!-- HOME SCREEN -->
-    <section id="homeScreen" class="screen active">
-      <canvas id="homeCanvas"></canvas>
-      <div class="home-scroll">
-        <div class="home-inner">
-          <div class="brand">
-            <div class="brand-row">
-              <span class="badge">v17.17.3 · FIRST ROUND</span>
-              <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
-            </div>
-            <h1 class="home-title">CIRCUIT BREAKER</h1>
-            <p class="home-sub">NEO-NOIR TACTICAL CHAMBER DUEL</p>
-            <div class="stat-strip">
-              <div class="stat-box"><div class="stat-val" id="stCr">0</div><div class="stat-lbl">BANK CR</div></div>
-              <div class="stat-box"><div class="stat-val" id="stWin">0</div><div class="stat-lbl">WINS</div></div>
-              <div class="stat-box"><div class="stat-val" id="stIron">0</div><div class="stat-lbl">IRONMAN</div></div>
-              <div class="stat-box"><div class="stat-val" id="stBluff">0</div><div class="stat-lbl">BLUFFS</div></div>
-            </div>
-          </div>
-
-          <button class="play-btn" type="button" id="btnCampaign">
-            <span class="play-main">PLAY</span>
-            <span class="play-sub" id="campaignDesc">Branching map · Elites, shops, events · Boss</span>
-            <span class="play-pill" id="campaignPill">START</span>
-          </button>
-
-          <div class="more-lbl">OTHER MODES</div>
-
-          <div class="mode-grid2">
-            <button class="mode-card compact" type="button" id="btnSolo">
-              <div>
-                <div class="mode-title">SOLO LADDER</div>
-                <div class="mode-desc">9 Sectors · Items unlock as you climb</div>
-              </div>
-              <span class="mode-pill amber">START</span>
-            </button>
-
-            <button class="mode-card compact" type="button" id="btnDaily">
-              <div>
-                <div class="mode-title">DAILY</div>
-                <div class="mode-desc" id="dailyLabel">CASE #0000 // MIRAGE</div>
-              </div>
-              <span class="mode-pill amber">SEEDED</span>
-            </button>
-          </div>
-
-          <div class="mode-grid2">
-
-            <button class="mode-card compact" type="button" id="btnP2Toggle" aria-haspopup="dialog" aria-controls="p2Modal">
-              <div>
-                <div class="mode-title">1v1 LOCAL</div>
-                <div class="mode-desc">Pass &amp; Play · Turn clock</div>
-              </div>
-              <span class="mode-pill cyan-pill">SETUP</span>
-            </button>
-
-            <button class="mode-card compact" type="button" id="btnMoreModes" aria-haspopup="dialog" aria-controls="modesModal">
-              <div>
-                <div class="mode-title">MORE MODES</div>
-                <div class="mode-desc">Ironman &amp; Free Duel</div>
-              </div>
-              <span class="mode-pill">OPEN ▸</span>
-            </button>
-          </div>
-
-          <button class="mode-card slim" type="button" id="btnShareDaily">
-            <div>
-              <div class="mode-title">SHARE TODAY'S DAILY</div>
-              <div class="mode-desc">Challenge a friend to the same case</div>
-            </div>
-            <span class="mode-pill cyan-pill" id="shareDailyPill">SHARE ▸</span>
-          </button>
-
-          <button class="mode-card slim" type="button" id="btnDepot" aria-haspopup="dialog" aria-controls="depotModal">
-            <div>
-              <div class="mode-title">SUPPLY DEPOT</div>
-              <div class="mode-desc">Spend BANK CR on run perks</div>
-            </div>
-            <span class="mode-pill amber" id="depotPill">SHOP ▸</span>
-          </button>
-
-          <div class="row3">
-            <button class="btn-main" type="button" id="btnRivals" aria-haspopup="dialog" aria-controls="rivalsModal">RIVALS</button>
-            <button class="btn-main" type="button" id="btnLore">LORE (<span id="loreCnt">1/8</span>)</button>
-            <button class="btn-main" type="button" id="btnHomeSet">SETTINGS</button>
-          </div>
-          <button class="btn-main" type="button" id="btnHomeHelp" aria-haspopup="dialog" aria-controls="helpModal">HOW TO PLAY</button>
-          <button class="btn-main" type="button" id="btnHomeFeedback" aria-haspopup="dialog" aria-controls="fbModal">FEEDBACK</button>
-          <button class="btn-main" type="button" id="btnInstall" hidden>INSTALL APP</button>
-          <div class="credit-note">Original indie neo-noir tactical chamber duel with Shared Energy Rail.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CAMPAIGN MAP -->
-    <section id="mapScreen" class="screen" aria-label="Campaign map">
-      <div class="map-head">
-        <div class="map-row">
-          <span class="map-title">CAMPAIGN</span>
-          <span class="badge cyan" id="mapFloor">FLOOR 1/8</span>
-          <span class="badge" id="mapCr">0 CR</span>
-          <button class="ico-btn" type="button" id="btnMapMenu" aria-label="Campaign menu">☰</button>
-        </div>
-        <div class="map-row"><div class="bat-row" id="mapHp"></div></div>
-        <div class="map-tray" id="mapTray"></div>
-        <div class="map-mods" id="mapMods"></div>
-      </div>
-      <div class="map-scroll" id="mapScroll"><div class="map-board" id="mapBoard"></div></div>
-      <div class="map-foot" id="mapHint">Tap a glowing node to move. Paths only go up.</div>
-    </section>
-
-    <!-- GAME SCREEN (TABLE POV) -->
-    <section id="gameScreen" class="screen">
-      <section class="scene-wrap" id="arenaBox">
-        <div class="timer-bar hidden" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
-        <canvas id="arenaCanvas"></canvas>
-
-        <div class="hud-top">
-          <div class="dealer-card" id="dealerCard">
-            <div class="portrait-box" id="crtBox"></div>
-            <div class="dealer-info">
-              <span class="dealer-name" id="oppName">THE RIVAL</span>
-              <div class="bat-row" id="oppPips"></div>
-              <div class="dealer-bark" id="oppBark">Bench armed. Steady iron.</div>
-            </div>
-          </div>
-
-          <div class="hud-right">
-            <div class="ico-row">
-              <button class="ico-btn" type="button" id="btnHome" title="Home" aria-label="Home">⌂</button>
-              <button class="ico-btn" type="button" id="btnMute" title="Mute (M)" aria-label="Mute">♪</button>
-              <button class="ico-btn" type="button" id="btnHelp" title="Manual (?)" aria-label="Help">?</button>
-              <button class="ico-btn" type="button" id="btnPause" title="Pause (P)" aria-label="Pause">❚❚</button>
-            </div>
-            <div class="tally-box">
-              <div class="tally-top" id="tallyTop">R1 · MIRAGE</div>
-              <div class="tally-shells" id="tallyShells">
-                <span class="t-live">L:0</span>
-                <span class="t-blank">B:0</span>
-              </div>
-            </div>
-            <span class="timer-chip hidden" id="timerChip">0.0s</span>
-          </div>
-        </div>
-
-        <div class="tell-row" id="tellRow"></div>
-        <div class="center-banner hidden" id="centerBanner" aria-live="polite">READ: CORRUPT</div>
-
-        <div class="card-overlay" id="cardOverlay">
-          <div class="card-title" id="cardTitle">CHAMBER MANIFEST</div>
-          <div class="card-row" id="cardRow"></div>
-          <button class="skip-btn" type="button" id="btnSkipCards">TAP TO LOAD</button>
-        </div>
-
-        <div class="scan-holo" id="scanHolo">
-          <div class="holo-card" id="holoCard"></div>
-          <div class="badge cyan" id="holoTxt">NEXT: LIVE</div>
-        </div>
-      </section>
-
-      <section class="console" id="consolePanel">
-        <!-- Guided first round: one hint at a time (js/tutorial.js) -->
-        <div class="tut-hint hidden" id="tutHint">
-          <div class="tut-copy" aria-live="polite"><b class="tut-title" id="tutHintTitle"></b><span id="tutHintText"></span></div>
-          <div class="tut-btns">
-            <button class="tut-btn" type="button" id="btnTutSkip" aria-label="Skip tutorial">SKIP</button>
-            <button class="tut-btn ok hidden" type="button" id="btnTutOk">GOT IT</button>
-          </div>
-        </div>
-        <div class="turn-pill-row">
-          <span class="turn-banner" id="turnBadge" aria-live="polite">⚠ YOUR TURN ⚠</span>
-          <button class="mode-mini" type="button" id="btnModeToggle" aria-label="Toggle hold or tap firing">HOLD</button>
-        </div>
-
-        <div class="triggers" id="triggerRow">
-          <button class="trig opp" type="button" id="btnOpp">
-            <div class="trig-fill" id="fillOpp"></div>
-            <span class="trig-t"><span id="txtOpp">SHOOT RIVAL</span><span class="key-hint">[F]</span></span>
-            <span class="trig-s" id="subOpp">LIVE = 1 DMG</span>
-          </button>
-          <button class="trig self" type="button" id="btnSelf">
-            <div class="trig-fill" id="fillSelf"></div>
-            <span class="trig-t">SHOOT SELF<span class="key-hint">[S]</span></span>
-            <span class="trig-s" id="subSelf">BLANK = KEEP TURN</span>
-          </button>
-        </div>
-
-        <div class="toast" id="toastBar" aria-live="polite">Tap item to use · Hold (or right-click) to inspect.</div>
-        <div class="item-row" id="itemRow"></div>
-
-        <div class="player-foot">
-          <div class="p-left">
-            <span class="p-lbl" id="p1Label">PLAYER</span>
-            <div class="bat-row" id="p1Pips"></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="badge" id="crBadge">0 CR</span>
-            <div class="chamber-ind" id="chamberInd">[?]</div>
-          </div>
-        </div>
-      </section>
-    </section>
-  </div>
-
-  <!-- WIDESCREEN SIDE RAIL -->
-  <aside class="side-rail" id="sideRail">
-    <div class="rail-title">FIELD CONSOLE</div>
-    <div class="rail-card" id="railMode">MODE: MENU · Select a contract to begin.</div>
-    <div class="rail-title">ACTION LOG</div>
-    <div class="rail-log" id="railLog"><div class="log-line">Terminal standing by.</div></div>
-    <div class="rail-title">SHORTCUTS</div>
-    <div class="rail-card" style="display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;">
-      <span class="kbd">F</span><span>Fire opponent</span>
-      <span class="kbd">S</span><span>Fire self</span>
-      <span class="kbd">1–6</span><span>Use item slot</span>
-      <span class="kbd">Space</span><span>Skip manifest / reveal</span>
-      <span class="kbd">P</span><span>Pause match</span>
-      <span class="kbd">M</span><span>Mute all audio</span>
-      <span class="kbd">?</span><span>How to play</span>
-      <span class="kbd">Esc</span><span>Close modal</span>
-    </div>
-    <div class="rail-title">TABLE TELLS</div>
-    <div class="rail-card">
-      <div><b style="color:var(--amber)">Lamp flicker:</b> DECOY armed</div>
-      <div><b style="color:var(--rose)">Crimson glow:</b> SURGE 2x armed</div>
-      <div><b style="color:var(--cyan)">Hot rail (0/4):</b> every BLANK +1 · whoever fills it takes a JOLT (-1) · FUSE absorbs it</div>
-    </div>
-  </aside>
-</div>
-
-<!-- 1v1 PRIVACY CURTAIN -->
-<div class="overlay" id="curtainOverlay" role="dialog" aria-modal="true" aria-labelledby="curtainTitle">
-  <div class="modal" style="text-align:center;">
-    <div class="m-title" id="curtainTitle">PASS TO PLAYER 2</div>
-    <div class="last-act-box" id="curtainLastAct">P1 FIRED • READY</div>
-    <div style="font-size:calc(11px * var(--ts, 1));color:var(--muted);line-height:1.4;">Private items and Scanner intel are hidden until you tap.</div>
-    <button class="btn-main amber" type="button" id="btnCurtainReveal">TAP TO REVEAL</button>
-  </div>
-</div>
-
-<!-- PAUSE MODAL -->
-<div class="overlay" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="pauseTitle">PAUSED</span><button class="ico-btn" type="button" id="btnPauseClose" aria-label="Close">✕</button></div>
-    <button class="btn-main cyan" type="button" id="btnResume">RESUME</button>
-    <button class="btn-main" type="button" id="btnPauseLog">ACTION LOG</button>
-    <button class="btn-main" type="button" id="btnPauseSet">SETTINGS</button>
-    <button class="btn-main amber" type="button" id="btnRestart">RESTART RUN</button>
-    <button class="btn-main rose" type="button" id="btnExitMenu">EXIT TO MENU</button>
-  </div>
-</div>
-
-<!-- LOG MODAL (mobile) -->
-<div class="overlay" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="logTitle">ACTION LOG</span><button class="ico-btn" type="button" id="btnLogClose" aria-label="Close">✕</button></div>
-    <div class="rail-log" id="logModalBody" style="max-height:55dvh;"></div>
-  </div>
-</div>
-
-<!-- SETTINGS MODAL -->
-<div class="overlay" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="setTitle">SETTINGS</span><button class="ico-btn" type="button" id="btnSetClose" aria-label="Close">✕</button></div>
-    <div class="set-sec">LANGUAGE</div>
-    <div class="set-row"><span>Language</span><span class="chip-row" role="group" aria-label="Language"><button class="chip" type="button" id="btnLangEl" lang="el">ΕΛ</button><button class="chip" type="button" id="btnLangEn" lang="en">EN</button></span></div>
-    <div class="set-sec">SOUND</div>
-    <div class="set-row"><span>Sound</span><button class="chip on" type="button" id="btnSound" aria-label="Sound on or off">ON</button></div>
-    <div class="set-row"><label for="rngMaster">Master Volume</label><input type="range" min="0" max="1" step="0.05" id="rngMaster" aria-label="Master Volume" /></div>
-    <div class="set-row"><label for="rngMusic">Music Volume</label><input type="range" min="0" max="1" step="0.05" id="rngMusic" aria-label="Music Volume" /></div>
-    <div class="set-row"><label for="rngSfx">SFX Volume</label><input type="range" min="0" max="1" step="0.05" id="rngSfx" aria-label="SFX Volume" /></div>
-    <div class="set-row"><label for="rngAmb">Ambience Drone</label><input type="range" min="0" max="1" step="0.05" id="rngAmb" aria-label="Ambience Drone" /></div>
-    <div class="set-sec">GAMEPLAY</div>
-    <div class="set-row"><span>Speed</span><button class="chip on" type="button" id="btnSpeed">1x</button></div>
-    <div class="set-row"><span>Haptics</span><button class="chip on" type="button" id="btnHaptics">ON</button></div>
-    <div class="set-row"><span>Reduced Motion</span><button class="chip" type="button" id="btnMotion" aria-describedby="motionNote">OFF</button></div>
-    <div class="set-note" id="motionNote">Starts ON if your device asks for less motion. Stops shaking, flicker and pulsing.</div>
-    <div class="set-row"><span>Button Layout</span><button class="chip on" type="button" id="btnHand">Right-Handed</button></div>
-    <div class="set-row"><span>Text Size</span><button class="chip on" type="button" id="btnTextSize">Normal</button></div>
-    <div class="set-row"><span>Tutorial</span><button class="chip on" type="button" id="btnTutReplay" aria-label="Replay the tutorial">REPLAY</button></div>
-    <div class="set-sec">SAVE</div>
-    <div class="set-row"><span>Backup</span><button class="chip amber on" type="button" id="btnSetBackup" aria-haspopup="dialog" aria-controls="bkModal">EXPORT / IMPORT</button></div>
-    <div class="set-row"><span>Delete Progress</span><button class="chip rose-btn" type="button" id="btnResetData" aria-haspopup="dialog" aria-controls="delModal">DELETE…</button></div>
-    <div class="set-sec">ABOUT</div>
-    <div class="set-row" id="installRow" hidden><span>Home Screen</span><button class="chip amber on" type="button" id="btnSetInstall">INSTALL APP</button></div>
-    <div class="set-row"><span>Privacy</span><span id="privacyNote" style="font-size:calc(11px * var(--ts, 1));line-height:1.35;color:var(--muted);text-align:right;max-width:62%;">Anonymous counts only (opens, play, shares). No cookies, no personal data, nothing from your save. Skipped offline or with Do Not Track.</span></div>
-    <div class="set-row"><span>Feedback</span><button class="chip amber on" type="button" id="btnSetFeedback" aria-haspopup="dialog" aria-controls="fbModal">SEND FEEDBACK</button></div>
-    <div class="set-row"><span>Offline Cache</span><button class="chip amber on" type="button" id="btnUpdateSW">CHECK UPDATE</button></div>
-  </div>
-</div>
-
-<!-- BACKUP MODAL -->
-<div class="overlay" id="bkModal" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="bkTitle">SAVE BACKUP</span><button class="ico-btn" type="button" id="btnBkClose" aria-label="Close">✕</button></div>
-    <div class="set-note">Export keeps your progress and settings in a small file. Import brings it back, for example on a new phone. A broken file is refused and never touches your current save.</div>
-    <div class="row2">
-      <button class="btn-main cyan" type="button" id="bkDownload">DOWNLOAD FILE</button>
-      <button class="btn-main" type="button" id="bkCopy">COPY TEXT</button>
-    </div>
-    <label class="drawer-lbl" for="bkText">IMPORT: PASTE SAVE TEXT OR CHOOSE A FILE</label>
-    <textarea id="bkText" class="fb-text" rows="3" placeholder='{"format":"circuitbreaker-save", …}' spellcheck="false" autocomplete="off"></textarea>
-    <div class="row2">
-      <button class="btn-main" type="button" id="bkImportText">IMPORT TEXT</button>
-      <label class="btn-main bk-file" for="bkFile">CHOOSE FILE<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden /></label>
-    </div>
-    <div class="set-note">Importing replaces your current progress. Your old save is kept as a backup first.</div>
-    <button class="btn-main" type="button" id="bkRestore">RESTORE PREVIOUS SAVE</button>
-    <div id="bkStatus" role="status" aria-live="polite"></div>
-  </div>
-</div>
-
-<!-- DELETE PROGRESS CONFIRMATION -->
-<div class="overlay" id="delModal" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" aria-describedby="delText">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="delTitle">DELETE PROGRESS?</span></div>
-    <div class="set-note" id="delText">This erases your credits, wins, lore, perks, rival records and any Campaign run on this device. Your settings stay. A backup of the old save is kept, and you can bring it back from Settings → Export / Import → Restore previous save.</div>
-    <div class="row2">
-      <button class="btn-main" type="button" id="btnDelCancel">KEEP MY PROGRESS</button>
-      <button class="btn-main rose" type="button" id="btnDelConfirm">DELETE PROGRESS</button>
-    </div>
-  </div>
-</div>
-
-<!-- INSTALL STEPS (browsers with no install dialog) -->
-<div class="overlay" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="installTitle">INSTALL APP</span><button class="ico-btn" type="button" id="btnInstallClose" aria-label="Close">✕</button></div>
-    <div class="set-note" id="installSteps"></div>
-    <button class="btn-main cyan" type="button" id="btnInstallOk">GOT IT</button>
-  </div>
-</div>
-
-<!-- FEEDBACK MODAL -->
-<div class="overlay" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="fbTitle">FEEDBACK</span><button class="ico-btn" type="button" id="btnFbClose" aria-label="Close">✕</button></div>
-    <label class="drawer-lbl" for="fbComment">WHAT HAPPENED? WHAT WOULD YOU CHANGE?</label>
-    <textarea id="fbComment" class="fb-text" rows="4" maxlength="1000" placeholder="A bug, an idea, anything"></textarea>
-    <div class="fb-note" id="fbPrivacy">Sends only what you type, plus: the app version, a rough device type (like Android · Chrome · touch), the window size, the browser language, whether it runs as an installed app, the current screen and game mode (like HOME or CAMPAIGN), recent error messages and the last 10 moves of your match. No name, no email, nothing from your save. Nothing is sent unless you press the button.</div>
-    <details class="fb-details"><summary>See what will be sent</summary><textarea id="fbReport" class="fb-text" rows="7" readonly aria-label="Report that will be sent"></textarea></details>
-    <div class="row2">
-      <button class="btn-main cyan" type="button" id="fbSend">SEND</button>
-      <button class="btn-main" type="button" id="fbCopy">COPY</button>
-    </div>
-    <div id="fbStatus" role="status" aria-live="polite"></div>
-  </div>
-</div>
-
-<!-- HELP MODAL -->
-<div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="helpTitle">HOW TO PLAY</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
-    <div id="helpRules" data-i18n-html="helpRules" style="font-size:calc(11px * var(--ts, 1));line-height:1.5;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:8px;">
-      <b>GOAL:</b> take your rival down to 0 HP before they do it to you.<br>
-      <b>SHELLS:</b> each load mixes <b>LIVE</b> and <b>BLANK</b> shells in a hidden order. The manifest shows how many of each (some stages hide cards).<br>
-      <b>YOUR TURN:</b> use items if you like, then shoot your rival or yourself.<br>
-      <b>LIVE:</b> the target loses 1 HP and the turn passes.<br>
-      <b>BLANK on your rival:</b> no damage, the turn passes.<br>
-      <b>BLANK on yourself:</b> no damage, you <b>keep the turn</b>.<br>
-      <b>NEW LOAD:</b> when the shells run out, a new load comes in and both sides get new items.
-    </div>
-    <div class="drawer-lbl">ITEMS</div>
-    <div id="helpBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
-    <div id="helpRail" data-i18n-html="helpRail" style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
-      <b>HOT RAIL:</b> the <b>ARC RAIL</b> is shared. Every BLANK fired, at anyone, adds +1. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1)</b> and it resets, so at <b>3/4</b> any blank burns its shooter. <b>GROUND</b> drains it, <b>SURGE</b> spends 2 for a 2 DMG shot, <b>SHUNT</b> heats it to 3/4 for your rival, <b>FUSE</b> eats one jolt. Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>SURGE</b> glows crimson/amber · max 2 DMG per shot · Risk CR pays only on unscanned self-blanks.
-    </div>
-    <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
-  </div>
-</div>
-
-<!-- LORE MODAL -->
-<div class="overlay" id="loreModal" role="dialog" aria-modal="true" aria-labelledby="loreTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="loreTitle">ENCRYPTED LORE LOGS</span><button class="ico-btn" type="button" id="btnLoreClose" aria-label="Close">✕</button></div>
-    <div id="loreBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
-  </div>
-</div>
-
-<!-- RIVALS DOSSIER -->
-<div class="overlay" id="rivalsModal" role="dialog" aria-modal="true" aria-labelledby="rivalsTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="rivalsTitle">RIVALS DOSSIER</span><button class="ico-btn" type="button" id="btnRivalsClose" aria-label="Close">✕</button></div>
-    <div style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);">Who they are, how they play, and how to read them. Your record is kept for each one.</div>
-    <div id="rivalsBody" class="rivals-body"></div>
-  </div>
-</div>
-
-<!-- SUPPLY DEPOT MODAL -->
-<div class="overlay" id="depotModal" role="dialog" aria-modal="true" aria-labelledby="depotTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="depotTitle">SUPPLY DEPOT</span><button class="ico-btn" type="button" id="btnDepotClose" aria-label="Close">✕</button></div>
-    <div style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);">BANK: <b id="depotBank">0</b> CR · Perks are permanent and apply to Campaign and Solo runs.</div>
-    <div id="depotBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
-  </div>
-</div>
-
-<!-- CAMPAIGN CHOICE (rewards, shop, rest, events) -->
-<div class="overlay" id="choiceModal" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
-  <div class="modal">
-    <div class="m-head"><span class="m-title" id="choiceTitle">EVENT</span></div>
-    <div class="choice-text" id="choiceText"></div>
-    <div class="choice-opts" id="choiceOpts"></div>
-  </div>
-</div>
-
-<!-- CASE CLOSED RECEIPT -->
-<div class="overlay" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="recStamp">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <span class="stamp" id="recStamp">CASE CLOSED</span>
-      <span class="rank" id="recRank">A</span>
-    </div>
-    <div style="font-size:calc(11px * var(--ts, 1));color:var(--muted);" id="recMeta">STAGE: MIRAGE</div>
-    <div class="turning-box" id="recTurnPoint">TURNING POINT: —</div>
-    <div class="rec-quote hidden" id="recQuote"></div>
-    <div class="rec-rows" id="recRows"></div>
-    <button class="btn-main cyan hidden" type="button" id="btnShareRec">SHARE RESULT</button>
-    <button class="btn-main amber hidden" type="button" id="btnCopyRec">COPY CASE FILE</button>
-    <button class="btn-main cyan hidden" type="button" id="btnSwapSides">SWAP SEATS &amp; REMATCH</button>
-    <div class="row2">
-      <button class="btn-main cyan" type="button" id="btnRecAgain">PLAY AGAIN</button>
-      <button class="btn-main" type="button" id="btnRecHome">EXIT TO MENU</button>
-    </div>
-  </div>
-</div>
-
-<!-- 1v1 SETUP MODAL -->
-<div class="overlay" id="p2Modal" role="dialog" aria-modal="true" aria-labelledby="p2ModalTitle">
-  <div class="modal">
-    <div class="m-head">
-      <span class="m-title" id="p2ModalTitle">LOCAL 1v1 · PASS &amp; PLAY</span>
-      <button class="ico-btn" type="button" id="btnP2Close" aria-label="Close">✕</button>
-    </div>
-    <div style="font-size:calc(11px * var(--ts, 1));color:var(--muted);">Privacy curtain · Last Action · Seat swap</div>
-    <div class="drawer-lbl">SELECT 1v1 STAGE</div>
-    <div class="chip-row" id="p2StageChips">
-      <button class="chip" type="button" data-s="STD">STD</button>
-      <button class="chip" type="button" data-s="ROBOT">ROBOT</button>
-      <button class="chip" type="button" data-s="FREQ">FREQ</button>
-      <button class="chip" type="button" data-s="CLUB">CLUB 8s</button>
-      <button class="chip on" type="button" data-s="MIRAGE">MIRAGE</button>
-    </div>
-    <div class="drawer-lbl">HOUSE RULE TURN CLOCK</div>
-    <div class="chip-row" id="p2ClockChips">
-      <button class="chip amber on" type="button" data-c="0">CLOCK: OFF</button>
-      <button class="chip amber" type="button" data-c="10">10s</button>
-      <button class="chip amber" type="button" data-c="15">15s</button>
-    </div>
-    <button class="btn-main cyan" type="button" id="btnStart1v1">START 1v1 PARTY DUEL</button>
-  </div>
-</div>
-
-<!-- MORE MODES MODAL (IRONMAN + FREE DUEL) -->
-<div class="overlay" id="modesModal" role="dialog" aria-modal="true" aria-labelledby="modesModalTitle">
-  <div class="modal">
-    <div class="m-head">
-      <span class="m-title" id="modesModalTitle">MORE MODES</span>
-      <button class="ico-btn" type="button" id="btnModesClose" aria-label="Close">✕</button>
-    </div>
-
-    <button class="mode-card" type="button" id="btnIron">
-      <div>
-        <div class="mode-title">IRONMAN</div>
-        <div class="mode-desc">4 Stages · Forced 2x SURGE Finale · Mercy HP</div>
-      </div>
-      <span class="mode-pill rose">ENDURANCE</span>
-    </button>
-
-    <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-      <div class="drawer-lbl">FREE DUEL · STAGE RULE</div>
-      <div class="chip-row" id="freeStageChips">
-        <button class="chip" type="button" data-s="STD">STD</button>
-        <button class="chip" type="button" data-s="ROBOT">ROBOT</button>
-        <button class="chip" type="button" data-s="FREQ">FREQ</button>
-        <button class="chip" type="button" data-s="CLUB">CLUB 8s</button>
-        <button class="chip on" type="button" data-s="MIRAGE">MIRAGE</button>
-      </div>
-      <div class="drawer-lbl">OPPONENT</div>
-      <div class="opp-grid" id="freeOppGrid">
-        <button class="opp-pick on" type="button" data-o="VEX_CAUTIOUS"><span class="opp-ava" data-ava="VEX_CAUTIOUS"></span><span class="opp-meta"><strong>VEX-9 CAUTIOUS</strong><span>Heals &amp; sheds risk</span></span></button>
-        <button class="opp-pick" type="button" data-o="VEX_GAMBLER"><span class="opp-ava" data-ava="VEX_GAMBLER"></span><span class="opp-meta"><strong>VEX-9 GAMBLER</strong><span>Over-commits SURGE, rides hot rails</span></span></button>
-        <button class="opp-pick" type="button" data-o="VEX_CALC"><span class="opp-ava" data-ava="VEX_CALC"></span><span class="opp-meta"><strong>VEX-9 CALC</strong><span>SURGE timing, cold math</span></span></button>
-        <button class="opp-pick" type="button" data-o="MIRA"><span class="opp-ava" data-ava="MIRA"></span><span class="opp-meta"><strong>MIRA-0</strong><span>DECOY &amp; SPLICE tricks</span></span></button>
-        <button class="opp-pick" type="button" data-o="KNOX"><span class="opp-ava" data-ava="KNOX"></span><span class="opp-meta"><strong>KNOX</strong><span>Armored bruiser</span></span></button>
-        <button class="opp-pick" type="button" data-o="ECHO"><span class="opp-ava" data-ava="ECHO"></span><span class="opp-meta"><strong>ECHO</strong><span>Counters your habits</span></span></button>
-      </div>
-      <button class="btn-main amber" type="button" id="btnStartFree">LAUNCH DUEL</button>
-    </div>
-  </div>
-</div>
-
-<script src="./js/core.js?v=17.17.3"></script>
-<script src="./js/feedback.js?v=17.17.3"></script>
-<script src="./js/install.js?v=17.17.3"></script>
-<script src="./js/backup.js?v=17.17.3"></script>
-<script src="./js/analytics.js?v=17.17.3"></script>
-<script src="./js/data.js?v=17.17.3"></script>
-<script src="./js/lang-el.js?v=17.17.3"></script>
-<script src="./js/lang-el-story.js?v=17.17.3"></script>
-<script src="./js/i18n.js?v=17.17.3"></script>
-<script src="./js/characters.js?v=17.17.3"></script>
-<script src="./js/art.js?v=17.17.3"></script>
-<script src="./js/audio.js?v=17.17.3"></script>
-<script src="./js/arena.js?v=17.17.3"></script>
-<script src="./js/match.js?v=17.17.3"></script>
-<script src="./js/ai.js?v=17.17.3"></script>
-<script src="./js/actions.js?v=17.17.3"></script>
-<script src="./js/ui.js?v=17.17.3"></script>
-<script src="./js/campaign.js?v=17.17.3"></script>
-<script src="./js/tutorial.js?v=17.17.3"></script>
-<script src="./js/main.js?v=17.17.3"></script>
+<main id="home" class="screen"></main>
+<main id="path" class="screen" hidden></main>
+<main id="table" class="screen" hidden>
+  <header id="scene">
+    <div class="art"><img id="face" alt=""></div>
+    <div class="who"><h1><span id="name"></span> <small id="tag"></small></h1><p class="hp" id="hp1"></p><p id="say" aria-live="polite"></p></div>
+    <button id="leave" class="plain"></button>
+  </header>
+  <p id="law" hidden></p>
+  <p class="side" id="sideUp"></p>
+  <section id="panel"></section>
+  <p class="side" id="sideDn"></p>
+  <section id="rail"><b id="railT"></b><span id="cells"></span><b id="railN"></b></section>
+  <section id="you">
+    <p class="hp" id="hp0"></p>
+    <p id="msg" aria-live="polite"></p>
+    <div id="controls"></div>
+    <div id="bag"></div>
+  </section>
+</main>
+<dialog id="box"></dialog>
+<canvas id="fx" hidden aria-hidden="true"></canvas>
+<script src="./js/core.js?v=18.0.0"></script>
+<script src="./js/analytics.js?v=18.0.0"></script>
+<script src="./js/feedback.js?v=18.0.0"></script>
+<script src="./js/install.js?v=18.0.0"></script>
+<script src="./js/text.js?v=18.0.0"></script>
+<script src="./js/brain.js?v=18.0.0"></script>
+<script src="./js/table.js?v=18.0.0"></script>
+<script src="./js/rivals.js?v=18.0.0"></script>
+<script src="./js/duel.js?v=18.0.0"></script>
+<script src="./js/run.js?v=18.0.0"></script>
+<script src="./js/sound.js?v=18.0.0"></script>
+<script src="./js/fx.js?v=18.0.0"></script>
+<script src="./js/table-ui.js?v=18.0.0"></script>
+<script src="./js/main.js?v=18.0.0"></script>
 </body>
 </html>

@@ -1,3 +1,24 @@
+# CHANGELOG — CIRCUIT BREAKER v18.0.0 (The Panel)
+
+A new game replaces the old one. The shotgun, the shells and shooting yourself are gone.
+
+## The game
+- **The panel duel:** hide current in one of four lines, name a line (true or false), and the current hits whoever the line points at after your rival turned one switch. One shared rail holds the load.
+- **The Climb:** nine tables, a choice of rivals, a reward after each win. You build your own panel from six special lines and carry up to four of nine aids. Three bosses each break one rule. Beating it unlocks three higher voltages.
+- **Daily:** four tables, the same for everyone that day, one scored try.
+- **Duel** against any of six rivals (bosses open after you beat them), **1 v 1** on one phone, and three short lessons.
+- New look, light, lightning and sound. Greek and English.
+
+## For players of the old game
+- Old saves (`circuit_breaker_save_*`) are not touched and not used. The first visit says what changed, once.
+- An installed game updates itself and works offline.
+- The last version of the old game is commit `d2999d3` (v17.17.3).
+
+## Technical
+- Cache `circuit-breaker-v18-0-0`; assets `?v=18.0.0`. This game saves under `panel-`. Feedback goes to the same form and anonymous counts to the same GoatCounter site, with new event names.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.17.3 (Bigger Settings buttons)
 
 ## Settings
