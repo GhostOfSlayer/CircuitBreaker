@@ -54,3 +54,22 @@ test('language and sound are remembered, and every button is big enough to tap',
   assert.match(await p.innerText('#home'), /New climb[\s\S]*Sound: off/); await p.click('[data-do=climb]'); await p.click('[data-path="0"]'); await p.click('[data-do=send]');
   const small = await p.evaluate(() => [...document.querySelectorAll('#table button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)); assert.deepEqual(small, []);
 });
+test('a new climb asks before it erases the saved one', async () => {
+  const p = await g.open({ ls: DONE }), seed = () => p.evaluate(() => JSON.parse(localStorage.getItem('panel-run')).seed);
+  await p.click('[data-do=climb]'); await p.click('#path [data-home]'); await p.waitForSelector('#home:not([hidden])'); const a = await seed();
+  await p.click('[data-do=climb]'); assert.match(await p.innerText('#box'), /Έχεις ανοιχτή διαδρομή/); await p.click('#box [data-do=back]'); assert.equal(await seed(), a);
+  await p.click('[data-do=climb]'); await p.click('#box [data-go]'); assert.equal(await p.evaluate(() => App.run.seed), a); await p.click('#path [data-home]'); await p.waitForSelector('#home:not([hidden])');
+  await p.click('[data-do=climb]'); await p.click('#box [data-do=fresh]'); assert.equal(await p.evaluate(() => App.screen), 'path'); assert.notEqual(await seed(), a); assert.deepEqual(p.errors, []);
+});
+test('a climb that was saved on a locked reward goes on', async () => {
+  const p = await g.open({ ls: DONE });
+  await p.evaluate(() => { const r = Run.create({ seed: 1 }); Object.assign(r, { at: 6, beat: Array(7).fill('KNOX'), lines: ['HEAVY', 'PROOF', 'SPRING', 'SIPHON'], bag: ['SCAN', 'FUSE', 'GROUND', 'CELL'], step: 'reward', offer: [{ kind: 'items', ids: ['SCAN', 'CUT'] }, { kind: 'heal' }, { kind: 'items', ids: ['CELL', 'CUT'] }] }); localStorage.setItem('panel-run', JSON.stringify(r)); });
+  await p.reload(); await p.click('[data-do=resume]'); await p.click('[data-skip]'); assert.deepEqual(await p.evaluate(() => [App.run.at, App.run.step, App.run.bag.length]), [7, 'path', 4]); assert.deepEqual(p.errors, []);
+});
+test('the send button is on screen in a 1280x720 window, and the first lightning starts at the line', async () => {
+  const p = await g.open({ w: 1280, h: 720, ls: DONE }); await p.click('[data-do=climb]'); await p.click('[data-path="0"]'); await p.click('[data-do=send]');
+  assert.ok(await p.evaluate(() => document.querySelector('[data-do=fire]').getBoundingClientRect().bottom <= innerHeight));
+  await p.click('#leave'); await p.waitForSelector('#home:not([hidden])'); await p.evaluate(() => { window.bolts = []; Fx.bolt = (pts) => window.bolts.push(pts); });
+  await p.click('[data-do=lessons]'); await p.click('#box [data-go]'); await p.click('#panel .line.can'); await p.click('[data-do=fire]'); await p.waitForFunction(() => window.bolts.length);
+  assert.ok(await p.evaluate(() => { const b = $('panel').getBoundingClientRect(); return window.bolts[0][0][0] >= b.left; })); assert.deepEqual(p.errors, []);
+});

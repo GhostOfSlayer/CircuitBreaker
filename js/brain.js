@@ -83,15 +83,17 @@ const Brain = (() => {
   // The rival answers a send. m is the sender's view. trust = how honest the sender's calls have been so far.
   // habits = how often the sender has used each line this duel; only rivals with `habit` look at it.
   function defend(m, h, r, a, b, L, claim, trust, rival, habits, x = PLAIN) {
+    trust = Math.min(1, Math.max(0, 2 * trust - 0.5)); // a small lean in your calls becomes a clear opinion
     const s = send(m, h, r, a, b, L, x), c = usable(h, x).filter((i) => has(m, i));
     if (rival.habit && Math.random() < 0.5) { const t = favourite(habits, h); if (t >= 0 && c.includes(t)) return t; }
     if (Math.random() >= rival.skill) {
       if (claim >= 0 && Math.random() < trust) return c.includes(claim) ? claim : -1;
       const own = usable(h, x).filter((i) => !has(m, i)); // with a load of 2 or 3 it sometimes suspects a secret turn
       if (L > 1 && own.length && Math.random() < (c.length ? 0.25 : 0.7)) return pick(own);
-      return c.length ? pick(c) : -1;
+      const rest = c.filter((i) => i !== claim); // it did not believe the call, so it looks elsewhere
+      return rest.length ? pick(rest) : c.length ? c[0] : -1;
     }
-    if (claim < 0 || rival.odds || Math.random() < 0.5) return s.cols[sample(s.q)];
+    if (claim < 0 || rival.odds || Math.random() < 0.35) return s.cols[sample(s.q)];
     const lines = usable(h, x).length;
     const post = s.rows.map(([i], j) => (s.p[j] + 0.03) * (i === claim ? trust : (1 - trust) / Math.max(1, lines - 1)));
     let best = -1, bv = Infinity;

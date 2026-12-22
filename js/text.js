@@ -9,6 +9,7 @@ const TEXT = {
   sub: ['Ο πίνακας', 'The Panel'],
   pitch: ['Κρύψε το ρεύμα. Πες ψέματα. Βρες το δικό του.', 'Hide the current. Lie about it. Find theirs.'],
   play: ['Παίξε', 'Play'], climb: ['Νέα διαδρομή', 'New climb'], climbSub: ['9 τραπέζια, 3 bosses, χτίζεις τον πίνακά σου', '9 tables, 3 bosses, build your own panel'],
+  overT: ['Έχεις ανοιχτή διαδρομή', 'You have a climb in progress'], overP: (a) => [`Είσαι στο τραπέζι ${a} από 9. Αν ξεκινήσεις νέα, αυτή χάνεται.`, `You are at table ${a} of 9. Starting a new one erases it.`], overNew: ['Ξεκίνα νέα', 'Start a new one'],
   resume: ['Συνέχισε τη διαδρομή', 'Continue the climb'], at: (a, b) => [`Τραπέζι ${a} από ${b}`, `Table ${a} of ${b}`],
   learn: ['Σε 3 μικρές μονομαχίες τα ξέρεις όλα', 'Three short duels teach you everything'],
   daily: ['Σημερινό', 'Daily'], dailySub: ['4 τραπέζια, ίδια για όλους, μία προσπάθεια', '4 tables, the same for everyone, one try'], dailyDone: (s) => [`Σήμερα: ${s} πόντοι. Ξανά για εξάσκηση`, `Today: ${s} points. Replay for practice`],
@@ -53,6 +54,7 @@ const TEXT = {
   rWhere: (i) => [`Ήταν ${the('στη', i)}.`, `It was ${ab(i)}.`], rFound: (n) => ['Τη βρήκε.', 'Found.'], rMissed: ['Δεν τη βρήκε.', 'Not found.'], rYouFound: ['Τη βρήκες!', 'You found it!'], rYouMissed: ['Δεν τη βρήκες.', 'You missed it.'],
   rLoses: (d, n) => [`${n.nom} χάνει ${lives(d)[0]}.`, `${n.nom} loses ${lives(d)[1]}.`], rYouLose: (d) => [`Χάνεις ${lives(d)[0]}.`, `You lose ${lives(d)[1]}.`], rFuse: ['Η ασφάλεια έκοψε το χτύπημα.', 'The fuse stopped the hit.'], rHeal: ['Ρούφηξες 1 ζωή.', 'You drained 1 life.'],
   sWhere: ['«Πού είναι;»', '“Where is it?”'], sClaim: (i) => [`«Είναι ${the('στη', i)}.» Αλήθεια;`, `“It is in ${ab(i)}.” True?`], sFav: (i) => [`«Σου αρέσει η ${'ΑΒΓΔ'[i]}.»`, `“You like ${ab(i)}.”`],
+  sLiar: ['«Λες συχνά ψέματα. Δεν σε πιστεύω.»', '“You lie a lot. I do not believe you.”'], sHonest: ['«Ως τώρα μου λες αλήθεια.»', '“So far you tell me the truth.”'],
   sOdds0: ['«Σου λέω το ρίσκο.»', '“I will tell you the risk.”'], sOdds: (i, p) => [`«Από ${the('τη', i)}: ρίσκο ${p}%.»`, `“From ${ab(i)}: ${p}% risk.”`], sOddsMine: (p) => [`«Υπολογίζω ${p}% να με βρεις.»`, `“I give you ${p}% to find me.”`],
   sPvp: (i) => [`Σου λέει: «Είναι ${the('στη', i)}.»`, `They say: “It is in ${ab(i)}.”`], sPvpNone: ['Δεν σου λέει τίποτα.', 'They say nothing.'],
   // aids
@@ -86,7 +88,7 @@ const TEXT = {
   },
   // the climb
   pathT: (a) => [`Τραπέζι ${a}`, `Table ${a}`], pathP: ['Διάλεξε με ποιον θα παίξεις.', 'Choose who you face.'], pathBoss: ['Στην πόρτα περιμένει boss.', 'A boss is waiting at the door.'], pathOne: ['Ο επόμενος αντίπαλος.', 'Your next rival.'], hasLives: (n) => [`${lives(n)[0]}`, `${lives(n)[1]}`],
-  rewardT: (n) => [`Νίκησες ${n.acc}`, `You beat ${n.acc}`], rewardP: ['Διάλεξε ένα για τη συνέχεια.', 'Choose one to take with you.'], rLine: ['Ειδική γραμμή', 'Special line'], rItems: ['Δύο βοήθειες', 'Two aids'], rHealT: ['Επισκευή', 'Repair'], rHealP: ['+4 ζωές τώρα.', '+4 lives now.'], rMaxT: ['Πιο γερό σώμα', 'Tougher body'], rMaxP: ['+1 μέγιστη ζωή και +2 ζωές τώρα.', '+1 maximum life and +2 lives now.'],
+  rewardT: (n) => [`Νίκησες ${n.acc}`, `You beat ${n.acc}`], rewardP: ['Διάλεξε ένα για τη συνέχεια.', 'Choose one to take with you.'], rLine: ['Ειδική γραμμή', 'Special line'], rSkip: ['Συνέχισε χωρίς ανταμοιβή', 'Go on without a reward'], rItems: ['Δύο βοήθειες', 'Two aids'], rHealT: ['Επισκευή', 'Repair'], rHealP: ['+4 ζωές τώρα.', '+4 lives now.'], rMaxT: ['Πιο γερό σώμα', 'Tougher body'], rMaxP: ['+1 μέγιστη ζωή και +2 ζωές τώρα.', '+1 maximum life and +2 lives now.'],
   bagFull: (k) => [`Χωράς ακόμα ${k}.`, `You have room for ${k}.`], slotT: (l) => [`Πού θα μπει: ${l};`, `Where does it go: ${l}?`], yourPanel: ['Ο πίνακάς σου', 'Your panel'], empty: ['Κενή', 'Empty'],
   // lessons
   lessonT: [['Σε ποια γραμμή το έκρυψα;', 'Which line did I hide it in?'], ['Νέο: φορτίο και μπλόφα', 'New: load and bluff'], ['Νέο: κρυφή στροφή και βοήθειες', 'New: secret turn and aids']],

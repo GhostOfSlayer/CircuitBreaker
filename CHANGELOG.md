@@ -1,3 +1,19 @@
+# CHANGELOG — CIRCUIT BREAKER v18.0.1 (Rivals remember your lies)
+
+## The game
+- **Rivals learn how you call.** Lying every time used to be the best plan. Now a known liar is not believed, an honest player is, and a reputation can turn. It lasts for the whole climb, and rivals say so when their opinion changes.
+- A climb can no longer get stuck on three rewards you cannot take. A climb already stuck there gets a button to go on.
+- "New climb" asks before it erases a climb in progress.
+
+## Fixes
+- The first lightning in the first lesson starts at the line, not at the corner of the screen.
+- The Send button fits in a 1280×720 window.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v18-0-1`; assets `?v=18.0.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v18.0.0 (The Panel)
 
 A new game replaces the old one. The shotgun, the shells and shooting yourself are gone.

@@ -54,7 +54,7 @@ const App = (() => {
   $('home').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     ({
-      learn: () => lesson(1), lessons: () => lesson(1), climb: newClimb, resume: () => { run = savedRun(); playing = 'climb'; stepRun(); }, daily, pvp, duel: openList, feedback, install,
+      learn: () => lesson(1), lessons: () => lesson(1), climb: () => newClimb(), resume, daily, pvp, duel: openList, feedback, install,
       sound: () => { Sound.on = !Sound.on; Sound.start(); Sound.set(Sound.on); store.set('sound', Sound.on); home(); $('home').querySelector('[data-do=sound]').focus(); },
       lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); $('home').querySelector('[data-do=lang]').focus(); }
     })[b.dataset.do]?.();
@@ -77,7 +77,11 @@ const App = (() => {
   }
 
   // ---- the climb and the Daily ----
-  function newClimb() {
+  function resume() { run = savedRun(); playing = 'climb'; stepRun(); }
+  function newClimb(sure) {
+    const open = savedRun();
+    if (open && sure !== true) return box(`<h2>${T(TEXT.overT)}</h2><p>${T(TEXT.overP, open.at + 1)}</p><button class="main" data-go>${T(TEXT.resume)}</button><button class="plain" data-do="fresh">${T(TEXT.overNew)}</button><button class="plain" data-do="back">${T(TEXT.back)}</button>`,
+      resume, { fresh: () => { closeBox(); newClimb(true); }, back: () => screen === 'home' ? closeBox() : goHome() }, screen === 'home');
     const top = best().volt, start = (volt) => { run = Run.create({ volt }); playing = 'climb'; keep(run); Analytics.send('climb_start'); stepRun(); };
     if (!best().won) return start(0);
     let v = Math.min(3, top);
@@ -117,13 +121,14 @@ const App = (() => {
   }
   function reward(slotFor = -1) {
     show('path'); const who = names(rivalById(run.beat.at(-1))), room = Run.BAG - run.bag.length;
+    const stuck = run.offer.every((o) => o.kind === 'items' ? !room : o.kind === 'heal' && run.hp >= run.max); // climbs saved before 18.0.1
     const card = (o, i) => {
       const [t, k, p, off] = o.kind === 'line' ? [T(TEXT.lines[o.id][0]), T(TEXT.rLine), T(TEXT.lines[o.id][1])] : o.kind === 'items' ? [o.ids.map((x) => T(TEXT.items[x][0])).join(' + '), T(TEXT.rItems), o.ids.filter((x, j, a) => a.indexOf(x) === j).map((x) => T(TEXT.items[x][1])).join(' ') + (room < 2 ? ' ' + T(TEXT.bagFull, room) : ''), !room] : o.kind === 'heal' ? [T(TEXT.rHealT), '', T(TEXT.rHealP), run.hp >= run.max] : [T(TEXT.rMaxT), '', T(TEXT.rMaxP)];
       return `<button class="card text" data-take="${i}" ${off ? 'disabled' : ''}><span>${k ? `<small class="hotT">${k}</small>` : ''}<b>${t}</b><small>${p}</small></span></button>`;
     };
     $('path').innerHTML = `${bar()}<h2>${T(TEXT.rewardT, who)}</h2>${trail()}${hpBar()}` + (slotFor >= 0
       ? `<p>${T(TEXT.slotT, T(TEXT.lines[run.offer[slotFor].id][0]))}</p>${board(true)}<button class="plain" data-back>${T(TEXT.back)}</button>`
-      : `<p>${T(TEXT.rewardP)}</p><div class="cards">${run.offer.map(card).join('')}</div>${kit()}`);
+      : `<p>${T(TEXT.rewardP)}</p><div class="cards">${run.offer.map(card).join('')}</div>${stuck ? `<button class="main" data-skip>${T(TEXT.rSkip)}</button>` : ''}${kit()}`);
     $('path').dataset.slotFor = slotFor;
   }
   $('path').onclick = (e) => {
@@ -132,6 +137,7 @@ const App = (() => {
     if (k.path) { Run.sit(run, +k.path); keep(run); return stepRun(); }
     if ('back' in k) return reward();
     const took = (i, s) => { Run.take(run, i, s); keep(run); Sound.use(); path(); };
+    if ('skip' in k) return took(-1);
     if (k.take) return run.offer[+k.take].kind === 'line' ? reward(+k.take) : took(+k.take);
     if (k.slot) { Sound.clunk(); took(+$('path').dataset.slotFor, +k.slot); }
   };
@@ -197,7 +203,7 @@ const App = (() => {
     if (history.state && history.state.in) history.replaceState(null, '');
     home(); oldPlayer();
     const mode = new URLSearchParams(location.search).get('mode'); // home screen shortcuts, also the ones the old game made
-    if (mode) { history.replaceState(null, '', location.pathname); if (mode === '1v1') pvp(); else if (mode === 'daily' && lessonsDone()) daily(); else if (mode === 'climb' && lessonsDone()) { if (savedRun()) { run = savedRun(); playing = 'climb'; stepRun(); } else newClimb(); } }
+    if (mode) { history.replaceState(null, '', location.pathname); if (mode === '1v1') pvp(); else if (mode === 'daily' && lessonsDone()) daily(); else if (mode === 'climb' && lessonsDone()) { if (savedRun()) resume(); else newClimb(); } }
   }
   return { start, box, closeBox, goHome, where, get run() { return run; }, get screen() { return screen; } };
 })();

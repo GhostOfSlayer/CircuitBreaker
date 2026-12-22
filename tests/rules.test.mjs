@@ -91,3 +91,17 @@ test('a run is the same for everyone with the same seed, and it carries lives, a
   assert.deepEqual(a, b); assert.notDeepEqual(a, c); assert.equal(ra.beat.length, 4);
   for (let seed = 0; seed < 200; seed++) { const [s, r] = sweep(Run.create({ seed })); assert.deepEqual([2, 5, 8].map((i) => r.beat[i]), ['WARDEN', 'MIMIC', 'OVERSEER']); assert.ok(r.bag.length <= Run.BAG && r.over === 'won'); assert.ok(s.every((x) => x.length >= 1 && x.length <= 3)); assert.ok(r.beat.every((id, i) => id !== r.beat[i - 1])); }
 });
+test('rivals learn how you call: a liar stops being believed, and the climb carries that to the next table', () => {
+  const who = { ...RIVALS[0], skill: 0 }, turned = (trust, claim) => { let n = 0; for (let k = 0; k < 400; k++) if (Brain.defend(0b0011, -1, 1, 7, 7, 1, claim, trust, who, [0, 0, 0, 0]) === claim) n++; return n / 400; };
+  assert.ok(turned(0.8, 1) > 0.95 && turned(0.2, 1) < 0.05); assert.equal(Brain.defend(0b0001, -1, 1, 7, 7, 1, 0, 0, who, [0, 0, 0, 0]), 0, 'the only line that can hit is still turned');
+  const run = Run.create({ seed: 1 }), d = Run.sit(run, 0); assert.equal(Duel.repute(d), 0);
+  for (let k = 0; k < 3; k++) { Object.assign(d, { mask: 0b1111, rail: 5, turn: 0, hot: -1, hp: [7, 7] }); shoot(d, { line: 0, L: 1, claim: 1 }, 1); } assert.equal(Duel.repute(d), -1);
+  Object.assign(d, { phase: 'over', winner: 0 }); Run.settle(run); Run.take(run, 0, 0); assert.equal(Duel.repute(Run.sit(JSON.parse(JSON.stringify(run)), 0)), -1);
+  for (let k = 0; k < 6; k++) { Object.assign(d, { phase: 'choose', mask: 0b1111, rail: 5, turn: 0, hot: -1, hp: [7, 7] }); shoot(d, { line: 0, L: 1, claim: 0 }, 1); } assert.equal(Duel.repute(d), 1, 'a reputation can turn');
+});
+test('a reward can always be taken, also with a full panel, a full bag and all lives', () => {
+  for (let seed = 0; seed < 500; seed++) for (const at of [4, 5, 6, 7]) {
+    const run = Object.assign(Run.create({ seed }), { at, lines: ['PROOF', 'HEAVY', 'SPRING', 'SIPHON'], bag: ['SCAN', 'FUSE', 'GROUND', 'CELL'] });
+    assert.ok(Run.offer(run).some((o) => o.kind === 'max'));
+  }
+});

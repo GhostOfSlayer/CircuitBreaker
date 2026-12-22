@@ -43,12 +43,12 @@ const Run = (() => {
   function sit(run, i) {
     run.table = run.paths[i]; run.step = 'duel';
     const t = run.table;
-    run.duel = D.create({ hp: [run.hp, t.hp], max: [run.max, t.hp], rule: rival(run).rule, twist: t.twist, bag: [run.bag, []], lines: run.lines });
+    run.duel = D.create({ hp: [run.hp, t.hp], max: [run.max, t.hp], rule: rival(run).rule, twist: t.twist, bag: [run.bag, []], lines: run.lines, trust: run.trust });
     return run.duel;
   }
   // Call when run.duel is over. Moves on to the rewards, or ends the run.
   function settle(run) {
-    const d = run.duel, won = d.winner === 0; run.bag = d.bag[0].slice(); run.duel = null;
+    const d = run.duel, won = d.winner === 0; run.bag = d.bag[0].slice(); run.trust = d.trust; run.duel = null;
     if (!won) { run.over = 'lost'; run.step = 'over'; return run; }
     run.hp = d.hp[0]; run.beat.push(run.table.id);
     run.score += 100 * (run.at + 1) + 10 * run.hp;
@@ -62,13 +62,13 @@ const Run = (() => {
     if (lines.length && run.lines.includes(null)) out.push({ kind: 'line', id: draw(r, lines) });
     if (boss && lines.length && run.lines.includes(null)) out.push({ kind: 'line', id: draw(r, lines) });
     out.push({ kind: 'items', ids: [draw(r, items), draw(r, items)] });
-    if (!boss || out.length < 3) out.push(r() < 0.5 ? { kind: 'heal' } : { kind: 'max' });
+    if (!boss || out.length < 3) out.push(r() < 0.5 && (run.day || run.hp < run.max) ? { kind: 'heal' } : { kind: 'max' }); // no repair for someone who is whole
     if (out.length < 3) out.push({ kind: 'items', ids: [draw(r, items), draw(r, items)] });
     return out;
   }
-  // slot = where a special line goes (0..3)
+  // slot = where a special line goes (0..3); i = -1 takes nothing
   function take(run, i, slot = -1) {
-    const o = run.offer[i];
+    const o = run.offer[i] || {};
     if (o.kind === 'line') { const at = run.lines[slot] === null ? slot : run.lines.indexOf(null); run.lines[at] = o.id; }
     if (o.kind === 'items') run.bag = run.bag.concat(o.ids).slice(0, BAG);
     if (o.kind === 'heal') run.hp = Math.min(run.max, run.hp + 4);
