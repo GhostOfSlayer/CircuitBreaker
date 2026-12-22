@@ -1,150 +1,88 @@
-// CircuitBreaker: one duel, as plain data plus the moves that change it. No page code: the page, the
-// tests and the balance simulation all play through these functions. The state is JSON, so it can be saved.
-// Side 0 is the player (or player 1), side 1 the rival (or player 2). d.mask bit 1 = the line points at side 1.
+// CircuitBreaker: the rules of one duel. Plain data in, plain data out; nothing here touches the page.
+//
+// One lever. The hider puts current in it or leaves it dead, and says which, true or not. The other one answers:
+// "I pull" or "You pull". If it was live, whoever pulled loses as many lives as the rail shows, and the rail falls back.
+// If it was dead, the rail climbs by one and whoever pulled gets an aid. Then the other side hides.
+// Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
-  const B = typeof module !== 'undefined' ? require('./brain.js') : Brain;
-  const pick = (a) => a[Math.random() * a.length | 0];
-  const has = (set, i) => Boolean(set >> i & 1);
-  const ALL = [0, 1, 2, 3];
-  const ITEMS = ['SCAN', 'FUSE', 'GROUND', 'BRIDGE', 'CUT', 'CHARGE', 'SURGE', 'CELL', 'DECOY'];
-  // Special lines a run can install. They only ever work for the player.
-  const LINES = ['PROOF', 'HEAVY', 'SHIELD', 'SPRING', 'SIPHON', 'RELAY'];
-  // What a rival makes of your calls: [true, false]. It starts out a little trusting; older calls fade, so a reputation can turn.
-  const TRUST = [1.5, 1], FADE = 0.8;
-  const TWISTS = ['HOT', 'DEAD', 'SLOW', 'OVER'];
-
-  function create(o = {}) {
-    const lesson = o.lesson || 0, rule = o.rule || '', twist = o.twist || '';
-    const hp = o.hp || [B.HP, B.HP];
-    return {
-      lesson, rule, twist, pvp: Boolean(o.pvp),
-      mask: lesson === 1 ? 3 : 1 << (Math.random() * 4 | 0), hot: -1, lock: -1, cut: -1, dead: twist === 'DEAD' ? Math.random() * 4 | 0 : -1,
-      rail: lesson === 1 ? 1 : twist === 'HOT' || rule === 'HOTRAIL' ? B.MAX : B.START.rail,
-      hp: hp.slice(), max: (o.max || hp).slice(), turn: 0, phase: 'choose', sent: null, ruled: -1, sends: 0,
-      bag: (o.bag || [[], []]).map((b) => b.slice()), lines: (o.lines || [null, null, null, null]).slice(),
-      fuse: [false, false], surge: [0, 0], decoy: false, copied: [], vow: false,
-      trust: (o.trust || TRUST).slice(), habits: [0, 0, 0, 0], stats: { hits: 0, dealt: 0, taken: 0, caught: 0, fooled: 0, turns: 0 }
-    };
+  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'];
+  function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
+    return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'),
+      last: '', liar: 0, seen: [0, 0], lies: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
   }
-  const view = (d, s) => s ? 15 ^ d.mask : d.mask; // the panel as side s sees it: 1 = points at the other side
-  const outSet = (d) => (d.dead >= 0 ? 1 << d.dead : 0) | (d.lock >= 0 ? 1 << d.lock : 0) | (d.cut >= 0 ? 1 << d.cut : 0);
-  const floor = (d) => d.rule === 'HOTRAIL' ? 3 : 1;
-  const gain = (d) => d.lesson === 1 ? 0 : d.twist === 'SLOW' ? 1 : B.HOLD;
-  // What the Brain has to know about this table when side s sends.
-  function table(d, s) {
-    return { out: outSet(d), floor: floor(d), hold: gain(d), extra: (d.twist === 'OVER' ? 1 : 0) + d.surge[s],
-      plus: ALL.map((i) => s === 0 ? (d.lines[i] === 'HEAVY' ? 1 : 0) : (d.lines[i] === 'SHIELD' ? -1 : 0)) };
+  // The duel's own dice, so that two phones with the same seed always draw the same aids.
+  function dice(d) { let a = d.seed + Math.imul(++d.n, 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
+  const actor = (d) => d.phase === 'hide' ? d.turn : 1 - d.turn; // whose decision it is
+  // live = null when only the other phone knows (online). extra = how it is told: { sign, face, number }
+  function hide(d, live, claim, extra = {}) { if (d.phase !== 'hide') return false; d.lever = { live, claim, ...extra }; d.phase = 'pull'; return true; }
+  function canUse(d, side, id) {
+    if (d.phase === 'over' || actor(d) !== side || !d.bag[side].includes(id)) return false;
+    return id === 'TESTER' ? d.phase === 'pull' : id === 'FUSE' ? !d.fuse[side] : id === 'SURGE' ? d.rail < MAX : id === 'GROUND' ? d.rail > d.floor : id === 'CELL' ? d.hp[side] < d.max[side] : !d.mirror;
   }
-  const blocked = (d, i) => i === d.hot || has(outSet(d), i);
-  const canTurn = (d, s, i) => !has(outSet(d), i) && !has(view(d, s), i);
-  const turnable = (d, s) => d.rail >= B.MAX ? [] : ALL.filter((i) => canTurn(d, s, i));
-  const sendable = (d, s) => d.lesson === 1 ? ALL.filter((i) => has(view(d, s), i)) : ALL.filter((i) => !blocked(d, i));
-  const canAnswer = (d, i) => !has(outSet(d), i) && (d.lesson !== 1 || has(view(d, d.sent.by), i));
-
-  function endTurn(d, hot, add) {
-    d.stats.turns++;
-    const was = d.turn;
-    d.turn = 1 - was; d.phase = 'choose'; d.sent = null; d.ruled = -1; d.hot = hot;
-    d.rail = Math.min(B.MAX, Math.max(floor(d), d.rail + add));
-    if (d.lesson === 1) { d.mask = 3; d.rail = 1; d.hot = -1; }
-    if (d.cut >= 0 && d.cutFor === was) d.cut = -1; // a cut line comes back after the turn it was made for
-    d.lock = -1;
-    if (d.rule === 'LOCK' && was === 1 && d.hp[0] > 0 && d.hp[1] > 0) { // WARDEN: takes away one line that points at it
-      const free = ALL.filter((i) => i !== d.hot && !has(outSet(d), i)), at = free.filter((i) => has(d.mask, i));
-      if (at.length && free.length > 1) d.lock = pick(at);
+  function use(d, side, id) {
+    if (!canUse(d, side, id)) return false;
+    d.bag[side].splice(d.bag[side].indexOf(id), 1);
+    if (id === 'FUSE') d.fuse[side] = true; if (id === 'SURGE') d.rail = Math.min(MAX, d.rail + 2); if (id === 'GROUND') d.rail = d.floor; if (id === 'CELL') d.hp[side]++; if (id === 'MIRROR') d.mirror = true;
+    return true;
+  }
+  // CAGE does not let the player answer "You pull" twice in a row.
+  const canPush = (d, side) => !(d.rule === 'BARS' && side === 0 && d.last === 'push');
+  function pull(d, self) { // self = the one who answers pulls
+    const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, aid: '', mirrored: d.mirror };
+    if (by === 0) d.last = self ? 'pull' : 'push';
+    if (live) {
+      for (const s of d.mirror ? [who, 1 - who] : [who]) {
+        if (d.fuse[s]) { d.fuse[s] = false; r.fused = true; continue; }
+        let n = Math.min(d.hp[s], rail + (s === 1 && d.over3 && rail > 2 ? 1 : 0));
+        if (s === 0 && d.spare && n >= d.hp[0]) { n = d.hp[0] - 1; d.spare = false; r.spared = true; }
+        lost[s] = n; d.hp[s] -= n;
+      }
+      d.rail = d.floor; if (d.rule === 'PAIR') d.liar = dice(d) < 0.5 ? 0 : 1;
+    } else {
+      d.rail = Math.min(MAX, rail + 1); const k = dice(d);
+      if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
-  }
-  function turn(d, i) {
-    const s = d.turn, turned = [];
-    if (i >= 0) {
-      d.mask ^= 1 << i; turned.push(i);
-      if (s === 0 && d.lines[i] === 'RELAY') { const more = ALL.filter((j) => canTurn(d, s, j)); if (more.length) { const j = more[0]; d.mask ^= 1 << j; turned.push(j); } }
-    }
-    endTurn(d, -1, gain(d));
-    return turned;
-  }
-  function send(d, { line, L, secret = false, claim = -1, strike = false }) {
-    d.sent = { by: d.turn, line, L, secret, claim, strike }; d.phase = 'defend'; d.sends++;
-  }
-  // The defender turns one switch (or -1), the current runs, the turn ends. Returns everything the page needs to show it.
-  function answer(d, flip) {
-    const { by, line, L, secret, claim, strike } = d.sent, other = 1 - by, x = table(d, by);
-    const z = B.resolve(view(d, by), line, secret, flip, L, x), who = z.hitsOther ? other : by;
-    const res = { before: d.hp.slice(), by, line, L, secret, claim, strike, flip, who, dmg: z.dmg, dealt: z.dmg, fused: false, healed: 0,
-      found: !z.hitsOther && flip === line, afterFlip: flip >= 0 ? d.mask ^ 1 << flip : d.mask, end: by ? 15 ^ z.mask : z.mask };
-    if (d.fuse[who] && z.dmg) { res.dealt = 0; res.fused = true; d.fuse[who] = false; }
-    d.mask = res.end; d.hp[who] = Math.max(0, d.hp[who] - res.dealt); d.rail -= L; d.surge[by] = 0;
-    if (by === 0) {
-      d.habits[line]++; if (claim >= 0) { d.trust = d.trust.map((n, k) => n * FADE + (k === (claim === line ? 0 : 1) ? 1 : 0)); if (claim !== line && flip === claim) d.stats.fooled++; }
-      d.decoy = false;
-      if (who === 1) { d.stats.hits++; d.stats.dealt += res.dealt; if (d.lines[line] === 'SIPHON' && res.dealt && d.hp[0] < d.max[0]) { d.hp[0]++; res.healed = 1; } }
-      else d.stats.taken += res.dealt;
-      if (flip >= 0 && d.lines[flip] === 'SPRING' && !has(d.mask, flip)) { d.mask |= 1 << flip; res.sprung = flip; }
-    } else if (who === 0) d.stats.taken += res.dealt; else d.stats.caught++;
-    if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.sent = null; d.winner = d.hp[0] > 0 ? 0 : 1; res.over = true; return res; }
-    endTurn(d, by === 0 && d.lines[line] === 'PROOF' ? -1 : line, B.SENT);
-    return res;
+    d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (d.turn === 0) d.lied = r.lie;
+    d.mirror = false; d.lever = null; d.rounds++; d.turn = 1 - d.turn; d.phase = 'hide';
+    if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.winner = d.hp[0] > 0 ? 0 : d.hp[1] > 0 ? 1 : r.who === 0 ? 1 : 0; }
+    return r;
   }
 
-  const canUse = (d, s, id) => {
-    if (d.phase === 'defend') return s !== d.sent.by && (id === 'SCAN' ? d.ruled < 0 : id === 'FUSE' && !d.fuse[s]);
-    if (d.phase !== 'choose' || s !== d.turn) return false;
-    if (id === 'BRIDGE') return ALL.some((i) => canTurn(d, s, i));
-    if (id === 'CUT') return d.cut < 0;
-    return { FUSE: !d.fuse[s], GROUND: d.rail > floor(d), CHARGE: d.rail < B.MAX, SURGE: !d.surge[s], CELL: d.hp[s] < d.max[s], DECOY: !d.pvp && !d.decoy }[id] || false;
-  };
-  function apply(d, s, id) {
-    const res = { id, line: -1 };
-    if (id === 'SCAN') {
-      const o = ALL.filter((i) => i !== d.sent.line && !blocked(d, i)), at = o.filter((i) => has(view(d, d.sent.by), i)), p = at.length ? at : o;
-      if (p.length) res.line = d.ruled = pick(p);
-    }
-    if (id === 'FUSE') d.fuse[s] = true;
-    if (id === 'GROUND') d.rail = floor(d);
-    if (id === 'CHARGE') d.rail = Math.min(B.MAX, d.rail + 2);
-    if (id === 'SURGE') d.surge[s] = 1;
-    if (id === 'CELL') d.hp[s] = Math.min(d.max[s], d.hp[s] + 2);
-    if (id === 'DECOY') d.decoy = true;
-    if (id === 'BRIDGE') { const o = ALL.filter((i) => canTurn(d, s, i)); if (o.length) { res.line = pick(o.filter((i) => i !== d.hot).length ? o.filter((i) => i !== d.hot) : o); d.mask ^= 1 << res.line; } }
-    if (id === 'CUT') { // takes out a line that points at whoever used it, for the other side's next turn
-      const free = ALL.filter((i) => i !== d.dead), at = free.filter((i) => !has(view(d, s), i));
-      res.line = d.cut = pick(at.length ? at : free); d.cutFor = 1 - s;
-    }
-    return res;
+  // ---- how a rival plays (the fields are explained in rivals.js) ----
+  const clamp = (x, a = 0.05, b = 0.95) => Math.max(a, Math.min(b, x));
+  const fair = (rail) => 1.2 / (1.2 + rail); // how often a fair player puts current in: a full rail makes a dead lever tempting too
+  function rivalHides(d, who, rnd = Math.random) {
+    const live = rnd() < clamp(fair(d.rail) + who.hot, 0.1, 0.85);
+    let claim, extra = {};
+    if (who.sign === 'copy') claim = (rnd() < who.hit ? d.lied : !d.lied) ? !live : live; // lies when your last word was a lie
+    else if (who.sign === 'pair') claim = d.liar ? live : !live; // the left lamp speaks first; the right one always says the opposite
+    else claim = rnd() < who.lie ? !live : live;
+    const cause = who.sign === 'honest' ? claim === live : who.sign === 'live' ? live : claim !== live, on = rnd() < (cause ? who.hit : who.slip);
+    if (who.sign === 'number') extra.number = Math.min(99, 10 + (rnd() * 45 | 0) * 2 + (on ? 1 : 0)); else if (who.sign !== 'copy' && who.sign !== 'pair') extra.sign = on;
+    hide(d, live, claim, extra);
   }
-  function use(d, s, id) {
-    const at = d.bag[s].indexOf(id);
-    if (at < 0 || !canUse(d, s, id)) return null;
-    d.bag[s].splice(at, 1);
-    if (s === 0 && d.rule === 'COPY' && !['SCAN', 'DECOY'].includes(id)) d.copied.push(id);
-    return apply(d, s, id);
+  function rivalAid(d, who, rnd = Math.random) { // one aid, or ''
+    const b = d.bag[1], foe = d.hp[0], me = d.hp[1], can = (id) => canUse(d, 1, id), known = d.known;
+    if (!b.length || rnd() > who.wit) return '';
+    if (can('CELL')) return 'CELL';
+    if (d.phase === 'pull') {
+      if (known === undefined && can('TESTER') && (d.rail > 1 || foe <= d.rail)) return 'TESTER';
+      if (known === true && can('SURGE') && foe > d.rail) return 'SURGE';
+      if (known === undefined && can('FUSE') && d.rail > 1) return 'FUSE';
+    } else if (can('FUSE') && d.rail > 2) return 'FUSE';
+    if (known === undefined && can('GROUND') && (d.rail > 3 || me <= d.rail)) return 'GROUND';
+    if (known === undefined && can('MIRROR') && me > foe && d.rail >= foe) return 'MIRROR';
+    return '';
   }
-
-  // What the waiting send costs its sender if it was sent openly and the guess is right.
-  const answerDamage = (d) => Math.max(0, d.sent.L + table(d, d.sent.by).extra);
-  const honesty = (d) => d.trust[0] / (d.trust[0] + d.trust[1]);
-  // -1 = known as a liar, 1 = known as honest, 0 = not clear.
-  const repute = (d) => honesty(d) < 0.4 ? -1 : honesty(d) > 0.65 ? 1 : 0;
-  const strike = (d) => d.vow && B.canStrike(view(d, 1), d.hot, d.rail, table(d, 1));
-  // The rival's whole turn up to the point where the player has to do something.
-  function rivalActs(d, who) {
-    const used = [];
-    for (const id of d.copied.splice(0)) if (canUse(d, 1, id)) used.push(apply(d, 1, id));
-    const x = table(d, 1), s = strike(d); d.vow = false;
-    if (d.lesson === 1) { send(d, { line: Math.random() < 0.5 ? 2 : 3, L: 1 }); return { type: 'send', used, claim: -1 }; }
-    const a = B.act(view(d, 1), d.hot, d.rail, d.hp[1], d.hp[0], who, s, x);
-    if (a.type === 'hold') { const turned = turn(d, a.flip); if (who.warn) d.vow = true; return { type: 'hold', used, turned }; }
-    const claim = B.call(a.line, d.hot, who, honesty(d), x);
-    send(d, { ...a, claim, strike: s });
-    return { type: 'send', used, claim, strike: s };
+  // true = the rival pulls. It weighs your word by what it thinks of you, and by its own nerve.
+  function rivalPulls(d, who, rnd = Math.random) {
+    if (d.known !== undefined) return !d.known;
+    const c = d.lever.claim, p = fair(d.rail), l = clamp(who.trust === 'learn' ? (d.lies[0] + 1) / (d.seen[0] + 2) : 1 - who.trust, 0.1, 0.9);
+    const live = c ? p * (1 - l) / (p * (1 - l) + (1 - p) * l) : p * l / (p * l + (1 - p) * (1 - l));
+    const gain = (1 - live) * 1.2 - live * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
+    return rnd() < 1 / (1 + Math.exp(-gain * who.wit * 1.6));
   }
-  function rivalAnswers(d, who) {
-    const { line, L, claim } = d.sent;
-    if (d.lesson === 1) return d.sends === 1 ? 1 - line : Math.random() < 0.5 ? 0 : 1; // the first guess is always wrong, so the player sees a hit
-    if (d.decoy && claim >= 0) return !has(outSet(d), claim) && has(d.mask, claim) ? claim : -1;
-    return B.defend(d.mask, d.hot, d.rail, d.hp[0], d.hp[1], L, claim, honesty(d), who, d.habits, table(d, 0));
-  }
-  return { ITEMS, LINES, TWISTS, create, view, table, blocked, canTurn, turnable, sendable, canAnswer, turn, send, answer, canUse, use, answerDamage, repute, strike, rivalActs, rivalAnswers, gain, floor };
+  return { MAX, BAG, AIDS, create, actor, hide, canUse, use, canPush, pull, dice, rivalHides, rivalAid, rivalPulls };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;

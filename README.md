@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/readme/hero.jpg" alt="CIRCUIT BREAKER: four switches and three rivals lit by the current" width="100%">
+<img src="assets/readme/hero.jpg" alt="CIRCUIT BREAKER: a grinning light bulb in a bowler hat" width="100%">
 
-# CIRCUIT BREAKER: The Panel
+# CIRCUIT BREAKER
 
-**A bluffing duel on an electrical panel. Hide the current. Lie about it. Find theirs.**
+**Lamps lie. Their light does not.**
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-18.1.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-19.0.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
@@ -16,22 +16,24 @@
 Free, in your browser, on phone or desktop, in Greek and English. No account, no ads.
 
 <table><tr>
-<td><img src="assets/readme/phone-duel.jpg" alt="Hiding the current"></td><td><img src="assets/readme/phone-shot.jpg" alt="The current runs"></td><td><img src="assets/readme/phone-climb.jpg" alt="Choosing the next table"></td><td><img src="assets/readme/phone-home.jpg" alt="Home screen"></td>
+<td><img src="assets/readme/phone-duel.jpg" alt="VERA says the lever is dead"></td><td><img src="assets/readme/phone-hit.jpg" alt="The current hits FLICK"></td><td><img src="assets/readme/phone-pot.jpg" alt="Leave with the pot or stay"></td><td><img src="assets/readme/phone-home.jpg" alt="Home screen"></td>
 </tr></table>
 
 ## How to play
 
-1. Four lines run between you and your rival. Each switch points at one of you, and both of you see it.
-2. On your turn, **turn a switch** toward your rival (the shared rail gains 3), or **send** a load of 1 to 3 through a line only you know. You may name a line, true or not.
-3. Your rival may turn one switch. Then the current runs and hits **whoever the line points at now**.
-4. The line you used is burnt for one turn. With a load of 2 or 3 you can turn your own line secretly, for 1 less damage.
+1. One of you secretly makes the lever **live** or leaves it **dead**, then says which. It may be a lie.
+2. The other answers: **I pull** or **You pull**.
+3. Live: whoever pulls loses as many lives as the rail shows, and the rail falls.
+4. Dead: the rail climbs, and whoever pulled gets an aid. Then the other one hides.
+
+Every lamp gives itself away in its own way. One flickers when it lies, one flickers when it tells the truth. The game takes notes; you find out what they mean.
 
 ## Modes
 
-- **The Climb:** nine tables and three bosses. After each win, choose a special line, two aids or a repair.
-- **Daily:** four tables, the same for everyone, one scored try.
-- **Duel:** six rivals. One never lies, one mostly does, one is as honest as you are. The rivals page keeps count of what you heard.
-- **1 v 1** on one phone.
+- **The night:** seven lamps, three of them bosses. The pot doubles with every win. Leave with it, or stay and risk it all. Winning opens the hard night.
+- **Friend online:** send a link. No account.
+- **Same phone:** two players pass it over.
+- **Daily:** three lamps, the same for everyone, one scored try.
 
 ## Code
 
@@ -39,10 +41,10 @@ No build step: `index.html`, `css/` and classic scripts in `js/` that share one 
 
 | File | What it holds |
 | --- | --- |
-| `js/duel.js` | The rules of one duel: aids, special lines, bosses, 1 v 1. Plain data in, plain data out |
-| `js/brain.js`, `js/table.js` | How a rival thinks, and the solved win chance of every position |
-| `js/rivals.js`, `js/text.js` | The rivals, and every word on screen as `[Greek, English]` |
-| `js/run.js` | The Climb and the Daily |
+| `js/duel.js` | The rules of one duel. Plain data in, plain data out |
+| `js/rivals.js`, `js/text.js` | The lamps and how each gives itself away, and every word on screen as `[Greek, English]` |
+| `js/run.js` | The night and the Daily |
+| `js/net.js` | Online play: encrypted moves over free public MQTT relays |
 | `js/table-ui.js`, `js/main.js` | The duel on screen, and everything around it |
 | `js/sound.js`, `js/fx.js` | Sound and lightning |
 | `js/core.js`, `js/feedback.js`, `js/analytics.js`, `js/install.js`, `sw.js` | Saving, language, the feedback form, anonymous counts, install and offline play |
@@ -50,17 +52,18 @@ No build step: `index.html`, `css/` and classic scripts in `js/` that share one 
 ```sh
 npm install && npx playwright install chromium   # first time only
 npm test
-npm run sync -- 18.0.1        # new version everywhere
-npm run balance               # how often a careful player wins, after changing numbers
-npm run solve                 # rebuild js/table.js after changing the basic rules
-python tools/render/parts.py  # rebuild the machine parts in assets/ui/ (needs Blender's bpy, see the file)
+npm run sync -- 19.0.1        # new version everywhere
+npm run balance               # how often each kind of player wins, after changing numbers
 ```
+
+All pictures are 3D renders made by the Blender scripts in `tools/render/` (see `common.py`).
+
+**Online play** has no server of its own. Both players connect to public test relays (EMQX, HiveMQ, Mosquitto), which see only encrypted bytes; the key is in the part of the link that browsers never send. These relays are free and come with no promise that they stay up.
 
 Anonymous, cookie-free counts go to GoatCounter (skipped offline, on localhost and with Do Not Track). Nothing from your save is sent.
 
 ## License and credits
 
-- **Source code:** [MIT](LICENSE).
-- **Art is not MIT.** The paintings in `assets/art/`, and images made from them, are **AI-generated**, curated by the author, and all rights reserved by Dimitrios ([GhostOfSlayer](https://github.com/GhostOfSlayer)).
-- **Sound:** made in the browser, plus one CC0 recording ([credits](assets/sfx/CREDITS.md)). **Fonts:** Commissioner and Sofia Sans Condensed, SIL Open Font License.
+- **Source code:** [MIT](LICENSE). **Pictures** are not MIT: all rights reserved by Dimitrios ([GhostOfSlayer](https://github.com/GhostOfSlayer)).
+- **Sound** is made in the browser. **Fonts:** Commissioner and Sofia Sans Condensed, SIL Open Font License.
 - Designed and built by **[GhostOfSlayer](https://github.com/GhostOfSlayer)**, with code written together with **Claude** (Anthropic AI).

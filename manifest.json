@@ -1,9 +1,9 @@
 {
   "id": "./index.html",
-  "name": "CIRCUIT BREAKER: The Panel",
+  "name": "CIRCUIT BREAKER",
   "short_name": "CircuitBreaker",
   "lang": "en",
-  "description": "A bluffing duel on an electrical panel: hide the current, lie about it, find theirs. The Climb, a Daily and local 1 v 1, in Greek and English.",
+  "description": "Every rival is a light bulb. Lamps lie, their light does not. A bluffing game about one lever, for one or two players, in Greek and English.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -36,12 +36,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "screenshots": [
@@ -50,28 +44,28 @@
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Hide the current in a line and lie about it"
+      "label": "Is the lever live? Look at the light"
     },
     {
-      "src": "./screenshots/phone-shot.webp",
+      "src": "./screenshots/phone-hit.webp",
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "The current hits whoever the line points at"
+      "label": "The current hits whoever pulls"
     },
     {
       "src": "./screenshots/phone-home.webp",
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "The Climb, a Daily, duels and 1 v 1"
+      "label": "A night of seven lamps, a Daily, and a friend online"
     },
     {
       "src": "./screenshots/desktop-duel.webp",
       "sizes": "1920x1080",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "A duel on desktop"
+      "label": "The last boss on desktop"
     },
     {
       "src": "./screenshots/desktop-home.webp",
@@ -82,17 +76,6 @@
     }
   ],
   "shortcuts": [
-    {
-      "name": "Climb",
-      "short_name": "Climb",
-      "url": "./index.html?mode=climb",
-      "icons": [
-        {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
     {
       "name": "Daily",
       "short_name": "Daily",

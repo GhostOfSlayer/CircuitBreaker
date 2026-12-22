@@ -9,7 +9,7 @@ const read = (f) => readFile(path.join(ROOT, f), 'utf8');
 test('index.html, the files in js/ and the offline list agree', async () => {
   const html = await read('index.html'), sw = await read('sw.js'), tags = [...html.matchAll(/<script src="\.\/(js\/[\w-]+\.js)\?v=([\d.]+)">/g)], disk = (await readdir(path.join(ROOT, 'js'))).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f);
   assert.deepEqual(tags.map((m) => m[1]).sort(), disk.sort()); assert.equal(tags.at(-1)[1], 'js/main.js'); assert.equal(new Set(tags.map((m) => m[2])).size, 1);
-  for (const f of [...disk, 'css/style.css']) { assert.ok(sw.includes(`'./${f}'`), f); if (f.endsWith('.js')) assert.match(await read(f), /^(\/\/.*\n)*('use strict';|Brain\.load)/, f); }
+  for (const f of [...disk, 'css/style.css']) { assert.ok(sw.includes(`'./${f}'`), f); if (f.endsWith('.js')) assert.match(await read(f), /^(\/\/.*\n)*('use strict';)/, f); }
   const { plan, currentVersion } = await import('../tools/sync-version.mjs'); assert.deepEqual(Object.keys(plan(ROOT, currentVersion(ROOT)).files), [], 'run `npm run sync`');
   for (const m of sw.matchAll(/'\.\/([\w./-]+\.\w+)'/g)) await readFile(path.join(ROOT, m[1]));
   const man = JSON.parse(await read('manifest.json')); for (const i of [...man.icons, ...man.screenshots]) await readFile(path.join(ROOT, i.src));
@@ -21,21 +21,26 @@ test('someone with the old game installed gets the new one, keeps the old save, 
   try {
     const save = '{"version":14,"data":{"credits":900}}', p = await g.open({ sw: 'allow', speed: 1, ls: { circuit_breaker_save_v14_3: save } });
     await p.waitForFunction(() => navigator.serviceWorker.controller); old = false; await p.reload();
-    assert.match(await p.innerText('#box'), /Το παιχνίδι άλλαξε/); await p.click('#box .main');
+    assert.match(await p.innerText('#box'), /Καινούργιο παιχνίδι/); await p.click('#box .main');
     const ready = () => p.evaluate(async () => { const k = await caches.keys(); return k.length === 1 && k[0] === `circuit-breaker-v${APP_VERSION.replace(/\./g, '-')}` && navigator.serviceWorker.controller?.state === 'activated'; });
     for (let i = 0; !await ready(); i++) { assert.ok(i < 100, 'the new cache replaces the old one'); await p.waitForTimeout(200); }
     assert.equal(await p.evaluate(() => localStorage.getItem('circuit_breaker_save_v14_3')), save);
     await p.context().setOffline(true); await p.reload(); assert.equal(await p.locator('#box[open]').count(), 0, 'told only once'); p.errors.length = 0;
-    await p.click('[data-do=learn]'); await p.click('#box [data-go]'); await p.waitForFunction(() => $('face').complete && $('face').naturalWidth > 0); await p.click('#panel .line.can'); await p.click('[data-do=fire]'); assert.deepEqual(p.errors, []);
+    await p.click('[data-do=night]'); await p.waitForFunction(() => $('face').complete && $('face').naturalWidth > 0); await p.waitForSelector('#acts [data-do=you]'); assert.deepEqual(p.errors, []);
   } finally { await g.close(); }
 });
 test('usage counts carry only a name, and feedback carries no personal data', async () => {
   const g = await launch();
   try {
-    const p = await g.open({ ls: { 'panel-done': '3', 'panel-book': '{"KNOX":{"w":7}}' } });
-    const r = await p.evaluate(() => ({ url: Analytics.url('climb_start'), local: Analytics.send('x'), ok: Analytics.allowed({ protocol: 'https:', hostname: 'ghostofslayer.github.io', online: true }), dnt: Analytics.allowed({ protocol: 'https:', hostname: 'a.io', dnt: '1' }), form: Feedback.formReady(), details: Feedback.details() }));
-    assert.equal(r.url, 'https://circuitbreaker-game.goatcounter.com/count?p=event-climb_start&t=climb_start&e=true'); assert.deepEqual([r.local, r.ok, r.dnt, r.form], [false, true, false, true]); assert.doesNotMatch(r.details, /Mozilla|"w"|@/);
+    const p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-notes': '{"DIM":{"w":7}}' } });
+    const r = await p.evaluate(() => ({ url: Analytics.url('night_start'), local: Analytics.send('x'), ok: Analytics.allowed({ protocol: 'https:', hostname: 'ghostofslayer.github.io', online: true }), dnt: Analytics.allowed({ protocol: 'https:', hostname: 'a.io', dnt: '1' }), form: Feedback.formReady(), details: Feedback.details() }));
+    assert.equal(r.url, 'https://circuitbreaker-game.goatcounter.com/count?p=event-night_start&t=night_start&e=true'); assert.deepEqual([r.local, r.ok, r.dnt, r.form], [false, true, false, true]); assert.doesNotMatch(r.details, /Mozilla|"w"|@/);
     await p.evaluate(() => { Feedback.post = async (c, d) => { window.sentText = [c, d]; }; }); await p.click('[data-do=feedback]'); await p.click('#box .main'); assert.match(await p.innerText('#fbStatus'), /σύντομο/);
-    await p.fill('#fbText', 'Μου άρεσε ο KNOX'); await p.click('#box .main'); await p.waitForFunction(() => /Στάλθηκε/.test($('fbStatus').textContent)); assert.equal((await p.evaluate(() => window.sentText))[0], 'Μου άρεσε ο KNOX');
+    await p.fill('#fbText', 'Μου άρεσε ο DIM'); await p.click('#box .main'); await p.waitForFunction(() => /Στάλθηκε/.test($('fbStatus').textContent)); assert.equal((await p.evaluate(() => window.sentText))[0], 'Μου άρεσε ο DIM');
   } finally { await g.close(); }
+});
+test('nothing of the first games is left in the files that players download', async () => {
+  const files = ['index.html', 'manifest.json', 'css/style.css', ...(await readdir(path.join(ROOT, 'js'))).map((f) => 'js/' + f)];
+  for (const f of files) assert.doesNotMatch(await read(f), /KNOX|MIRA|ECHO|VEX|WARDEN|MIMIC|OVERSEER|shotgun|assets\/(art|sfx)/, f);
+  assert.deepEqual((await readdir(path.join(ROOT, 'assets'))).sort(), ['lamps', 'readme', 'ui']);
 });
