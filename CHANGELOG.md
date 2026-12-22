@@ -1,6 +1,14 @@
-# CHANGELOG — CIRCUIT BREAKER v19.0.1 (Fixes)
+# CHANGELOG — CIRCUIT BREAKER v19.1.0 (A wrong "You pull" costs a life)
 
-The rules did not change.
+- **New rule:** if you say "You pull" and the lever was dead, you lose 1 life. It holds for the lamps and for a friend too. Before, leaving the lever dead every time and always answering "You pull" won every duel except against CAGE.
+- **Lamps notice how often you put current in**, and answer accordingly.
+- Online, two phones with different versions say so instead of starting a duel with different rules.
+- `npm run balance` now also plays the old trick.
+- Saves unchanged. Cache `circuit-breaker-v19-1-0`; assets `?v=19.1.0`.
+
+---
+
+# CHANGELOG — CIRCUIT BREAKER v19.0.1 (Fixes)
 
 - **A night no longer freezes before the last boss.** Without "Thick glass" among your rewards, the sixth one could not be shown. A night stuck there goes on.
 - **A lamp that uses a tester knows that one lever only.** Before, it kept acting on the old answer for the rest of the duel.

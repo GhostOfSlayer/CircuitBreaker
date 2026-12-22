@@ -2,14 +2,15 @@
 //
 // One lever. The hider puts current in it or leaves it dead, and says which, true or not. The other one answers:
 // "I pull" or "You pull". If it was live, whoever pulled loses as many lives as the rail shows, and the rail falls back.
-// If it was dead, the rail climbs by one and whoever pulled gets an aid. Then the other side hides.
+// If it was dead, the rail climbs by one, whoever pulled gets an aid, and a wrong "You pull" costs the one who said it a life.
+// Then the other side hides.
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
   const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'];
   function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
     return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'),
-      last: '', liar: 0, seen: [0, 0], lies: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
+      last: '', liar: 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
   }
   // The duel's own dice, so that two phones with the same seed always draw the same aids.
   function dice(d) { let a = d.seed + Math.imul(++d.n, 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
@@ -29,21 +30,20 @@ const Duel = (() => {
   // CAGE does not let the player answer "You pull" twice in a row.
   const canPush = (d, side) => !(d.rule === 'BARS' && side === 0 && d.last === 'push');
   function pull(d, self) { // self = the one who answers pulls
-    const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, aid: '', mirrored: d.mirror };
+    const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, wrong: false, aid: '', mirrored: d.mirror };
     if (by === 0) d.last = self ? 'pull' : 'push';
+    const hurt = (s, k) => { let n = Math.min(d.hp[s], k); if (s === 0 && d.spare && n >= d.hp[0]) { n = d.hp[0] - 1; d.spare = false; r.spared = true; } lost[s] = n; d.hp[s] -= n; };
     if (live) {
       for (const s of d.mirror ? [who, 1 - who] : [who]) {
         if (d.fuse[s]) { d.fuse[s] = false; r.fused = true; continue; }
-        let n = Math.min(d.hp[s], rail + (s === 1 && d.over3 && rail > 2 ? 1 : 0));
-        if (s === 0 && d.spare && n >= d.hp[0]) { n = d.hp[0] - 1; d.spare = false; r.spared = true; }
-        lost[s] = n; d.hp[s] -= n;
+        hurt(s, rail + (s === 1 && d.over3 && rail > 2 ? 1 : 0));
       }
       d.rail = d.floor; if (d.rule === 'PAIR') d.liar = dice(d) < 0.5 ? 0 : 1;
     } else {
-      d.rail = Math.min(MAX, rail + 1); const k = dice(d);
+      d.rail = Math.min(MAX, rail + 1); const k = dice(d); if (!self) { r.wrong = true; hurt(by, 1); }
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
-    d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (d.turn === 0) d.lied = r.lie;
+    d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (live) d.put[d.turn]++; if (d.turn === 0) d.lied = r.lie;
     d.mirror = false; d.lever = null; d.rounds++; d.turn = 1 - d.turn; d.phase = 'hide';
     if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.winner = d.hp[0] > 0 ? 0 : d.hp[1] > 0 ? 1 : r.who === 0 ? 1 : 0; }
     return r;
@@ -75,12 +75,12 @@ const Duel = (() => {
     if (known === undefined && can('MIRROR') && me > foe && d.rail >= foe) return 'MIRROR';
     return '';
   }
-  // true = the rival pulls. It weighs your word by what it thinks of you, and by its own nerve.
+  // true = the rival pulls. It weighs your word by what it thinks of you, how often you put current in, and its own nerve.
   function rivalPulls(d, who, rnd = Math.random) {
     if (d.known !== undefined) return !d.known;
-    const c = d.lever.claim, p = fair(d.rail), l = clamp(who.trust === 'learn' ? (d.lies[0] + 1) / (d.seen[0] + 2) : 1 - who.trust, 0.1, 0.9);
+    const c = d.lever.claim, p = clamp((d.put[0] + 2 * fair(d.rail)) / (d.seen[0] + 2)), l = clamp(who.trust === 'learn' ? (d.lies[0] + 1) / (d.seen[0] + 2) : 1 - who.trust, 0.1, 0.9);
     const live = c ? p * (1 - l) / (p * (1 - l) + (1 - p) * l) : p * l / (p * l + (1 - p) * (1 - l));
-    const gain = (1 - live) * 1.2 - live * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
+    const gain = (1 - live) * 2.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
     return rnd() < 1 / (1 + Math.exp(-gain * who.wit * 1.6));
   }
   return { MAX, BAG, AIDS, create, actor, hide, canUse, use, canPush, pull, dice, rivalHides, rivalAid, rivalPulls };

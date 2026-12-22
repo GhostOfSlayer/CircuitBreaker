@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-19.0.1-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-19.1.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
@@ -24,7 +24,7 @@ Free, in your browser, on phone or desktop, in Greek and English. No account, no
 1. One of you secretly makes the lever **live** or leaves it **dead**, then says which. It may be a lie.
 2. The other answers: **I pull** or **You pull**.
 3. Live: whoever pulls loses as many lives as the rail shows, and the rail falls.
-4. Dead: the rail climbs, and whoever pulled gets an aid. Then the other one hides.
+4. Dead: the rail climbs, and whoever pulled gets an aid. A wrong "You pull" costs a life. Then the other one hides.
 
 Every lamp gives itself away in its own way. One flickers when it lies, one flickers when it tells the truth. The game takes notes; you find out what they mean.
 

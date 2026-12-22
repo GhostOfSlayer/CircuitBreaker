@@ -117,10 +117,13 @@ const App = (() => {
     playing = 'online'; box(`<h2>${T(TEXT.onJoinT)}</h2><ul>${T(TEXT.howP)}</ul>${lampPick()}<button class="main" data-do="join">${T(TEXT.onJoin)}</button><p id="onState" role="status"></p><button class="plain" data-do="stop">${T(TEXT.home)}</button><p class="tiny">${T(TEXT.onNote)}</p>`, null, { lamp: lampSet, join: (_, el) => { el.disabled = true; $('onState').textContent = T(TEXT.onLink); Analytics.send('online_join'); meet(secret, 1); }, stop: () => goHome() });
   }
   async function meet(secret, me) {
-    const room = await Net.open(secret, { lamp: store.get('mylamp', 'FLICK') }, () => {
+    const room = await Net.open(secret, { lamp: store.get('mylamp', 'FLICK'), v: APP_VERSION }, () => {
       const el = $('onState'); if (el && !room.them) el.textContent = T(room.up > 0 ? TEXT.onWait : TEXT.onLink);
       if (room.playing) Table.message(T(room.quiet() ? TEXT.mQuiet : TEXT.mFriend));
-      if (room.them && !room.started) { room.started = true; begin(room, me); }
+      if (room.them && !room.started) {
+        room.started = true; if (room.them.v === APP_VERSION) begin(room, me); // two versions may have different rules
+        else box(`<h2>${T(TEXT.onlineSub)}</h2><p>${T(TEXT.onOld)}</p><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
+      }
     });
   }
   // The host's first word is the seed. Both phones then run the same duel; whoever lost last time hides first.

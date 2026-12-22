@@ -56,6 +56,10 @@ test('two phones with one link play a duel and a rematch over a relay that loses
     assert.ok(r.seen.length > 10 && r.seen.every((m) => !/claim|live|salt|VERA/.test(m)), 'the relay sees only scrambled bytes'); clean(a); clean(b);
   } finally { r.close(); }
 });
+test('two phones with different versions do not start a duel', async () => {
+  const r = await relay(), a = await g.open({ ls: learned }), b = await g.open({ ls: learned }); for (const p of [a, b]) await p.evaluate((u) => { Net.relays = [u]; }, r.url); await a.click('[data-do=online]'); const secret = (await a.innerText('.link')).split('=')[1];
+  await b.evaluate((s) => Net.open(s, { lamp: 'DIM' }), secret); await a.waitForFunction(() => /διαφορετική έκδοση/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); r.close();
+});
 test('language and sound are remembered, and every button is big enough to tap', async () => {
   const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=sound]'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /Ήχος: όχι[\s\S]*English/);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)), []);

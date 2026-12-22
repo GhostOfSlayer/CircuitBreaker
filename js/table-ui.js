@@ -118,8 +118,8 @@ const Table = (() => {
     if (r.live) {
       ui.lever += 'Hot'; show.rail = 0; Sound.hit(hurtMe || hurtFoe || 1, Boolean(hurtMe)); if (r.fused) Sound.blocked();
       ui.pose = hurtFoe ? 'hurt' : 'sly'; if (solo()) ui.say = hurtFoe ? quote(line(who.hurt)) : hurtMe ? quote(line(who.smug)) : ''; else ui.say = '';
-    } else { show.rail = d.rail; show.bag = d.bag; Sound.dead(d.rail); if (solo()) ui.say = ''; ui.pose = 'calm'; }
-    ui.say2 = ''; ui.msg = [T(r.live ? TEXT.rLive : TEXT.rDead), tell, hurtMe ? T(TEXT.rLose, hurtMe) : '', hurtFoe ? T(TEXT.rLoses, foe(), hurtFoe) : '', r.fused ? T(TEXT.rFuse) : '', r.spared ? T(TEXT.rSpare) : '', r.aid ? mine ? T(TEXT.rAid, r.aid) : T(TEXT.rAidT, foe()) : ''].filter(Boolean).join(' ');
+    } else { show.rail = d.rail; show.bag = d.bag; Sound.dead(d.rail); if (solo()) ui.say = ''; ui.pose = hurtFoe ? 'hurt' : 'calm'; if (hurtMe) document.body.classList.add('hit'); }
+    ui.say2 = ''; ui.msg = [T(r.live ? TEXT.rLive : TEXT.rDead), tell, r.wrong ? T(TEXT.rWrong) : '', hurtMe ? T(TEXT.rLose, hurtMe) : '', hurtFoe ? T(TEXT.rLoses, foe(), hurtFoe) : '', r.fused ? T(TEXT.rFuse) : '', r.spared ? T(TEXT.rSpare) : '', r.aid ? mine ? T(TEXT.rAid, r.aid) : T(TEXT.rAidT, foe()) : ''].filter(Boolean).join(' ');
     if (solo() && r.hider === 1) note(lever, r, lied);
     Feedback.move(ui.msg); render(); if (r.live) strike(r, hurtMe, hurtFoe); await pause(2300 + (tell && r.live ? 500 : 0));
     document.body.classList.remove('hit', 'flash'); ui.show = null; ui.lever = 'rest'; ui.number = ''; ui.say = ''; Sound.setHum(d.rail); render();
@@ -161,7 +161,7 @@ const Table = (() => {
     $('acts').innerHTML = ui.item ? B('cancel', T(TEXT.cancel)) + B('use', T(TEXT.use), 'hot', !Duel.canUse(d, me, ui.item))
       : ui.mode === 'hide' ? B('live', T(TEXT.bLive), 'hot') + B('dead', T(TEXT.bDead))
       : ui.mode === 'say' ? (o.pvp || o.net ? `<div class="looks"><span>${T(TEXT.look)}</span>${TEXT.looks.map((x, i) => `<button data-do="f${i}" aria-pressed="${ui.look === i}">${T(x)}</button>`).join('')}</div>` : '') + B('say1', T(TEXT.bSayLive), 'hot') + B('say0', T(TEXT.bSayDead)) + `<button class="plain" data-do="back">${T(TEXT.back)}</button>`
-      : ui.mode === 'pull' ? B('me', T(TEXT.bMe), '', first) + B('you', T(TEXT.bYou), first ? 'hot guide' : 'hot', barred, barred ? T(TEXT.barred) : '') : '';
+      : ui.mode === 'pull' ? B('me', T(TEXT.bMe), '', first) + B('you', T(TEXT.bYou), first ? 'hot guide' : 'hot', barred, T(barred ? TEXT.barred : TEXT.bYouSub)) : '';
     const mine = s.bag[me], can = ['hide', 'pull'].includes(ui.mode); $('bag').hidden = !mine.length || ui.mode === 'say';
     $('bag').innerHTML = mine.map((id, i) => `<button data-item="${id}" data-n="${i}" aria-pressed="${ui.item === id}" ${can ? '' : 'disabled'}>${T(TEXT.aids[id][0])}</button>`).join('');
   }
