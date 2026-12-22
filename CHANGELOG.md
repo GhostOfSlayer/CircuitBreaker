@@ -1,3 +1,16 @@
+# CHANGELOG — CIRCUIT BREAKER v17.16.0 (Install button, text size)
+
+## Install
+- New **INSTALL APP** button on the home screen and in Settings. Where the browser offers an install dialog (Chrome, Edge) it opens it; elsewhere (iPhone, iPad, Firefox) it shows the steps. Hidden once the game runs as an installed app. New file `js/install.js`.
+
+## Text size
+- **Settings → Text Size**: Normal, Large (115%), Extra large (130%). Saved, and kept by export/import. The duel screen stops at Large so it still fits one phone screen. Text drawn on the table canvas does not change.
+
+## Compatibility
+- Saves unchanged; `prefs.textSize` is a new optional field. Cache `circuit-breaker-v17-16-0`; assets `?v=17.16.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.15.0 (Last moves in feedback)
 
 ## Feedback

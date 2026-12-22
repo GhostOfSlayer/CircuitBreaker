@@ -11,6 +11,7 @@ other file. This keeps the game working when opened straight from disk
 | --- | --- | --- |
 | 1 | `core.js` | Save storage and migration, app-update prompt, `$()`, `readStore`/`writeStore`, `roundRectPath` |
 | 2 | `feedback.js` | `Feedback`: the FEEDBACK sheet (comment + version, rough device type, window size, last 10 JS errors). Sends to a Google Form set in `FEEDBACK_FORM` (top of the file); while that is empty it shares or copies the report. Loaded second so its error log sees every later script |
+| 2b | `install.js` | `Install`: the INSTALL APP button (browser install dialog, or written steps), hidden when already installed. Listens for `beforeinstallprompt` at load, so it loads early |
 | 3 | `backup.js` | `Backup`: save export (JSON file or text), import with validation, the kept backup of the previous save, Delete progress. Needs `validCampaignRun` and `makeDefaultPrefs` only when called, so it loads early |
 | 4 | `analytics.js` | `Analytics`: anonymous GoatCounter counts (open, play, share, first duel...); skipped offline, on localhost or with Do Not Track; change `ANALYTICS_CODE` or set it to `''` to switch off |
 | 5 | `data.js` | Rules constants and game data: items, campaign mods and bosses, opponents, stages, Solo sectors, perks, lore, prefs/stats, `makeRng` |

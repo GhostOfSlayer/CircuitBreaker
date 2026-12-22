@@ -27,8 +27,8 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v17.15.0 — First Round</title>
-<link rel="stylesheet" href="./css/style.css?v=17.15.0" />
+<title>CIRCUIT BREAKER v17.16.0 — First Round</title>
+<link rel="stylesheet" href="./css/style.css?v=17.16.0" />
 </head>
 <body>
 <div class="grain"></div>
@@ -44,7 +44,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v17.15.0 · FIRST ROUND</span>
+              <span class="badge">v17.16.0 · FIRST ROUND</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -124,6 +124,7 @@
             <button class="btn-main" type="button" id="btnHomeSet">SETTINGS</button>
           </div>
           <button class="btn-main" type="button" id="btnHomeFeedback" aria-haspopup="dialog" aria-controls="fbModal">FEEDBACK</button>
+          <button class="btn-main" type="button" id="btnInstall" hidden>INSTALL APP</button>
           <div class="credit-note">Original indie neo-noir tactical chamber duel with Shared Energy Rail.</div>
         </div>
       </div>
@@ -270,7 +271,7 @@
   <div class="modal" style="text-align:center;">
     <div class="m-title" id="curtainTitle">PASS TO PLAYER 2</div>
     <div class="last-act-box" id="curtainLastAct">P1 FIRED • READY</div>
-    <div style="font-size:11px;color:var(--muted);line-height:1.4;">Private items and Scanner intel are hidden until you tap.</div>
+    <div style="font-size:calc(11px * var(--ts, 1));color:var(--muted);line-height:1.4;">Private items and Scanner intel are hidden until you tap.</div>
     <button class="btn-main amber" type="button" id="btnCurtainReveal">TAP TO REVEAL</button>
   </div>
 </div>
@@ -313,12 +314,14 @@
     <div class="set-row"><span>Reduced Motion</span><button class="chip" type="button" id="btnMotion" aria-describedby="motionNote">OFF</button></div>
     <div class="set-note" id="motionNote">Starts ON if your device asks for less motion. Stops shaking, flicker and pulsing.</div>
     <div class="set-row"><span>Button Layout</span><button class="chip on" type="button" id="btnHand">Right-Handed</button></div>
+    <div class="set-row"><span>Text Size</span><button class="chip on" type="button" id="btnTextSize">Normal</button></div>
     <div class="set-row"><span>Tutorial</span><button class="chip on" type="button" id="btnTutReplay" aria-label="Replay the tutorial">REPLAY</button></div>
     <div class="set-sec">SAVE</div>
     <div class="set-row"><span>Backup</span><button class="chip amber on" type="button" id="btnSetBackup" aria-haspopup="dialog" aria-controls="bkModal">EXPORT / IMPORT</button></div>
     <div class="set-row"><span>Delete Progress</span><button class="chip rose-btn" type="button" id="btnResetData" aria-haspopup="dialog" aria-controls="delModal">DELETE…</button></div>
     <div class="set-sec">ABOUT</div>
-    <div class="set-row"><span>Privacy</span><span id="privacyNote" style="font-size:11px;line-height:1.35;color:var(--muted);text-align:right;max-width:62%;">Anonymous counts only (opens, play, shares). No cookies, no personal data, nothing from your save. Skipped offline or with Do Not Track.</span></div>
+    <div class="set-row" id="installRow" hidden><span>Home Screen</span><button class="chip amber on" type="button" id="btnSetInstall">INSTALL APP</button></div>
+    <div class="set-row"><span>Privacy</span><span id="privacyNote" style="font-size:calc(11px * var(--ts, 1));line-height:1.35;color:var(--muted);text-align:right;max-width:62%;">Anonymous counts only (opens, play, shares). No cookies, no personal data, nothing from your save. Skipped offline or with Do Not Track.</span></div>
     <div class="set-row"><span>Feedback</span><button class="chip amber on" type="button" id="btnSetFeedback" aria-haspopup="dialog" aria-controls="fbModal">SEND FEEDBACK</button></div>
     <div class="set-row"><span>Offline Cache</span><button class="chip amber on" type="button" id="btnUpdateSW">CHECK UPDATE</button></div>
   </div>
@@ -357,6 +360,15 @@
   </div>
 </div>
 
+<!-- INSTALL STEPS (browsers with no install dialog) -->
+<div class="overlay" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="modal">
+    <div class="m-head"><span class="m-title" id="installTitle">INSTALL APP</span><button class="ico-btn" type="button" id="btnInstallClose" aria-label="Close">✕</button></div>
+    <div class="set-note" id="installSteps"></div>
+    <button class="btn-main cyan" type="button" id="btnInstallOk">GOT IT</button>
+  </div>
+</div>
+
 <!-- FEEDBACK MODAL -->
 <div class="overlay" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
   <div class="modal">
@@ -377,8 +389,8 @@
 <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal">
     <div class="m-head"><span class="m-title" id="helpTitle">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
-    <div id="helpBody" style="font-size:11px;line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
-    <div id="helpRail" data-i18n-html="helpRail" style="font-size:11px;color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
+    <div id="helpBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
+    <div id="helpRail" data-i18n-html="helpRail" style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
       <b>HOT RAIL:</b> the <b>ARC RAIL</b> is shared. Every BLANK fired, at anyone, adds +1. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1)</b> and it resets, so at <b>3/4</b> any blank burns its shooter. <b>GROUND</b> drains it, <b>SURGE</b> spends 2 for a 2 DMG shot, <b>SHUNT</b> heats it to 3/4 for your rival, <b>FUSE</b> eats one jolt. Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>SURGE</b> glows crimson/amber · max 2 DMG per shot · Risk CR pays only on unscanned self-blanks.
     </div>
     <button class="btn-main cyan" type="button" id="btnHelpOk">GOT IT</button>
@@ -389,7 +401,7 @@
 <div class="overlay" id="loreModal" role="dialog" aria-modal="true" aria-labelledby="loreTitle">
   <div class="modal">
     <div class="m-head"><span class="m-title" id="loreTitle">ENCRYPTED LORE LOGS</span><button class="ico-btn" type="button" id="btnLoreClose" aria-label="Close">✕</button></div>
-    <div id="loreBody" style="font-size:11px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
+    <div id="loreBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
@@ -397,7 +409,7 @@
 <div class="overlay" id="rivalsModal" role="dialog" aria-modal="true" aria-labelledby="rivalsTitle">
   <div class="modal">
     <div class="m-head"><span class="m-title" id="rivalsTitle">RIVALS DOSSIER</span><button class="ico-btn" type="button" id="btnRivalsClose" aria-label="Close">✕</button></div>
-    <div style="font-size:11px;color:var(--cyan-hi);">Who they are, how they play, and how to read them. Your record is kept for each one.</div>
+    <div style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);">Who they are, how they play, and how to read them. Your record is kept for each one.</div>
     <div id="rivalsBody" class="rivals-body"></div>
   </div>
 </div>
@@ -406,8 +418,8 @@
 <div class="overlay" id="depotModal" role="dialog" aria-modal="true" aria-labelledby="depotTitle">
   <div class="modal">
     <div class="m-head"><span class="m-title" id="depotTitle">SUPPLY DEPOT</span><button class="ico-btn" type="button" id="btnDepotClose" aria-label="Close">✕</button></div>
-    <div style="font-size:11px;color:var(--cyan-hi);">BANK: <b id="depotBank">0</b> CR · Perks are permanent and apply to Campaign and Solo runs.</div>
-    <div id="depotBody" style="font-size:11px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
+    <div style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);">BANK: <b id="depotBank">0</b> CR · Perks are permanent and apply to Campaign and Solo runs.</div>
+    <div id="depotBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
@@ -427,7 +439,7 @@
       <span class="stamp" id="recStamp">CASE CLOSED</span>
       <span class="rank" id="recRank">A</span>
     </div>
-    <div style="font-size:11px;color:var(--muted);" id="recMeta">STAGE: MIRAGE</div>
+    <div style="font-size:calc(11px * var(--ts, 1));color:var(--muted);" id="recMeta">STAGE: MIRAGE</div>
     <div class="turning-box" id="recTurnPoint">TURNING POINT: —</div>
     <div class="rec-quote hidden" id="recQuote"></div>
     <div class="rec-rows" id="recRows"></div>
@@ -448,7 +460,7 @@
       <span class="m-title" id="p2ModalTitle">LOCAL 1v1 · PASS &amp; PLAY</span>
       <button class="ico-btn" type="button" id="btnP2Close" aria-label="Close">✕</button>
     </div>
-    <div style="font-size:11px;color:var(--muted);">Privacy curtain · Last Action · Seat swap</div>
+    <div style="font-size:calc(11px * var(--ts, 1));color:var(--muted);">Privacy curtain · Last Action · Seat swap</div>
     <div class="drawer-lbl">SELECT 1v1 STAGE</div>
     <div class="chip-row" id="p2StageChips">
       <button class="chip" type="button" data-s="STD">STD</button>
@@ -506,24 +518,25 @@
   </div>
 </div>
 
-<script src="./js/core.js?v=17.15.0"></script>
-<script src="./js/feedback.js?v=17.15.0"></script>
-<script src="./js/backup.js?v=17.15.0"></script>
-<script src="./js/analytics.js?v=17.15.0"></script>
-<script src="./js/data.js?v=17.15.0"></script>
-<script src="./js/lang-el.js?v=17.15.0"></script>
-<script src="./js/lang-el-story.js?v=17.15.0"></script>
-<script src="./js/i18n.js?v=17.15.0"></script>
-<script src="./js/characters.js?v=17.15.0"></script>
-<script src="./js/art.js?v=17.15.0"></script>
-<script src="./js/audio.js?v=17.15.0"></script>
-<script src="./js/arena.js?v=17.15.0"></script>
-<script src="./js/match.js?v=17.15.0"></script>
-<script src="./js/ai.js?v=17.15.0"></script>
-<script src="./js/actions.js?v=17.15.0"></script>
-<script src="./js/ui.js?v=17.15.0"></script>
-<script src="./js/campaign.js?v=17.15.0"></script>
-<script src="./js/tutorial.js?v=17.15.0"></script>
-<script src="./js/main.js?v=17.15.0"></script>
+<script src="./js/core.js?v=17.16.0"></script>
+<script src="./js/feedback.js?v=17.16.0"></script>
+<script src="./js/install.js?v=17.16.0"></script>
+<script src="./js/backup.js?v=17.16.0"></script>
+<script src="./js/analytics.js?v=17.16.0"></script>
+<script src="./js/data.js?v=17.16.0"></script>
+<script src="./js/lang-el.js?v=17.16.0"></script>
+<script src="./js/lang-el-story.js?v=17.16.0"></script>
+<script src="./js/i18n.js?v=17.16.0"></script>
+<script src="./js/characters.js?v=17.16.0"></script>
+<script src="./js/art.js?v=17.16.0"></script>
+<script src="./js/audio.js?v=17.16.0"></script>
+<script src="./js/arena.js?v=17.16.0"></script>
+<script src="./js/match.js?v=17.16.0"></script>
+<script src="./js/ai.js?v=17.16.0"></script>
+<script src="./js/actions.js?v=17.16.0"></script>
+<script src="./js/ui.js?v=17.16.0"></script>
+<script src="./js/campaign.js?v=17.16.0"></script>
+<script src="./js/tutorial.js?v=17.16.0"></script>
+<script src="./js/main.js?v=17.16.0"></script>
 </body>
 </html>
