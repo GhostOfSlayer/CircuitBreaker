@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-19.1.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-19.2.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
@@ -47,6 +47,7 @@ No build step: `index.html`, `css/` and classic scripts in `js/` that share one 
 | `js/net.js` | Online play: encrypted moves over free public MQTT relays |
 | `js/table-ui.js`, `js/main.js` | The duel on screen, and everything around it |
 | `js/sound.js`, `js/fx.js` | Sound and lightning |
+| `js/settings.js` | Settings, backup of progress, update check |
 | `js/core.js`, `js/feedback.js`, `js/analytics.js`, `js/install.js`, `sw.js` | Saving, language, the feedback form, anonymous counts, install and offline play |
 
 ```sh

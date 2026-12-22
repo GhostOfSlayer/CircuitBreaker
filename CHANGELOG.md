@@ -1,3 +1,19 @@
+# CHANGELOG — CIRCUIT BREAKER v19.2.0 (Settings are back)
+
+- **Settings screen** on the home page: language, sound, volume, rail hum, vibration, less motion, text size.
+- **Back up progress** to a file or as text, and import it on another phone. A damaged file is refused. The previous progress is kept and can be brought back. Backups of the old game (before v18) do not fit and say so.
+- **Delete progress**, with a question first. Settings stay.
+- **Check for update** and a privacy note.
+- **Pause** button at the table: resume, how to play, sound and text settings. The lamp waits.
+- Feedback shows **what will be sent** before you send it.
+- Online, you are told when **your friend leaves**, instead of waiting for ever.
+- The sound switch moved from the home page into Settings.
+- A duel left halfway in v19.0 no longer freezes after the update.
+- On small phones the names of the aids and of your light fit their buttons.
+- Rules, lamps and saves unchanged. Cache `circuit-breaker-v19-2-0`; assets `?v=19.2.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.1.0 (A wrong "You pull" costs a life)
 
 - **New rule:** if you say "You pull" and the lever was dead, you lose 1 life. It holds for the lamps and for a friend too. Before, leaving the lever dead every time and always answering "You pull" won every duel except against CAGE.

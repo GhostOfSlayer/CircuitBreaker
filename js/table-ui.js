@@ -10,15 +10,15 @@ const Table = (() => {
   const foe = () => o.pvp ? { ...T(TEXT.seat, 2 - me), name: T(TEXT.player, 2 - me) } : o.net ? { ...T(TEXT.mate), name: T(TEXT.friend) } : { ...names(who), name: who.name };
   const solo = () => !o.net && !o.pvp;
   const fxClass = (...c) => { $('lamp').className = c.filter(Boolean).join(' '); };
-  // A pause that a tap can cut short. Steps of a duel that is no longer on screen never continue.
-  const pause = (ms, can = true) => new Promise((r) => { const t = token, at = Date.now(), end = () => { clearTimeout(k); skip = null; if (t === token) r(); }, k = setTimeout(end, ms); skip = can ? () => { if (Date.now() - at > 250) end(); } : null; });
+  // A wait that a tap can cut short. It holds while a dialog is open (the pause menu), and steps of a duel that is no longer on screen never continue.
+  const pause = (ms, can = true) => new Promise((r) => { const t = token, at = Date.now(), end = () => { clearTimeout(k); if ($('box').open) { k = setTimeout(end, 250); return; } skip = null; if (t === token) r(); }; let k = setTimeout(end, ms); skip = can ? () => { if (Date.now() - at > 250) end(); } : null; });
   const choice = () => new Promise((r) => { decide = r; });
   const save = () => { if (o.save) o.save(); };
   const keep = () => store.set('notes', notes);
   const claimText = (c) => T(c ? TEXT.sLive : TEXT.sDead);
 
   function open(opts) {
-    close(); o = opts; d = o.duel; who = o.who; me = o.me || 0; decide = null; delete d.known; Feedback.log.length = 0;
+    close(); o = opts; d = o.duel; who = o.who; me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; /* a duel saved by 19.0 has none */ Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
     fxClass(); Sound.start(); Sound.setHum(d.rail); render(); play();
@@ -129,7 +129,7 @@ const Table = (() => {
     const head = [f.left + f.width / 2, f.top + f.height * 0.42], low = [s.left + s.width / 2, innerHeight - 30], n = r.rail;
     for (const [hurt, end] of [[hurtMe || r.who === me && r.fused, low], [hurtFoe || r.who !== me && r.fused, head]]) if (hurt) { Fx.bolt([base, ball, end], n + 1, 0.7); Fx.bolt([base, ball, end], n, 0.5); setTimeout(() => Fx.bolt([base, ball, end], n, 0.4), 160); if (n > 2) for (const x of [-1, 1]) Fx.bolt([ball, [ball[0] + x * s.width * 0.3, ball[1] - 60], end], 1, 0.5); Fx.burst(...end, 14 + n * 9); }
     Fx.burst(...ball, 12); document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 170);
-    if (hurtFoe) fxClass('recoil'); if (hurtMe) { document.body.classList.add('hit'); try { navigator.vibrate?.(50 + 60 * hurtMe); } catch { /* not allowed */ } }
+    if (hurtFoe) fxClass('recoil'); if (hurtMe) { document.body.classList.add('hit'); Prefs.buzz(50 + 60 * hurtMe); }
   }
 
   // ---- what you have seen of each lamp ----
@@ -156,7 +156,7 @@ const Table = (() => {
     $('stage').dataset.rail = s.rail; $('railT').textContent = s.rail ? T(TEXT.rail, s.rail) : '';
     const lv = $('lever'); if (lv.dataset.at !== ui.lever) { lv.dataset.at = ui.lever; lv.style.setProperty('--f', FRAME[ui.lever]); }
     $('hp0').innerHTML = `<b>${o.pvp ? T(TEXT.player, me + 1) : T(TEXT.you)}</b>${bulbs(s.hp[me], d.max[me])}${s.fuse[me] ? `<em>${T(TEXT.fuseOn)}</em>` : ''}`; $('table').style.setProperty('--me', Math.max(0, s.hp[me]) / d.max[me]);
-    $('msg').innerHTML = ui.item ? `<b>${T(TEXT.aids[ui.item][0])}.</b> ${T(TEXT.aids[ui.item][1])}` : ui.msg; $('leave').setAttribute('aria-label', T(TEXT.home));
+    $('msg').innerHTML = ui.item ? `<b>${T(TEXT.aids[ui.item][0])}.</b> ${T(TEXT.aids[ui.item][1])}` : ui.msg; $('leave').setAttribute('aria-label', T(TEXT.home)); $('menu').setAttribute('aria-label', T(TEXT.paused));
     const B = (k, text, cls = '', off_ = false, sub = '') => `<button class="${cls}" data-do="${k}" ${off_ ? 'disabled' : ''}>${text}${sub ? `<small>${sub}</small>` : ''}</button>`, first = o.lesson && d.rounds === 0, barred = !Duel.canPush(d, me);
     $('acts').innerHTML = ui.item ? B('cancel', T(TEXT.cancel)) + B('use', T(TEXT.use), 'hot', !Duel.canUse(d, me, ui.item))
       : ui.mode === 'hide' ? B('live', T(TEXT.bLive), 'hot') + B('dead', T(TEXT.bDead))
@@ -170,7 +170,7 @@ const Table = (() => {
     if (k.item) { ui.item = ui.item === k.item ? '' : k.item; return render(); } if (k.do === 'cancel') { ui.item = ''; return render(); }
     const r = decide; decide = null; r(k.do);
   };
-  $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave')) skip(); });
+  $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu')) skip(); });
   function close() { token++; skip = decide = null; Sound.setHum(1, false); document.body.classList.remove('hush', 'hit', 'flash'); }
   return { open, close, art, page, noteLine, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };

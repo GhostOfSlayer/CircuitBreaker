@@ -30,6 +30,10 @@ test('a night frozen by 19.0.0 goes on, and the home screen tells the true pot',
   const run = { v: 3, seed: 1, day: '', hard: 1, at: 6, perks: ['LENS', 'POCKET', 'FUSED', 'SPARE', 'OVERLOAD'], beat: ['DIM', 'FLICK', 'CAGE', 'AMPER', 'TWIN', 'GLINT'], bag: [], left: 9, step: 'reward', id: 'GLINT', duel: null, offer: ['BODY', null], over: '' };
   const p = await g.open({ ls: { ...learned, 'panel-night': JSON.stringify(run) } }); assert.match(await p.innerText('[data-do=cont]'), /6\.400/); await p.click('[data-do=cont]'); await p.click('[data-do=take]'); assert.match(await p.innerText('.face'), /ARC/); clean(p);
 });
+test('a duel left halfway in 19.0 is played on, and can be backed up', async () => {
+  const p = await g.open({ ls: learned }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); await p.evaluate(() => { const r = App.run; delete r.duel.put; r.duel.lever.live = true; store.set('night', r); }); await p.reload();
+  assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); await p.click('[data-do=cont]'); await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); clean(p);
+});
 test('a lamp forgets what its tester showed when the lever is hidden again', async () => {
   const p = await g.open({ ls: { ...learned, 'panel-notes': '{"DIM":{"w":1,"l":0,"n":0,"lies":0,"on":0,"hit":0,"a":[0,0,0,0],"L":[],"T":[]}}' } }); await p.evaluate(() => { window.stale = window.tests = 0; const f = Duel.rivalPulls, a = Duel.rivalAid; Duel.rivalPulls = (d, w) => { if (d.known !== undefined) { tests++; if (d.known !== d.lever.live) stale++; } return f(d, w); }; Duel.rivalAid = (d, w) => { if (d.phase === 'pull' && !d.bag[1].includes('TESTER') && d.known === undefined && tests < 3) d.bag[1] = ['TESTER']; d.rail = Math.max(2, d.rail); d.hp = [50, 50]; d.max = [50, 50]; return tests < 3 ? a(d, { ...w, wit: 1 }) : ''; }; });
   await p.click('[data-do=list]'); await p.click('#box [data-v="0"]'); for (let i = 0; i < 4000 && await p.evaluate(() => Table.duel.rounds < 14); i++) { await tap(p); await p.waitForTimeout(4); } assert.deepEqual(await p.evaluate(() => [tests >= 3, stale]), [true, 0]); clean(p);
@@ -56,12 +60,20 @@ test('two phones with one link play a duel and a rematch over a relay that loses
     assert.ok(r.seen.length > 10 && r.seen.every((m) => !/claim|live|salt|VERA/.test(m)), 'the relay sees only scrambled bytes'); clean(a); clean(b);
   } finally { r.close(); }
 });
+test('a friend who leaves is told to the other one, in the middle of a duel and after it', async () => {
+  const r = await relay(), start = async () => {
+    const a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u]; }, r.url); await aim(a); await a.click('[data-do=online]'); const link = await a.innerText('.link');
+    const b = await g.open({ q: new URL(link).hash, ls: learned }); await aim(b); await b.click('[data-do=join]'); await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open))); return [a, b];
+  };
+  const [a, b] = await start(); await b.click('#leave'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); clean(b);
+  const [c, d] = await start(); await Promise.all([playOn(c), playOn(d)]); await d.close(); await c.waitForFunction(() => /φίλος σου έφυγε/.test($('onState').textContent)); assert.ok(await c.isDisabled('#box [data-do=more]')); clean(c); r.close();
+});
 test('two phones with different versions do not start a duel', async () => {
   const r = await relay(), a = await g.open({ ls: learned }), b = await g.open({ ls: learned }); for (const p of [a, b]) await p.evaluate((u) => { Net.relays = [u]; }, r.url); await a.click('[data-do=online]'); const secret = (await a.innerText('.link')).split('=')[1];
   await b.evaluate((s) => Net.open(s, { lamp: 'DIM' }), secret); await a.waitForFunction(() => /διαφορετική έκδοση/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); r.close();
 });
 test('language and sound are remembered, and every button is big enough to tap', async () => {
-  const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=sound]'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /Ήχος: όχι[\s\S]*English/);
+  const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=settings]'); await p.click('#box [data-v="sound:false"]'); await p.click('#box .main'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /English/); assert.equal(await p.evaluate(() => Sound.on), false);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)), []);
   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight) <= 40); clean(p);
 });

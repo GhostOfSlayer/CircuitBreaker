@@ -2,7 +2,7 @@
 'use strict';
 const Fx = {
   bolts: [], sparks: [], last: 0,
-  calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; },
+  calm() { return Prefs.calm(); },
   run() {
     if (this.live) return; this.live = true; this.last = performance.now();
     const c = document.getElementById('fx'), g = c.getContext('2d'), k = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * k; c.height = innerHeight * k; c.hidden = false;
