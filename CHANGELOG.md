@@ -1,3 +1,24 @@
+# CHANGELOG — CIRCUIT BREAKER v17.13.0 (License, TAP, openers, keyboard)
+
+## License
+- The source code is MIT (`LICENSE`). The AI-generated art is **not** covered (all rights reserved), and sounds keep the terms in the credits file in `assets/sfx/`. The README says so.
+
+## TAP on touch screens
+- A new player on a phone or tablet starts on **TAP**; with a mouse the default stays **HOLD**. The HOLD / TAP switch is where it was (the trigger row in a duel).
+- Existing players keep what they had, including those who never touched the switch (they stay on HOLD).
+
+## Campaign openers
+- Floors 1 and 2 mix VEX-9 CAUTIOUS, VEX-9 GAMBLER and MIRA-0 instead of CAUTIOUS everywhere (same 3 HP, standard stage). The three doors on floor 1 are three different rivals. Saved runs keep their map; the rest of a seed's map is unchanged.
+
+## Keyboard and focus
+- Visible focus ring on every control, not only buttons.
+- Closing a sheet returns focus to the button that opened it.
+- Escape closes the sheet **on top** (before, with two open it could close the one underneath). It no longer throws away a reward, MOD offer, shop, event or rest; it still cancels the boss intro, the map menu and result notes.
+- Game shortcuts (M, P, ?, 1-6) stay quiet while you type in a text box.
+- Space/Enter on a sheet's button works even while shells are being dealt behind it.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.12.0 (Greek, finished)
 
 ## Greek is now complete

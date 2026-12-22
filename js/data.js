@@ -160,9 +160,14 @@ const defaultReducedMotion = (() => {
   catch { return false; }
 })();
 const DEFAULT_HABITS = { selfBlank: 0, oppShot: 0, scanUsed: 0, flipUsed: 0, decoyUsed: 0 };
+// Phones and tablets start on TAP (holding is easy to miss on touch); mouse players start on HOLD.
+const defaultTrigger = (() => {
+  try { return window.matchMedia('(pointer: coarse)').matches ? 'tap' : 'hold'; }
+  catch { return 'hold'; }
+})();
 const makeDefaultPrefs = () => ({
   ver: SCHEMA_VER, master: 0.85, music: 0.65, sfx: 0.85, amb: 0.25,
-  mute: false, fast: false, haptics: true, reducedMotion: defaultReducedMotion, hand: 'R', trigger: 'hold'
+  mute: false, fast: false, haptics: true, reducedMotion: defaultReducedMotion, hand: 'R', trigger: defaultTrigger
 });
 const makeDefaultStats = () => ({
   ver: SCHEMA_VER, bank: 0, wins: 0, iron: 0, bluffs: 0, lore: [1], mem: {},
@@ -187,6 +192,14 @@ if (!stats.record || typeof stats.record !== 'object' || Array.isArray(stats.rec
 })();
 
 const savePrefs = () => { prefs.ver = SCHEMA_VER; writeStore('cb13_prefs', prefs); };
+// The trigger choice is written down on the first visit, so it never changes by itself later.
+// Anyone who already has a save but no stored choice has been playing on HOLD and stays there.
+(() => {
+  const saved = window.CBStorage.read(null) || {};
+  if (saved.cb13_prefs && saved.cb13_prefs.trigger) return;
+  if (saved.cb13_prefs || saved.cb13_stats) prefs.trigger = 'hold';
+  savePrefs();
+})();
 const saveStats = () => { stats.ver = SCHEMA_VER; writeStore('cb13_stats', stats); };
 const unlockLore = (id) => { if (!stats.lore.includes(id)) { stats.lore.push(id); saveStats(); } };
 const vibrate = (p) => { try { if (prefs.haptics && navigator.vibrate) navigator.vibrate(p); } catch {} };

@@ -8,13 +8,15 @@ let p2Stage = 'MIRAGE', p2Clock = 0, freeStage = 'MIRAGE', freeOpp = 'VEX_CAUTIO
 let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1v1 = false;
 let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
 let toastLeft = 0, scanHoloLeft = 0, bannerLeft = 0, flashHitLeft = 0, copyBtnTimer = null, hitStop = 0;
-let lastModalFocus = null;
+const modalOpeners = new WeakMap(); // overlay -> what had focus when it opened
 let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0;
 
 function getFocusable(root) {
-  return Array.from(root.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+  return Array.from(root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
     .filter((el) => el.offsetParent !== null);
 }
+// The sheet on top. All sheets share one z-index, so the last open one in the page covers the rest.
+const topOverlay = () => Array.from(document.querySelectorAll('.overlay.open')).pop() || null;
 function clearFlashFx() {
   flashHitLeft = 0;
   const fx = $('flashFx');
@@ -23,22 +25,25 @@ function clearFlashFx() {
 function openModal(id) {
   cancelHold(); clearInspectTimer(); clearFlashFx();
   const el = $(id);
-  if (!document.querySelector('.overlay.open')) lastModalFocus = document.activeElement;
+  if (!el.classList.contains('open')) modalOpeners.set(el, document.activeElement);
   el.classList.add('open');
   const f = getFocusable(el);
   if (f.length) setTimeout(() => { try { f[0].focus(); } catch {} }, 0);
 }
 function closeModal(id) {
   const el = $(id);
-  if (!el) return;
+  if (!el || !el.classList.contains('open')) return;
   el.classList.remove('open');
-  const nextOpen = document.querySelector('.overlay.open');
-  if (nextOpen) {
+  const opener = modalOpeners.get(el);
+  modalOpeners.delete(el);
+  const nextOpen = topOverlay();
+  const canReturn = opener && opener !== document.body && opener.isConnected && !opener.disabled &&
+    opener.offsetParent !== null && (!nextOpen || nextOpen.contains(opener));
+  if (canReturn) {
+    try { opener.focus(); } catch {}
+  } else if (nextOpen) {
     const f = getFocusable(nextOpen);
     if (f.length) setTimeout(() => { try { f[0].focus(); } catch {} }, 0);
-  } else if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
-    const target = lastModalFocus; lastModalFocus = null;
-    try { target.focus(); } catch {}
   }
 }
 const matchLog = [];
