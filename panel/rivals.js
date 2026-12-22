@@ -5,6 +5,7 @@
 //  talk   chance of naming a line when it sends;  truth = chance that line is the real one
 // nom / low / acc: the name with its Greek article, for the start of a sentence, inside one, and as an object.
 // truth is never shown to the player: the rivals list only counts what they have heard.
+// read = when you find its line, lied = when its hit follows a false call (both optional).
 const RIVALS = [
   { id: 'VEX_CAUTIOUS', name: 'VEX-9', nom: 'Ο VEX-9', low: 'ο VEX-9', acc: 'τον VEX-9', tag: 'Προσεκτικός', skill: 0.1, need: 3, load: 2, secret: 0.1, talk: 0.4, truth: 1,
     meet: 'Αργά και σταθερά.', hurt: 'Καταγράφηκε.', smug: 'Σου το είπα.', win: 'Το ρεύμα έμεινε εδώ.', lose: 'Χρειάζομαι συντήρηση.' },
@@ -13,7 +14,7 @@ const RIVALS = [
   { id: 'KNOX', name: 'KNOX', nom: 'Ο KNOX', low: 'ο KNOX', acc: 'τον KNOX', tag: 'Βαρύς', skill: 0.55, need: 2, load: 3, secret: 0.3, talk: 0.25, truth: 1,
     meet: 'Κάτσε.', hurt: 'Χμ.', smug: 'Πόνεσε;', win: 'Τέλος.', lose: 'Καλό χτύπημα.' },
   { id: 'MIRA', name: 'MIRA-0', nom: 'Η MIRA-0', low: 'η MIRA-0', acc: 'τη MIRA-0', tag: 'Ψεύτρα;', skill: 0.6, need: 2, load: 3, secret: 0.6, talk: 0.7, truth: 0.45,
-    meet: 'Θα σου λέω πάντα την αλήθεια.', hurt: 'Ωραία, με διάβασες.', smug: 'Με πίστεψες;', win: 'Μην το πάρεις προσωπικά.', lose: 'Τι κρίμα.' },
+    meet: 'Θα σου λέω πάντα την αλήθεια.', hurt: 'Αυτό δεν το περίμενα.', read: 'Ωραία, με διάβασες.', smug: 'Λάθος γραμμή.', lied: 'Με πίστεψες;', win: 'Μην το πάρεις προσωπικά.', lose: 'Τι κρίμα.' },
   { id: 'ECHO', name: 'ECHO', nom: 'Ο ECHO', low: 'ο ECHO', acc: 'τον ECHO', tag: 'Καθρέφτης', skill: 0.7, need: 2, load: 2, secret: 0.4, talk: 0.5, truth: 'mirror', habit: true,
     meet: 'Παίζω όπως εσύ.', hurt: 'Αυτό δεν το έκανες πριν.', smug: 'Το ήξερα.', win: 'Κέρδισες τον εαυτό σου. Σχεδόν.', lose: 'Άλλαξες.' },
   { id: 'VEX_CALC', name: 'VEX-9', nom: 'Ο VEX-9', low: 'ο VEX-9', acc: 'τον VEX-9', tag: 'Υπολογιστής', skill: 1, need: 2, load: 2, secret: 0, talk: 0, truth: 0,

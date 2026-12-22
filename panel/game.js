@@ -15,6 +15,7 @@ let book; try { book = JSON.parse(store.get('book')) || {}; } catch { book = {};
 const page = (r) => book[r.id] || (book[r.id] = { w: 0, l: 0, said: 0, honest: 0 });
 const unlocked = (i) => i === 0 || page(RIVALS[i - 1]).w > 0;
 const ART = '../assets/art/';
+const the = (word, i) => `${word}${i === 0 ? 'ν' : ''} ${NAMES[i]}`; // «την Α» but «τη Β»
 const lives = (n) => n === 1 ? '1 ζωή' : `${n} ζωές`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let G, muted = false;
@@ -64,7 +65,7 @@ function render() {
   $('panel').innerHTML = NAMES.map((n, i) => {
     const sel = G.sel === i, defending = G.mode === 'defend', turned = sel && (defending || G.secret), dir = up(i) !== turned; // the picked line is drawn the way it will point
     const d = defending ? G.sent.L : G.load - (G.secret ? 1 : 0), flow = sel || G.fire === i;
-    const badge = G.fire === i ? `<span class="end">${G.dealt ? '−' + G.dealt : 'Κόπηκε'}</span>` : sel && G.mode !== 'wait' && i !== G.hot ? `<span class="end">${defending ? 'Ίσως ' : ''}−${d}</span>` : '';
+    const badge = G.fire === i ? `<span class="end">${G.dealt ? '−' + G.dealt : 'Κόπηκε'}</span>` : sel && G.mode !== 'wait' && i !== G.hot && !(defending && up(i)) ? `<span class="end">${defending ? 'Ίσως ' : ''}−${d}</span>` : '';
     const tag = G.hot === i ? 'Κάηκε' : G.ruled === i ? 'Όχι εδώ' : sel && G.secret ? 'Κρυφά' : '';
     return `<button class="line ${dir ? 'to-up' : 'to-dn'} ${canTap(i) ? 'can' : ''} ${sel ? 'sel' : ''} ${flow ? 'flow' : ''} ${G.hot === i ? 'burnt' : ''} ${G.fire === i ? 'fire' : ''} ${guiding() && G.sel < 0 && canTap(i) ? 'guide' : ''}" data-i="${i}" ${canTap(i) ? '' : 'disabled'} aria-pressed="${sel}" aria-label="Γραμμή ${n}, δείχνει ${up(i) ? `${rival.acc}` : 'εσένα'}"><span class="wire up"></span><span class="wire dn"></span><span class="lever"></span><span class="lab">${n}</span>${badge}${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
   }).join('');
@@ -89,7 +90,7 @@ function controls() {
     ${stage < 3 ? '' : `<div class="row"><span>Κρυφά</span><button data-do="secret" ${press(G.secret)} ${G.load < 2 || G.sel < 0 ? 'disabled' : ''}>Γύρνα τη γραμμή (−1)</button></div>`}
     <div class="row"><span>Του λες</span><button data-claim="-1" ${press(G.claim < 0)}>Σιωπή</button>${NAMES.map((n, i) => `<button data-claim="${i}" ${press(G.claim === i)} ${i === G.hot ? 'disabled' : ''}>${n}</button>`).join('')}</div>
     <div class="row"><button data-do="choose">Πίσω</button><button class="main" style="flex:2" data-do="fire" ${G.sel < 0 ? 'disabled' : ''}>Στείλε</button></div>`;
-  } else if (G.mode === 'defend') c.innerHTML = `<button class="main ${guiding() && G.sel >= 0 ? 'guide' : ''}" data-do="answer" ${stage === 1 && G.sel < 0 ? 'disabled' : ''}>${G.sel < 0 ? stage === 1 ? 'Διάλεξε γραμμή' : 'Μη γυρίσεις καμία' : `Γύρνα τη ${NAMES[G.sel]}`}</button>`;
+  } else if (G.mode === 'defend') c.innerHTML = `<button class="main ${guiding() && G.sel >= 0 ? 'guide' : ''}" data-do="answer" ${stage === 1 && G.sel < 0 ? 'disabled' : ''}>${G.sel < 0 ? stage === 1 ? 'Διάλεξε γραμμή' : 'Μη γυρίσεις καμία' : `Γύρνα ${the('τη', G.sel)}`}</button>`;
   else c.innerHTML = '';
 }
 function items() {
@@ -104,6 +105,15 @@ function sendHint() {
   return `Προσοχή: η ${n} ${G.secret ? 'θα δείχνει' : 'δείχνει'} εσένα και θα χάσεις ${lives(d)}.`;
 }
 
+// A line that already points at the rival can only hide a secret turn, so say what turning it really does.
+function defendHint() {
+  const i = G.sel, L = G.sent.L;
+  if (i < 0) return `Έκρυψε ${L}. Βρες τη γραμμή και γύρνα την προς ${rival.acc}.`;
+  if (i === G.hot) return `Η ${NAMES[i]} κάηκε, το ρεύμα δεν περνά από εκεί τώρα.`;
+  if (!up(i)) return `Αν το ρεύμα είναι εδώ, το τρώει ${rival.low}. Αν όχι, το τρως εσύ.`;
+  return L > 1 && stage === 3 ? `Η ${NAMES[i]} δείχνει ήδη ${rival.acc}. Τη γυρνάς μόνο αν πιστεύεις ότι την έχει γυρίσει κρυφά.` : `Η ${NAMES[i]} δείχνει ήδη ${rival.acc}. Αν τη γυρίσεις, θα δείχνει εσένα.`;
+}
+
 function endTurn(hot) { G.hot = stage === 1 ? -1 : hot; if (stage === 1) { G.mask = 3; G.rail = 0; } G.turn = 1 - G.turn; G.rail = Math.min(Brain.MAX, G.rail + 1); G.sel = -1; G.ruled = -1; G.sent = null; setHum(); if (G.turn === 0) choose(); else rivalTurn(); }
 
 async function rivalTurn() {
@@ -111,27 +121,29 @@ async function rivalTurn() {
   const a = stage === 1 ? { type: 'send', L: 1, line: Math.random() < 0.5 ? 2 : 3, secret: false } : Brain.act(15 ^ G.mask, G.hot, G.rail, G.hp[1], G.hp[0], G.who);
   if (a.type === 'hold') {
     if (a.flip >= 0) { G.mask &= ~(1 << a.flip); noise(0.09, 900, 0.5); }
-    G.msg = a.flip >= 0 ? `Γύρισε τη ${NAMES[a.flip]} προς εσένα.` : 'Περιμένει.'; G.say = ''; G.face = 'calm'; render(); await wait(1200); if (g === G) endTurn(-1); return;
+    G.msg = a.flip >= 0 ? `Γύρισε ${the('τη', a.flip)} προς εσένα.` : 'Περιμένει.'; G.say = ''; G.face = 'calm'; render(); await wait(1200); if (g === G) endTurn(-1); return;
   }
   const c = stage === 1 ? -1 : Brain.call(a.line, G.hot, G.who, G.trust[0] / (G.trust[0] + G.trust[1]));
   if (c >= 0) { page(rival).said++; if (c === a.line) page(rival).honest++; store.set('book', JSON.stringify(book)); } G.sent = { ...a, by: 1, claim: c }; G.mode = 'defend';
-  G.say = c >= 0 ? `«Είναι στη ${NAMES[c]}.» Αλήθεια;` : stage === 1 ? '«Πού είναι;»' : '«…»'; G.face = 'smirk';
+  G.say = c >= 0 ? `«Είναι ${the('στη', c)}.» Αλήθεια;` : stage === 1 ? '«Πού είναι;»' : '«…»'; G.face = 'smirk';
   G.msg = stage === 1 ? 'Μάντεψε: είναι στη Γ ή στη Δ; Αν τη βρεις, γυρίζει πάνω του.' : `Έκρυψε ${a.L}. Βρες τη γραμμή και γύρνα την προς ${rival.acc}.`; render();
 }
 async function fire(flip) {
   const g = G, s = G.sent, mine = s.by === 0; G.mode = 'wait'; G.sel = -1; G.ruled = -1;
   if (flip >= 0) { G.mask ^= 1 << flip; noise(0.09, 900, 0.5); }
-  G.msg = mine ? (flip >= 0 ? `${rival.nom} μαντεύει τη ${NAMES[flip]} και τη γυρίζει.` : `${rival.nom} δεν γυρίζει καμία.`) : (flip >= 0 ? `Γύρισες τη ${NAMES[flip]}.` : 'Δεν γύρισες καμία.');
+  G.msg = mine ? (flip >= 0 ? `${rival.nom} μαντεύει ${the('τη', flip)} και τη γυρίζει.` : `${rival.nom} δεν γυρίζει καμία.`) : (flip >= 0 ? `Γύρισες ${the('τη', flip)}.` : 'Δεν γύρισες καμία.');
   render(); await wait(900); if (g !== G) return;
   document.body.classList.add('hush'); setHum(false); G.msg = 'Και το ρεύμα περνά από…'; render(); await wait(1000); if (g !== G) return;
   document.body.classList.remove('hush');
   if (s.secret) { G.mask ^= 1 << s.line; noise(0.09, 900, 0.5); G.msg = `Η ${NAMES[s.line]} είχε γυρίσει κρυφά!`; render(); await wait(1000); if (g !== G) return; }
   const d = s.L - (s.secret ? 1 : 0), who = up(s.line) ? 1 : 0; let dealt = d;
   if (who === 0 && G.fuse) { dealt = 0; G.fuse = false; }
-  const found = flip === s.line, where = `Ήταν στη ${NAMES[s.line]}. `;
+  const found = flip === s.line, where = `Ήταν ${the('στη', s.line)}. `;
   G.dealt = dealt; G.hp[who] -= dealt; G.rail -= s.L; G.fire = s.line; noise(0.5, 3800, 0.7);
   if (who === 0 && dealt) { document.body.classList.add('hit'); try { navigator.vibrate?.(80); } catch { /* not allowed */ } }
-  G.face = who === 1 ? 'hurt' : 'smirk'; G.say = who === 1 ? rival.hurt : dealt ? rival.smug : '';
+  G.face = who === 1 ? 'hurt' : 'smirk'; // Lines about being read or believed only fit when that is what happened.
+  const lied = !mine && s.claim >= 0 && s.claim !== s.line;
+  G.say = who === 1 ? (!mine && rival.read) || rival.hurt : dealt ? (lied && rival.lied) || rival.smug : '';
   G.msg = where + (mine ? found ? 'Τη βρήκε. ' : 'Δεν τη βρήκε. ' : found ? 'Τη βρήκες! ' : 'Δεν τη βρήκες. ') + (who === 1 ? `${rival.nom} χάνει ${lives(d)}.` : dealt ? `Χάνεις ${lives(d)}.` : 'Η ασφάλεια έκοψε το χτύπημα.');
   if (mine) G.habits[s.line]++;
   if (mine && s.claim >= 0) G.trust[s.claim === s.line ? 0 : 1]++;
@@ -165,8 +177,8 @@ function openList() {
 
 $('panel').onclick = (e) => {
   const b = e.target.closest('.line'); if (!b || b.disabled) return; const i = +b.dataset.i;
-  if (G.mode === 'turn') { G.mask |= 1 << i; noise(0.09, 900, 0.5); G.mode = 'wait'; G.msg = `Γύρισες τη ${NAMES[i]} προς ${rival.acc}.`; render(); const g = G; setTimeout(() => { if (g === G) endTurn(-1); }, 700); return; }
-  G.sel = G.sel === i && G.mode === 'defend' ? -1 : i; if (G.mode === 'defend' && stage === 1) G.msg = `Αν το ρεύμα είναι εδώ, το τρώει ${rival.low}. Αν όχι, το τρως εσύ.`; if (G.mode === 'send') G.msg = sendHint(); render();
+  if (G.mode === 'turn') { G.mask |= 1 << i; noise(0.09, 900, 0.5); G.mode = 'wait'; G.msg = `Γύρισες ${the('τη', i)} προς ${rival.acc}.`; render(); const g = G; setTimeout(() => { if (g === G) endTurn(-1); }, 700); return; }
+  G.sel = G.sel === i && G.mode === 'defend' ? -1 : i; if (G.mode === 'defend') G.msg = defendHint(); if (G.mode === 'send') G.msg = sendHint(); render();
 };
 $('you').onclick = (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
