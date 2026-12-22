@@ -123,7 +123,7 @@ function render() {
   const lowHpEl = $('lowHpFx');
   const showLowHp = Boolean(phase !== 'HOME' && phase !== 'GAMEOVER' && me.hp === 1 && !(G.is2P && (phase === 'CURTAIN' || hide1v1Hand)));
   if (lowHpEl) { lowHpEl.classList.toggle('on', showLowHp); lowHpEl.classList.toggle('still', showLowHp && prefs.reducedMotion); }
-  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t('SHOOT {0}', seatThem);
+  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t(`SHOOT ${seatThem}`);
   $('subOpp').textContent = joltNext ? `BLANK = JOLT YOU ⚡` : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'LIVE = 1 DMG');
   $('subSelf').textContent = joltNext ? 'BLANK = JOLT + KEEP ⚡' : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'BLANK = KEEP TURN');
   Tutorial.sync();

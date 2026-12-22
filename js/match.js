@@ -237,7 +237,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
   pushLog(`${cfg.caseCode || cfg.sectorTag || cfg.mode} · ${STAGES[cfg.stage].label} vs ${cfg.is2P ? 'P2' : opp.name}`, 'good');
   if (convertedSaws > 0) {
     pushLog(`Forced 2x SURGE active: ${convertedSaws} SURGE → SCAN`, 'good');
-    toast(`Forced 2x SURGE: ${convertedSaws} SURGE converted to SCAN.`, 'good');
+    toast(t('Forced 2x SURGE: {0} SURGE converted to SCAN.', convertedSaws), 'good');
   }
   if (Array.isArray(cfg.newItems) && cfg.newItems.length) {
     const names = cfg.newItems.map(k => ITEM_LBL[k]).join(', ');

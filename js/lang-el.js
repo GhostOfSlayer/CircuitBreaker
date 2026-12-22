@@ -92,7 +92,7 @@ const EL_TEXT = {
   'PASSING TURN': 'ΠΑΣΑΡΕΙ Η ΣΕΙΡΑ',
   '⚠ YOUR TURN ⚠': '⚠ Η ΣΕΙΡΑ ΣΟΥ ⚠',
   'HOT RAIL:': 'HOT RAIL:',
-  'Hot rail (0/4):': 'Hot rail (0/4):',
+  'Hot rail (0/4):': 'Καυτή ράγα (0/4):',
   'JOLT (-1)': 'JOLT (-1)',
   'FREQ': 'FREQ',
   'PLAYER': 'ΠΑΙΚΤΗΣ',
@@ -102,9 +102,9 @@ const EL_TEXT = {
   'SHARED MANIFEST · SHUFFLED': 'ΚΟΙΝΟΣ ΚΑΤΑΛΟΓΟΣ · ΑΝΑΜΕΙΓΜΕΝΟΣ',
   'FIELD CONSOLE': 'ΚΟΝΣΟΛΑ ΠΕΔΙΟΥ',
   'Bench armed. Steady iron.': 'Ο πάγκος είναι έτοιμος. Σταθερό σίδερο.',
-  'Tap item to use · Hold (or right-click) to inspect.': 'Πάτα αντικείμενο για χρήση · Κράτα (ή δεξί κλικ) για πληροφορίες.',
-  'Hold 0.4s to fire (or switch HOLD → TAP).': 'Κράτα 0,4 δευτ. για να ρίξεις (ή άλλαξε ΚΡΑΤΑ → ΠΑΤΑ).',
-  'Tap EXIT TO MENU to leave match.': 'Πάτα ΕΞΟΔΟΣ ΣΤΟ ΜΕΝΟΥ για να φύγεις από τον αγώνα.',
+  'Tap item to use · Hold (or right-click) to inspect.': 'Πάτα: χρήση · Κράτα (ή δεξί κλικ): πληροφορίες.',
+  'Hold 0.4s to fire (or switch HOLD → TAP).': 'Κράτα 0,4" για βολή (ή άλλαξε σε ΠΑΤΑ).',
+  'Tap EXIT TO MENU to leave match.': 'Πάτα ΕΞΟΔΟΣ ΣΤΟ ΜΕΝΟΥ για έξοδο.',
   'PAUSED': 'ΠΑΥΣΗ',
   'Pause': 'Παύση',
   'Pause (P)': 'Παύση (P)',
@@ -134,7 +134,7 @@ const EL_TEXT = {
   'Field Manual': 'Εγχειρίδιο πεδίου',
   'GOT IT': 'ΤΟ ΕΙΔΑ',
   // ---- Items (names stay, short labels and descriptions are translated)
-  'Peek': 'Ματιά', 'Eject': 'Εκτίναξη', 'Swap 2': 'Αλλαγή 2', '2x DMG': '2x ΖΗΜΙΑ', 'Rail 0': 'Ράγα 0',
+  'Peek': 'Ματιά', 'Eject': 'Βγάλε', 'Swap 2': 'Αλλαγή', '2x DMG': '2x ζημ.', 'Rail 0': 'Ράγα 0',
   'Rail +2': 'Ράγα +2', 'Shield': 'Ασπίδα', '+1 HP': '+1 HP', 'Trap': 'Παγίδα',
   'Heals & sheds risk': 'Γιατρεύει και μειώνει τον κίνδυνο',
   // ---- End of match
@@ -170,7 +170,6 @@ const EL_TEXT = {
   '1 LIVE and 1 BLANK left, VEX-9 has 1 HP. Use your last <b>SCAN</b>, or gamble.': 'Έμειναν 1 LIVE και 1 BLANK, ο VEX-9 έχει 1 HP. Χρησιμοποίησε το τελευταίο σου <b>SCAN</b> ή ρίσκαρε.',
   'New shells, new items. <b>Hold an item</b> to read it. Take VEX-9 down to 0 HP.': 'Νέα φυσίγγια, νέα αντικείμενα. <b>Κράτα ένα αντικείμενο</b> για να το διαβάσεις. Ρίξε τον VEX-9 στα 0 HP.',
   'Hold': 'Κράτα', 'Tap': 'Πάτα',
-  'SHOOT {0}': 'ΡΙΞΕ ΣΤΟΝ {0}',
   'You know the table now. The <b>?</b> button explains every item, and <b>RIVALS</b> on the menu says who lies.': 'Τώρα ξέρεις το τραπέζι. Το κουμπί <b>?</b> εξηγεί κάθε αντικείμενο και τα <b>ΑΝΤΙΠΑΛΟΙ</b> στο μενού λένε ποιος λέει ψέματα.',
   'No harm done, this one was practice. The <b>?</b> button explains every item, and <b>RIVALS</b> on the menu says who lies.': 'Δεν έγινε ζημιά, ήταν εξάσκηση. Το κουμπί <b>?</b> εξηγεί κάθε αντικείμενο και τα <b>ΑΝΤΙΠΑΛΟΙ</b> στο μενού λένε ποιος λέει ψέματα.',
   'REPLAY': 'ΞΑΝΑΠΑΙΞΕ', 'FROM MENU': 'ΑΠΟ ΤΟ ΜΕΝΟΥ',
@@ -239,7 +238,7 @@ const EL_TEXT = {
   'Signal lost. Your turn to try.': 'Χάθηκε το σήμα. Σειρά σου να δοκιμάσεις.',
   // ---- Supply depot and misc
   'CR · Perks are permanent and apply to Campaign and Solo runs.': 'CR · Τα perks είναι μόνιμα και ισχύουν σε Campaign και Solo.',
-  'FIELD KIT': 'FIELD KIT', 'MED KIT': 'MED KIT',
+  'FIELD KIT': 'ΚΙΤ ΠΕΔΙΟΥ', 'MED KIT': 'ΙΑΤΡΙΚΟ ΚΙΤ', 'INSURANCE': 'ΑΣΦΑΛΙΣΗ', 'HAZARD PAY': 'ΕΠΙΔΟΜΑ ΚΙΝΔΥΝΟΥ',
   'Start every run with a SCAN in your tray.': 'Ξεκίνα κάθε run με ένα SCAN στην ταμπλέτα σου.',
   'Start every run with a CELL (+1 HP) in your tray.': 'Ξεκίνα κάθε run με ένα CELL (+1 HP) στην ταμπλέτα σου.',
   'Losing a run keeps all of its credits instead of half.': 'Αν χάσεις ένα run κρατάς όλα τα credits αντί για τα μισά.',
@@ -265,8 +264,8 @@ const EL_TEXT = {
   'SHUNT: Rail pushed to {0}/{1}.': 'SHUNT: Η ράγα ανέβηκε στο {0}/{1}.',
   'FUSE armed: your next jolt is absorbed.': 'FUSE οπλισμένο: το επόμενο jolt απορροφάται.',
   'CELL: +1 charge restored.': 'CELL: +1 φορτίο ανακτήθηκε.',
-  'YOUR DECOY armed (hidden from opponent).': 'Το DECOY σου οπλίστηκε (κρυφό από τον αντίπαλο).',
-  'DECOY armed (traps enemy SCAN).': 'DECOY οπλισμένο (παγιδεύει το SCAN του εχθρού).',
+  'YOUR DECOY armed (hidden from opponent).': 'Το DECOY σου οπλίστηκε (κρυφό).',
+  'DECOY armed (traps enemy SCAN).': 'DECOY οπλισμένο (παγιδεύει το SCAN).',
   '{0} JAMMED — KEEP TURN': '{0} ΜΠΛΟΚΑΡΙΣΤΗΚΕ — ΚΡΑΤΑ ΤΗ ΣΕΙΡΑ',
   '{0} JAMMED — SKIPPED': '{0} ΜΠΛΟΚΑΡΙΣΤΗΚΕ — ΠΑΡΑΛΕΙΦΘΗΚΕ',
   '{0} used CELL (+1)': '{0}: χρήση CELL (+1)',
@@ -298,10 +297,10 @@ const EL_HTML = {
 
 // Texts with a number in them that the game builds as it goes: [pattern, replacement].
 const EL_PATTERNS = [
-  [/^FLOOR (\d+)\/(\d+)/, 'ΟΡΟΦΟΣ $1/$2'],
+  [/^FLOOR (\d+)\/(\d+)$/, 'ΟΡΟΦΟΣ $1/$2'],
   [/^ROUND (\d+) MANIFEST · SHUFFLED$/, 'ΚΑΤΑΛΟΓΟΣ ΓΥΡΟΥ $1 · ΑΝΑΜΕΙΓΜΕΝΟΣ'],
-  [/^STAGE: (.+)$/, 'ΣΤΑΔΙΟ: $1'],
+  [/^STAGE: (.+)$/, (m, rest) => `ΣΤΑΔΙΟ: ${Lang.pick(rest)}`],
   [/^PASS TO (.+)$/, 'ΠΕΡΑΣΕ ΣΤΟΝ $1'],
-  [/^(.+) — TAP TO REVEAL$/, '$1 — ΠΑΤΑ ΓΙΑ ΑΠΟΚΑΛΥΨΗ'],
+  [/^(.+) — TAP TO REVEAL$/, (m, who) => `${Lang.pick(who)} — ΠΑΤΑ ΓΙΑ ΑΠΟΚΑΛΥΨΗ`],
   [/^TURNING POINT: (.+)$/, 'ΣΗΜΕΙΟ ΤΡΟΠΗΣ: $1']
 ];
