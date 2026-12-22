@@ -9,7 +9,7 @@ const BACKUP_MAX_BYTES = 250000;              // far above a real save (a few KB
 const BACKUP_PREF_KEYS = {
   master: 'unit', music: 'unit', sfx: 'unit', amb: 'unit',
   mute: 'bool', fast: 'bool', haptics: 'bool', reducedMotion: 'bool',
-  hand: ['R', 'L'], trigger: ['hold', 'tap']
+  hand: ['R', 'L'], trigger: ['hold', 'tap'], textSize: ['n', 'l', 'xl']
 };
 
 const Backup = {

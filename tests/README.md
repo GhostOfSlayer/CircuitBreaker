@@ -39,6 +39,7 @@ Set `CB_CHROMIUM_PATH` to use an existing Chromium binary instead.
 | `files.test.mjs` | `index.html` loads every `js/` file (main.js last), strict mode, offline precache in `sw.js`, versions match `tools/sync-version.mjs`, clean boot |
 | `feedback.test.mjs` | Feedback sheet: form config check, coarse device text (no raw user agent), error log, report preview, Google Form POST body, fallback to share/copy when no form is set |
 | `backup.test.mjs` | Save backup: export/parse round trip, every kind of bad file refused with a reason and the save untouched, prototype keys dropped, old save kept on import/delete and restorable, Delete progress confirmation, reduced motion default, grouped Settings |
+| `install-textsize.test.mjs` | INSTALL button (browser dialog or written steps) and Settings → Text Size (cycle, scaling, export/import) |
 | `lang.test.mjs` | Language: browser detection, saved choice beats the browser, EL/EN switch swaps the page and restores English exactly, text written later (toasts, tutorial, share text) is Greek, untranslated text stays English, dictionary placeholders, language in export/import |
 | `analytics.test.mjs` | Analytics: only anonymous event names go out, once-only "first" events, nothing offline, on localhost or with Do Not Track, wired to PLAY, share, tutorial, first duel, campaign floors, install; privacy note in Settings |
 | `sw.test.mjs` | Service worker on a real local server: each painting downloaded once on a first visit, none from the network on a cached launch, offline play |

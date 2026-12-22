@@ -165,9 +165,11 @@ const defaultTrigger = (() => {
   try { return window.matchMedia('(pointer: coarse)').matches ? 'tap' : 'hold'; }
   catch { return 'hold'; }
 })();
+// Settings → Text Size: the multiplier the stylesheet applies to every font size (--ts).
+const TEXT_SIZES = { n: { label: 'Normal', scale: 1 }, l: { label: 'Large', scale: 1.15 }, xl: { label: 'Extra large', scale: 1.3 } };
 const makeDefaultPrefs = () => ({
   ver: SCHEMA_VER, master: 0.85, music: 0.65, sfx: 0.85, amb: 0.25,
-  mute: false, fast: false, haptics: true, reducedMotion: defaultReducedMotion, hand: 'R', trigger: defaultTrigger
+  mute: false, fast: false, haptics: true, reducedMotion: defaultReducedMotion, hand: 'R', trigger: defaultTrigger, textSize: 'n'
 });
 const makeDefaultStats = () => ({
   ver: SCHEMA_VER, bank: 0, wins: 0, iron: 0, bluffs: 0, lore: [1], mem: {},

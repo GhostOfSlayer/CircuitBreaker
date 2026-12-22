@@ -430,7 +430,7 @@ function dealRound() {
     const s = arr[idx];
     const d = document.createElement('div'), isH = hide.has(idx);
     d.className = 'shell-card ' + (isH ? 'mirage' : (s === 'LIVE' ? 'live' : 'blank'));
-    d.innerHTML = `<div class="front" style="display:flex;flex-direction:column;align-items:center;gap:2px;">${isH ? '<span style="font-size:18px">?</span><span>BLIND</span>' : shellSVG(s, 18) + `<span>${s}</span>`}</div><div class="back">${back}</div>`;
+    d.innerHTML = `<div class="front" style="display:flex;flex-direction:column;align-items:center;gap:2px;">${isH ? '<span style="font-size:calc(18px * var(--ts, 1))">?</span><span>BLIND</span>' : shellSVG(s, 18) + `<span>${s}</span>`}</div><div class="back">${back}</div>`;
     row.appendChild(d); return d;
   });
   $('cardOverlay').classList.add('open'); Audio.sfx('card');

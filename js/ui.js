@@ -235,6 +235,11 @@ function syncPrefs() {
   $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
   $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
   $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
+  const size = TEXT_SIZES[prefs.textSize] || TEXT_SIZES.n;
+  $('btnTextSize').textContent = size.label;
+  document.documentElement.style.setProperty('--ts', size.scale);
+  document.documentElement.style.setProperty('--ts-duel', Math.min(size.scale, TEXT_SIZES.l.scale));
+  document.documentElement.classList.toggle('big-text', size.scale > 1);
   document.documentElement.classList.toggle('reduced-motion', Boolean(prefs.reducedMotion)); // lets the stylesheet stop its pulses too
   $('btnHand').textContent = prefs.hand === 'R' ? 'Right-Handed' : 'Left-Handed';
   $('triggerRow').classList.toggle('left', prefs.hand === 'L');
@@ -257,7 +262,7 @@ $('helpBody').innerHTML = ITEMS.map(k => `<div style="display:flex;align-items:c
 $('btnLore').addEventListener('click', () => {
   $('loreBody').innerHTML = LORE.map(l => {
     const ok = stats.lore.includes(l.id);
-    return `<div style="padding:7px;border:1px solid ${ok ? 'var(--amber)' : 'var(--border)'};border-radius:6px;background:rgba(12,9,20,0.85);"><b style="color:${ok ? 'var(--amber)' : 'var(--muted)'}">${l.title}</b> · <span style="font-size:11px">${ok ? 'DECRYPTED' : l.req}</span><div style="margin-top:2px;">${ok ? l.text : '[ENCRYPTED]'}</div></div>`;
+    return `<div style="padding:7px;border:1px solid ${ok ? 'var(--amber)' : 'var(--border)'};border-radius:6px;background:rgba(12,9,20,0.85);"><b style="color:${ok ? 'var(--amber)' : 'var(--muted)'}">${l.title}</b> · <span style="font-size:calc(11px * var(--ts, 1))">${ok ? 'DECRYPTED' : l.req}</span><div style="margin-top:2px;">${ok ? l.text : '[ENCRYPTED]'}</div></div>`;
   }).join('');
   openModal('loreModal');
 });
@@ -399,6 +404,11 @@ $('rngSfx').addEventListener('input', (e) => { prefs.sfx = parseFloat(e.target.v
 $('rngAmb').addEventListener('input', (e) => { prefs.amb = parseFloat(e.target.value); savePrefs(); Audio.applyVol(); });
 $('btnSpeed').addEventListener('click', () => { prefs.fast = !prefs.fast; savePrefs(); syncPrefs(); });
 $('btnHaptics').addEventListener('click', () => { prefs.haptics = !prefs.haptics; savePrefs(); syncPrefs(); });
+$('btnTextSize').addEventListener('click', () => {
+  const keys = Object.keys(TEXT_SIZES);
+  prefs.textSize = keys[(keys.indexOf(prefs.textSize) + 1) % keys.length]; // an unknown value starts over
+  savePrefs(); syncPrefs(); resizeAll();
+});
 $('btnMotion').addEventListener('click', () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); });
 $('btnHand').addEventListener('click', () => { prefs.hand = prefs.hand === 'R' ? 'L' : 'R'; savePrefs(); syncPrefs(); });
 $('btnModeToggle').addEventListener('click', () => { prefs.trigger = prefs.trigger === 'hold' ? 'tap' : 'hold'; savePrefs(); syncPrefs(); });
