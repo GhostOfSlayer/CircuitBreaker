@@ -374,7 +374,7 @@ $('btnShareDaily').addEventListener('click', () => shareText(dailyShareText(), $
 $('btnShareRec').addEventListener('click', () => shareText(resultShareText(), $('btnShareRec'), 'SHARE RESULT'));
 
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? turningPointText(G.turningPoint, G.mode === 'CAMPAIGN') : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

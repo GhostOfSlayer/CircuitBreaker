@@ -84,7 +84,7 @@ function aiTurn() {
         if (G.decoyForP1) {
           G.decoyForP1 = false; known = real === 'LIVE' ? 'BLANK' : 'LIVE';
           G.bluffs++; stats.bluffs++; unlockLore(6); saveStats();
-          logTurningPoint(4, `R${G.rounds} T${G.turns}: Baited ${name}'s scanner with DECOY.`);
+          logTurningPoint(4, `You baited ${name}'s scanner with a DECOY.`);
           hitStop = 0.26; drawFace('corrupt'); Audio.sfx('corrupt'); updateBark('baited');
           showBanner('READ: CORRUPT', 1050); pushLog(`${name} scanned a DECOY!`, 'good');
         } else {

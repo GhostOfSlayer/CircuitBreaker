@@ -257,7 +257,7 @@ const Campaign = {
     stats.run = {
       v: CAMPAIGN_VER, seed: s, map: genCampaignMap(s), at: null, visited: [], pending: null,
       hp: CAMPAIGN_START_HP, maxHp: CAMPAIGN_START_HP, items, mods: [], cr: 0, seen: [], events: [], shop: null,
-      tally: { rounds: 0, hits: 0, ejected: 0, bluffs: 0, turningPoint: 'Steady exchange — no climax logged.', tpPriority: 0 }
+      tally: { rounds: 0, hits: 0, ejected: 0, bluffs: 0, turningPoint: TP_DEFAULT, tpPriority: 0 }
     };
     matchLog.length = 0;
     this.save();
