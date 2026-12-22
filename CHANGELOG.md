@@ -1,3 +1,14 @@
+# CHANGELOG — CIRCUIT BREAKER v17.12.0 (Last moves in feedback)
+
+## Feedback
+- The report now includes the last 10 lines of the action log (oldest first), so a bug can be followed. They show in **See what will be sent** before anything goes out, and the privacy line says so (EN and ΕΛ).
+- Nothing new is stored: the log lives in memory, so after a reload it is empty until a match is played.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-12-0`; assets `?v=17.12.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.11.0 (Settings, save backup and Greek)
 
 ## Settings

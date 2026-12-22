@@ -18,6 +18,7 @@ const FEEDBACK_FORM = {
 const FEEDBACK_ERRORS_KEY = 'cb_errors';
 const FEEDBACK_MAX_ERRORS = 10;
 const FEEDBACK_MAX_COMMENT = 1000;
+const FEEDBACK_MAX_MOVES = 10;
 const FEEDBACK_COOLDOWN_MS = 30000;
 
 const Feedback = {
@@ -43,20 +44,29 @@ const Feedback = {
     this.errors.splice(0, this.errors.length - FEEDBACK_MAX_ERRORS);
     try { localStorage.setItem(FEEDBACK_ERRORS_KEY, JSON.stringify(this.errors)); } catch { /* storage may be blocked */ }
   },
+  // The last lines of the action log, oldest first. It lives in memory only (js/match.js).
+  moves(log) {
+    // A match also logs the descriptions of newly unlocked items; those are not moves.
+    const notMoves = typeof ITEM_DESC !== 'undefined' ? Object.values(ITEM_DESC) : [];
+    return log.filter((l) => !notMoves.includes(l.text)).slice(0, FEEDBACK_MAX_MOVES).reverse().map((l) => this.clean(l.text, 120));
+  },
   // The text that goes with the comment. No name, no email, nothing from the save.
   details(env = {}) {
     const e = {
       ua: navigator.userAgent, coarse: matchMedia('(pointer: coarse)').matches,
       w: innerWidth, h: innerHeight, lang: navigator.language,
       standalone: matchMedia('(display-mode: standalone)').matches,
-      screen: typeof phase !== 'undefined' ? phase : '-', mode: (typeof G !== 'undefined' && G && G.mode) || '-', ...env
+      screen: typeof phase !== 'undefined' ? phase : '-', mode: (typeof G !== 'undefined' && G && G.mode) || '-',
+      log: typeof matchLog !== 'undefined' ? matchLog : [], ...env
     };
+    const moves = this.moves(e.log);
     return [
       `Version: ${APP_VERSION}`,
       `Device: ${this.device(e.ua, e.coarse)}`,
       `Window: ${e.w}x${e.h} | Language: ${this.clean(e.lang, 12)} | ${e.standalone ? 'installed app' : 'browser'}`,
       `Screen: ${this.clean(e.screen, 20)} | Mode: ${this.clean(e.mode, 20)}`,
-      `Errors: ${this.errors.length ? '\n' + this.errors.join('\n') : 'none'}`
+      `Errors: ${this.errors.length ? '\n' + this.errors.join('\n') : 'none'}`,
+      `Last moves: ${moves.length ? '\n' + moves.join('\n') : 'none'}`
     ].join('\n');
   },
   comment() { return $('fbComment').value.replace(/\r/g, '').trim().slice(0, FEEDBACK_MAX_COMMENT); },

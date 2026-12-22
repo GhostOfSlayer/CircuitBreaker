@@ -46,6 +46,19 @@ test('errors are logged (last 10, short, saved) and show up in the report', asyn
   assert.match(r.report, /^Version: \d+\.\d+\.\d+\nDevice: Android · other · mouse\nWindow: 390x800/);
 });
 
+test('the report carries the last 10 moves of the match, oldest first', async () => {
+  const r = await game(() => {
+    matchLog.length = 0;
+    const none = Feedback.details();
+    for (let i = 1; i <= 12; i++) pushLog(`move ${i}`);
+    $('btnHomeFeedback').click();
+    return { none, preview: $('fbReport').value };
+  });
+  assert.match(r.none, /Last moves: none$/);
+  assert.match(r.preview, /Last moves: \nmove 3\nmove 4\n[\s\S]*move 12$/);
+  assert.doesNotMatch(r.preview, /move 2\n/);
+});
+
 test('the sheet previews exactly what will be sent and carries the privacy line', async () => {
   const r = await game(() => {
     Object.assign(FEEDBACK_FORM, { action: '', comment: '', details: '' });
