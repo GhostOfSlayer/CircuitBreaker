@@ -10,6 +10,8 @@ const Duel = (() => {
   const ITEMS = ['SCAN', 'FUSE', 'GROUND', 'BRIDGE', 'CUT', 'CHARGE', 'SURGE', 'CELL', 'DECOY'];
   // Special lines a run can install. They only ever work for the player.
   const LINES = ['PROOF', 'HEAVY', 'SHIELD', 'SPRING', 'SIPHON', 'RELAY'];
+  // What a rival makes of your calls: [true, false]. It starts out a little trusting; older calls fade, so a reputation can turn.
+  const TRUST = [1.5, 1], FADE = 0.8;
   const TWISTS = ['HOT', 'DEAD', 'SLOW', 'OVER'];
 
   function create(o = {}) {
@@ -22,7 +24,7 @@ const Duel = (() => {
       hp: hp.slice(), max: (o.max || hp).slice(), turn: 0, phase: 'choose', sent: null, ruled: -1, sends: 0,
       bag: (o.bag || [[], []]).map((b) => b.slice()), lines: (o.lines || [null, null, null, null]).slice(),
       fuse: [false, false], surge: [0, 0], decoy: false, copied: [], vow: false,
-      trust: [3, 2], habits: [0, 0, 0, 0], stats: { hits: 0, dealt: 0, taken: 0, caught: 0, fooled: 0, turns: 0 }
+      trust: (o.trust || TRUST).slice(), habits: [0, 0, 0, 0], stats: { hits: 0, dealt: 0, taken: 0, caught: 0, fooled: 0, turns: 0 }
     };
   }
   const view = (d, s) => s ? 15 ^ d.mask : d.mask; // the panel as side s sees it: 1 = points at the other side
@@ -74,7 +76,7 @@ const Duel = (() => {
     if (d.fuse[who] && z.dmg) { res.dealt = 0; res.fused = true; d.fuse[who] = false; }
     d.mask = res.end; d.hp[who] = Math.max(0, d.hp[who] - res.dealt); d.rail -= L; d.surge[by] = 0;
     if (by === 0) {
-      d.habits[line]++; if (claim >= 0) { d.trust[claim === line ? 0 : 1]++; if (claim !== line && flip === claim) d.stats.fooled++; }
+      d.habits[line]++; if (claim >= 0) { d.trust = d.trust.map((n, k) => n * FADE + (k === (claim === line ? 0 : 1) ? 1 : 0)); if (claim !== line && flip === claim) d.stats.fooled++; }
       d.decoy = false;
       if (who === 1) { d.stats.hits++; d.stats.dealt += res.dealt; if (d.lines[line] === 'SIPHON' && res.dealt && d.hp[0] < d.max[0]) { d.hp[0]++; res.healed = 1; } }
       else d.stats.taken += res.dealt;
@@ -122,6 +124,8 @@ const Duel = (() => {
   // What the waiting send costs its sender if it was sent openly and the guess is right.
   const answerDamage = (d) => Math.max(0, d.sent.L + table(d, d.sent.by).extra);
   const honesty = (d) => d.trust[0] / (d.trust[0] + d.trust[1]);
+  // -1 = known as a liar, 1 = known as honest, 0 = not clear.
+  const repute = (d) => honesty(d) < 0.4 ? -1 : honesty(d) > 0.65 ? 1 : 0;
   const strike = (d) => d.vow && B.canStrike(view(d, 1), d.hot, d.rail, table(d, 1));
   // The rival's whole turn up to the point where the player has to do something.
   function rivalActs(d, who) {
@@ -141,6 +145,6 @@ const Duel = (() => {
     if (d.decoy && claim >= 0) return !has(outSet(d), claim) && has(d.mask, claim) ? claim : -1;
     return B.defend(d.mask, d.hot, d.rail, d.hp[0], d.hp[1], L, claim, honesty(d), who, d.habits, table(d, 0));
   }
-  return { ITEMS, LINES, TWISTS, create, view, table, blocked, canTurn, turnable, sendable, canAnswer, turn, send, answer, canUse, use, answerDamage, strike, rivalActs, rivalAnswers, gain, floor };
+  return { ITEMS, LINES, TWISTS, create, view, table, blocked, canTurn, turnable, sendable, canAnswer, turn, send, answer, canUse, use, answerDamage, repute, strike, rivalActs, rivalAnswers, gain, floor };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;

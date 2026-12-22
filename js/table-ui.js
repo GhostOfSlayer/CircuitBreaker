@@ -47,6 +47,7 @@ const Table = (() => {
     if (lesson() === 1) { ui.mode = 'send'; ui.load = 1; ui.msg = T(TEXT.mPick1); return render(); }
     if (d.pvp) ui.say = '';
     if (!d.pvp && who.habit && !lesson()) { const f = Brain.favourite(d.habits, d.hot); if (f >= 0) ui.say = T(TEXT.sFav, f); }
+    if (!d.pvp && !who.odds && !lesson() && !d.vow) { const r = Duel.repute(d); if (r && r !== o.repute) ui.say = T(r < 0 ? TEXT.sLiar : TEXT.sHonest); o.repute = r; } // says it once, when its opinion of you changes, and never over a warning
     ui.msg = d.rail >= Brain.MAX ? T(TEXT.mFull) : !Duel.turnable(d, me).length ? T(TEXT.mAllUp) : d.hot >= 0 ? T(TEXT.mBurnt, d.hot) : T(TEXT.mTurn, n());
     render();
   }
@@ -150,6 +151,7 @@ const Table = (() => {
     if (r.dealt) {
       const end = onMe ? [innerWidth / 2, low.bottom + 30] : [$('face').getBoundingClientRect().left + $('face').clientWidth / 2, scene.top + scene.height * 0.55];
       const pts = onMe ? [[rail.left + 20, rail.top + 8], [x, b.top + b.height / 2], [x, b.bottom], end] : [[rail.left + 20, rail.top + 8], [x, b.bottom], [x, b.top], end];
+      if (!rail.width) pts.shift(); // the first lesson has no rail on screen
       Fx.bolt(pts, r.dealt + 1, 0.6); Fx.bolt(pts, r.dealt, 0.45); if (r.dealt > 1) setTimeout(() => Fx.bolt(pts, r.dealt, 0.35), 140);
       Fx.burst(...end, 10 + 8 * r.dealt); document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 180);
       if (onMe) { document.body.classList.add('hit'); try { navigator.vibrate?.(40 + 50 * r.dealt); } catch { /* not allowed */ } } else { $('scene').classList.add('struck'); setTimeout(() => $('scene').classList.remove('struck'), 420); }
