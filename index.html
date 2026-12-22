@@ -27,8 +27,8 @@
 <link rel="manifest" id="cbManifestLink" href="./manifest.json" />
 <link rel="icon" id="cbFavicon" type="image/svg+xml" href="./icon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<title>CIRCUIT BREAKER v17.16.0 — First Round</title>
-<link rel="stylesheet" href="./css/style.css?v=17.16.0" />
+<title>CIRCUIT BREAKER v17.17.0 — First Round</title>
+<link rel="stylesheet" href="./css/style.css?v=17.17.0" />
 </head>
 <body>
 <div class="grain"></div>
@@ -44,7 +44,7 @@
         <div class="home-inner">
           <div class="brand">
             <div class="brand-row">
-              <span class="badge">v17.16.0 · FIRST ROUND</span>
+              <span class="badge">v17.17.0 · FIRST ROUND</span>
               <span class="badge cyan" id="homeTrackLbl">♪ HOME · 72 BPM</span>
             </div>
             <h1 class="home-title">CIRCUIT BREAKER</h1>
@@ -123,6 +123,7 @@
             <button class="btn-main" type="button" id="btnLore">LORE (<span id="loreCnt">1/8</span>)</button>
             <button class="btn-main" type="button" id="btnHomeSet">SETTINGS</button>
           </div>
+          <button class="btn-main" type="button" id="btnHomeHelp" aria-haspopup="dialog" aria-controls="helpModal">HOW TO PLAY</button>
           <button class="btn-main" type="button" id="btnHomeFeedback" aria-haspopup="dialog" aria-controls="fbModal">FEEDBACK</button>
           <button class="btn-main" type="button" id="btnInstall" hidden>INSTALL APP</button>
           <div class="credit-note">Original indie neo-noir tactical chamber duel with Shared Energy Rail.</div>
@@ -254,7 +255,7 @@
       <span class="kbd">Space</span><span>Skip manifest / reveal</span>
       <span class="kbd">P</span><span>Pause match</span>
       <span class="kbd">M</span><span>Mute all audio</span>
-      <span class="kbd">?</span><span>Field Manual</span>
+      <span class="kbd">?</span><span>How to play</span>
       <span class="kbd">Esc</span><span>Close modal</span>
     </div>
     <div class="rail-title">TABLE TELLS</div>
@@ -388,7 +389,17 @@
 <!-- HELP MODAL -->
 <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="modal">
-    <div class="m-head"><span class="m-title" id="helpTitle">FIELD MANUAL</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
+    <div class="m-head"><span class="m-title" id="helpTitle">HOW TO PLAY</span><button class="ico-btn" type="button" id="btnHelpClose" aria-label="Close">✕</button></div>
+    <div id="helpRules" data-i18n-html="helpRules" style="font-size:calc(11px * var(--ts, 1));line-height:1.5;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:8px;">
+      <b>GOAL:</b> take your rival down to 0 HP before they do it to you.<br>
+      <b>SHELLS:</b> each load mixes <b>LIVE</b> and <b>BLANK</b> shells in a hidden order. The manifest shows how many of each (some stages hide cards).<br>
+      <b>YOUR TURN:</b> use items if you like, then shoot your rival or yourself.<br>
+      <b>LIVE:</b> the target loses 1 HP and the turn passes.<br>
+      <b>BLANK on your rival:</b> no damage, the turn passes.<br>
+      <b>BLANK on yourself:</b> no damage, you <b>keep the turn</b>.<br>
+      <b>NEW LOAD:</b> when the shells run out, a new load comes in and both sides get new items.
+    </div>
+    <div class="drawer-lbl">ITEMS</div>
     <div id="helpBody" style="font-size:calc(11px * var(--ts, 1));line-height:1.42;color:var(--muted);display:flex;flex-direction:column;gap:5px;"></div>
     <div id="helpRail" data-i18n-html="helpRail" style="font-size:calc(11px * var(--ts, 1));color:var(--cyan-hi);border-top:1px solid var(--border);padding-top:6px;">
       <b>HOT RAIL:</b> the <b>ARC RAIL</b> is shared. Every BLANK fired, at anyone, adds +1. Whoever fills it to <b>4/4</b> takes a <b>JOLT (-1)</b> and it resets, so at <b>3/4</b> any blank burns its shooter. <b>GROUND</b> drains it, <b>SURGE</b> spends 2 for a 2 DMG shot, <b>SHUNT</b> heats it to 3/4 for your rival, <b>FUSE</b> eats one jolt. Tells: <b>DECOY</b> flickers rival lamp amber in solo (hidden in 1v1) · <b>SURGE</b> glows crimson/amber · max 2 DMG per shot · Risk CR pays only on unscanned self-blanks.
@@ -518,25 +529,25 @@
   </div>
 </div>
 
-<script src="./js/core.js?v=17.16.0"></script>
-<script src="./js/feedback.js?v=17.16.0"></script>
-<script src="./js/install.js?v=17.16.0"></script>
-<script src="./js/backup.js?v=17.16.0"></script>
-<script src="./js/analytics.js?v=17.16.0"></script>
-<script src="./js/data.js?v=17.16.0"></script>
-<script src="./js/lang-el.js?v=17.16.0"></script>
-<script src="./js/lang-el-story.js?v=17.16.0"></script>
-<script src="./js/i18n.js?v=17.16.0"></script>
-<script src="./js/characters.js?v=17.16.0"></script>
-<script src="./js/art.js?v=17.16.0"></script>
-<script src="./js/audio.js?v=17.16.0"></script>
-<script src="./js/arena.js?v=17.16.0"></script>
-<script src="./js/match.js?v=17.16.0"></script>
-<script src="./js/ai.js?v=17.16.0"></script>
-<script src="./js/actions.js?v=17.16.0"></script>
-<script src="./js/ui.js?v=17.16.0"></script>
-<script src="./js/campaign.js?v=17.16.0"></script>
-<script src="./js/tutorial.js?v=17.16.0"></script>
-<script src="./js/main.js?v=17.16.0"></script>
+<script src="./js/core.js?v=17.17.0"></script>
+<script src="./js/feedback.js?v=17.17.0"></script>
+<script src="./js/install.js?v=17.17.0"></script>
+<script src="./js/backup.js?v=17.17.0"></script>
+<script src="./js/analytics.js?v=17.17.0"></script>
+<script src="./js/data.js?v=17.17.0"></script>
+<script src="./js/lang-el.js?v=17.17.0"></script>
+<script src="./js/lang-el-story.js?v=17.17.0"></script>
+<script src="./js/i18n.js?v=17.17.0"></script>
+<script src="./js/characters.js?v=17.17.0"></script>
+<script src="./js/art.js?v=17.17.0"></script>
+<script src="./js/audio.js?v=17.17.0"></script>
+<script src="./js/arena.js?v=17.17.0"></script>
+<script src="./js/match.js?v=17.17.0"></script>
+<script src="./js/ai.js?v=17.17.0"></script>
+<script src="./js/actions.js?v=17.17.0"></script>
+<script src="./js/ui.js?v=17.17.0"></script>
+<script src="./js/campaign.js?v=17.17.0"></script>
+<script src="./js/tutorial.js?v=17.17.0"></script>
+<script src="./js/main.js?v=17.17.0"></script>
 </body>
 </html>

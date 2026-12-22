@@ -1,3 +1,14 @@
+# CHANGELOG — CIRCUIT BREAKER v17.17.0 (How to play)
+
+## How to play
+- The manual is now called **HOW TO PLAY** and starts with the basic rules (goal, shells, your turn, what LIVE and BLANK do, new loads), in EN and ΕΛ. The item list and HOT RAIL follow as before.
+- New **HOW TO PLAY** button on the home screen; `?` still opens it in a duel.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-17-0`; assets `?v=17.17.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.16.0 (Install button, text size)
 
 ## Install
