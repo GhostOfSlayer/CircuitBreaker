@@ -1,3 +1,26 @@
+# CHANGELOG — CIRCUIT BREAKER v19.1.0 (A wrong "You pull" costs a life)
+
+- **New rule:** if you say "You pull" and the lever was dead, you lose 1 life. It holds for the lamps and for a friend too. Before, leaving the lever dead every time and always answering "You pull" won every duel except against CAGE.
+- **Lamps notice how often you put current in**, and answer accordingly.
+- Online, two phones with different versions say so instead of starting a duel with different rules.
+- `npm run balance` now also plays the old trick.
+- Saves unchanged. Cache `circuit-breaker-v19-1-0`; assets `?v=19.1.0`.
+
+---
+
+# CHANGELOG — CIRCUIT BREAKER v19.0.1 (Fixes)
+
+- **A night no longer freezes before the last boss.** Without "Thick glass" among your rewards, the sixth one could not be shown. A night stuck there goes on.
+- **A lamp that uses a tester knows that one lever only.** Before, it kept acting on the old answer for the rest of the duel.
+- Online, "your friend is thinking" no longer covers what just happened.
+- A first night left halfway can be continued. The hard night shows its real pot on the home screen.
+- What your tester showed is still there after a reload. A reward that gives an aid at every table does so with a full bag too.
+- The back button or Esc cannot close a question that needs an answer.
+- The two speech bubbles of TWIN no longer cover its rule. Better Greek when you play with a friend. The feedback window says that your last moves go with the comment.
+- Saves unchanged. Cache `circuit-breaker-v19-0-1`; assets `?v=19.0.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.0.0 (Lamps lie)
 
 A new game, made from scratch. The panel with four lines, its rivals, their pictures and the old modes are gone.

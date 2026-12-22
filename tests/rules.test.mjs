@@ -15,6 +15,11 @@ test('a dead lever raises the rail and gives an aid to whoever pulled', () => {
   let d = at({}, false); D.pull(d, true); assert.deepEqual([d.hp, d.rail, d.bag[0].length, d.bag[1].length], [[5, 5], 2, 1, 0]);
   d = at({ set: { rail: 5 } }, false); D.pull(d, false); assert.deepEqual([d.rail, d.bag[0].length, d.bag[1].length], [5, 0, 1]);
 });
+test('a wrong "You pull" costs a life, on either side, and no blind habit wins', () => {
+  let d = at({}, false), r = D.pull(d, false); assert.deepEqual([d.hp, r.wrong, r.who], [[4, 5], true, 1]); D.hide(d, false, true); D.pull(d, false); assert.deepEqual(d.hp, [4, 4]);
+  d = at({ set: { hp: [1, 5] } }, false); D.pull(d, false); assert.deepEqual([d.phase, d.winner], ['over', 1]); d = at({ perks: ['SPARE'], set: { hp: [1, 5] } }, false); assert.ok(D.pull(d, false).spared); assert.equal(d.hp[0], 1);
+  for (const w of [...RIVALS, ...BOSSES]) { let n = 0; for (let i = 0; i < 700; i++) n += play(D.create({ floor: w.floor, rule: w.rule }), w, 'trick'); assert.ok(n / 700 < 0.78, `${w.id} ${n / 700}`); }
+});
 test('the six aids', () => {
   const w = (id, o = {}, live) => { const d = at({ bag: [[id], []], ...o }, live); assert.ok(D.use(d, 0, id)); assert.equal(d.bag[0].length, 0); return d; };
   assert.equal(w('SURGE').rail, 3); assert.equal(w('GROUND', { set: { rail: 4 } }).rail, 1); assert.equal(w('CELL', { set: { hp: [2, 5] } }).hp[0], 3);
@@ -45,6 +50,10 @@ test('thousands of duels end, and two phones with one seed agree', () => {
     while (a.phase !== 'over') { assert.ok(++n < 400); const live = Math.random() < 0.4, self = Math.random() < 0.5; for (const d of [a, b]) { D.hide(d, live, true); D.pull(d, self); } const s = D.actor(a), id = a.bag[s][0]; if (id && Math.random() < 0.5) assert.equal(D.use(a, s, id), D.use(b, s, id)); assert.ok(a.rail >= 1 && a.rail <= 5 && a.bag.every((x) => x.length <= D.BAG)); }
     assert.deepEqual(a, b);
   }
+});
+test('whatever you keep, every reward can be taken, and it is in the bag even when that is full', () => {
+  for (let seed = 0; seed < 300; seed++) { const run = Run.create({ seed }); for (let i = 0; i < 6; i++) { const d = Run.sit(run); d.phase = 'over'; d.winner = 0; Run.settle(run); assert.ok(run.offer.length && run.offer.every(Boolean)); Run.take(run, run.offer[0] === 'BODY' && run.offer.length > 1 ? 1 : 0); } }
+  const run = Run.create(); run.perks = ['LENS', 'FUSED']; run.bag = ['CELL', 'CELL', 'CELL', 'CELL']; assert.deepEqual(Run.sit(run).bag[0], ['TESTER', 'FUSE', 'CELL', 'CELL']);
 });
 test('a night is the same for one seed, never repeats a lamp, and the pot doubles', () => {
   const sweep = (run) => { const ids = []; while (run.step !== 'over') { if (run.step === 'reward') Run.take(run, 0); else { ids.push(run.id); const d = Run.sit(run); d.phase = 'over'; d.winner = 0; Run.settle(run); } run = JSON.parse(JSON.stringify(run)); } return [ids, run]; };
