@@ -102,10 +102,16 @@ More in [tests/README.md](tests/README.md). Code layout: [js/README.md](js/READM
 - **Playwright** tests, run in GitHub Actions
 - Hosted on **GitHub Pages**. Anonymous, cookie-free usage counts via GoatCounter (skipped offline, on localhost and with Do Not Track; nothing from your save is sent)
 
+## 📄 License
+
+- **Source code:** [MIT](LICENSE).
+- **Art is not MIT.** The portraits and paintings in `assets/art/`, and images made from them (app icons, share image, screenshots), are **AI-generated** and **all rights reserved** by the owner, Dimitrios ([GhostOfSlayer](https://github.com/GhostOfSlayer)).
+- **Sounds are not MIT.** Each recorded sound keeps the terms listed in the credits file in [`assets/sfx/`](assets/sfx/).
+
 ## 🙏 Credits
 
 - Designed and built by **[GhostOfSlayer](https://github.com/GhostOfSlayer)**, with code written together with **Claude** (Anthropic AI).
-- **Art note:** the rival portraits and scene paintings are **AI-generated** and curated by the author. The item icons, shells and fallback portraits are SVG made in code. The main sound effects are CC0 recordings ([CREDITS.md](CREDITS.md)); the rest and the music are synthesized in the browser.
+- **Art note:** the rival portraits and scene paintings are **AI-generated** and curated by the author. The item icons, shells and fallback portraits are SVG made in code. The main sound effects are CC0 recordings ([CREDITS.md](assets/sfx/CREDITS.md)); the rest and the music are synthesized in the browser.
 - **Inspired by [Buckshot Roulette](https://store.steampowered.com/app/2835570/Buckshot_Roulette/)** by Mike Klubnika. CIRCUIT BREAKER is an independent fan-inspired game with its own setting, rules and characters, and is not affiliated with it.
 
 <div align="center"><sub>▶ <a href="https://ghostofslayer.github.io/CircuitBreaker/">ghostofslayer.github.io/CircuitBreaker</a></sub></div>

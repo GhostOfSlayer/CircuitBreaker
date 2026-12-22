@@ -190,7 +190,7 @@ window.addEventListener('pageshow', () => {
 window.addEventListener('keydown', (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  const openOverlay = document.querySelector('.overlay.open');
+  const openOverlay = topOverlay();
   if (e.key === 'Tab' && openOverlay) {
     const f = getFocusable(openOverlay);
     if (f.length) {
@@ -204,9 +204,14 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (k === 'escape') {
-    if (openOverlay && openOverlay.id === 'choiceModal' && Tutorial.active()) { Tutorial.leave(); return; }
+    if (openOverlay && openOverlay.id === 'choiceModal') {
+      if (Tutorial.active()) Tutorial.leave();
+      else if (choiceDismiss) choiceDismiss();
+      return;
+    }
     if (openOverlay && openOverlay.id !== 'curtainOverlay' && openOverlay.id !== 'receiptModal') { closeModal(openOverlay.id); return; }
   }
+  if (e.target && e.target.matches && e.target.matches('textarea, input[type="text"]')) return; // typing, not a shortcut
   if (k === 'm') { toggleMute(); return; }
   if (k === '?' || (e.shiftKey && k === '/')) { if ($('helpModal').classList.contains('open')) closeModal('helpModal'); else if (!openOverlay) openModal('helpModal'); return; }
   if (k === 'p' && phase !== 'HOME' && phase !== 'MAP') {
@@ -214,7 +219,7 @@ window.addEventListener('keydown', (e) => {
     if (pm.classList.contains('open')) { closeModal('pauseModal'); return; }
     if (!openOverlay) { openModal('pauseModal'); return; }
   }
-  if ((k === ' ' || k === 'enter') && $('cardOverlay').classList.contains('open')) { e.preventDefault(); finishDeal(); return; }
+  if ((k === ' ' || k === 'enter') && !openOverlay && $('cardOverlay').classList.contains('open')) { e.preventDefault(); finishDeal(); return; }
   if ((k === ' ' || k === 'enter') && $('curtainOverlay').classList.contains('open')) { e.preventDefault(); $('btnCurtainReveal').click(); return; }
   if (phase !== 'TURN' || !G || isOverlayBlocking()) return;
   if (k >= '1' && k <= '6') useItem(parseInt(k, 10) - 1);
