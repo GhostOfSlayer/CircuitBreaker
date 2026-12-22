@@ -1,3 +1,13 @@
+# CHANGELOG — CIRCUIT BREAKER v17.17.1 (Install dialog pictures)
+
+## Install
+- The six pictures in the browser's install dialog are retaken from the current game (they showed v15.2 and "Solo Run"), and the two home screen labels match the current modes.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-17-1`; assets `?v=17.17.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.17.0 (How to play)
 
 ## How to play
