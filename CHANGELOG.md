@@ -1,3 +1,15 @@
+# CHANGELOG — CIRCUIT BREAKER v17.17.1 (No more cut-off text)
+
+## Fixes
+- Long messages under the fire buttons (for example a HOT RAIL jolt) now wrap to two lines instead of ending in "…".
+- The rival's full name (**VEX-9 · CAUTIOUS**) shows on 360px-wide phones.
+- The **ΓΕΓΟΝΟΣ** label on the Greek campaign map is no longer clipped.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-17-1`; assets `?v=17.17.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.17.0 (How to play)
 
 ## How to play
