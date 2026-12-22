@@ -316,6 +316,7 @@ function toggleMute() { prefs.mute = !prefs.mute; savePrefs(); Audio.unlock(); A
 $('btnMute').addEventListener('click', toggleMute);
 $('btnSound').addEventListener('click', toggleMute);
 $('btnHelp').addEventListener('click', () => openModal('helpModal'));
+$('btnHomeHelp').addEventListener('click', () => openModal('helpModal'));
 $('btnHelpClose').addEventListener('click', () => closeModal('helpModal'));
 $('btnHelpOk').addEventListener('click', () => closeModal('helpModal'));
 $('btnLoreClose').addEventListener('click', () => closeModal('loreModal'));
