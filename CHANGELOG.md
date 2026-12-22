@@ -1,3 +1,18 @@
+# CHANGELOG — CIRCUIT BREAKER v19.0.1 (Fixes)
+
+The rules did not change.
+
+- **A night no longer freezes before the last boss.** Without "Thick glass" among your rewards, the sixth one could not be shown. A night stuck there goes on.
+- **A lamp that uses a tester knows that one lever only.** Before, it kept acting on the old answer for the rest of the duel.
+- Online, "your friend is thinking" no longer covers what just happened.
+- A first night left halfway can be continued. The hard night shows its real pot on the home screen.
+- What your tester showed is still there after a reload. A reward that gives an aid at every table does so with a full bag too.
+- The back button or Esc cannot close a question that needs an answer.
+- The two speech bubbles of TWIN no longer cover its rule. Better Greek when you play with a friend. The feedback window says that your last moves go with the comment.
+- Saves unchanged. Cache `circuit-breaker-v19-0-1`; assets `?v=19.0.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.0.0 (Lamps lie)
 
 A new game, made from scratch. The panel with four lines, its rivals, their pictures and the old modes are gone.

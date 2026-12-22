@@ -22,7 +22,7 @@ const Run = (() => {
   const rival = (run) => { const b = [...R.RIVALS, ...R.BOSSES].find((x) => x.id === run.id); return run.hard ? { ...b, hit: b.sign === 'pair' ? 1 : b.hit - 0.1, slip: b.sign === 'pair' ? 0 : b.slip + 0.1, wit: b.wit + 0.3 } : b; };
   function sit(run) {
     const w = rival(run), r = rng(run.seed, run.at * 2 + 90), has = (p) => run.perks.includes(p), mine = HP + run.perks.filter((p) => p === 'BODY').length, theirs = plan(run)[run.at].hp + run.hard;
-    const bag = [...run.bag, ...(has('LENS') ? ['TESTER'] : []), ...(has('FUSED') ? ['FUSE'] : []), ...(has('POCKET') ? [D.AIDS[r() * 6 | 0]] : [])];
+    const bag = [...(has('LENS') ? ['TESTER'] : []), ...(has('FUSED') ? ['FUSE'] : []), ...(has('POCKET') ? [D.AIDS[r() * 6 | 0]] : []), ...run.bag]; // a full bag drops what was carried over, never what was promised
     run.duel = D.create({ hp: [mine, theirs], floor: w.floor, rule: w.rule, perks: run.perks, bag: [bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.step = 'duel';
     return run.duel;
   }
@@ -32,7 +32,7 @@ const Run = (() => {
     run.beat.push(run.id); run.bag = d.bag[0].slice(); run.left += d.hp[0]; run.at++;
     if (run.at === plan(run).length) { run.over = 'won'; run.step = 'over'; return run; }
     const r = rng(run.seed, run.at * 2 + 1), can = PERKS.filter((p) => p === 'BODY' ? run.perks.filter((x) => x === p).length < 2 : !run.perks.includes(p));
-    run.offer = [draw(r, can), draw(r, can)]; run.step = 'reward'; return run;
+    run.offer = can.length > 1 ? [draw(r, can), draw(r, can)] : can; run.step = 'reward'; return run;
   }
   function take(run, i) { run.perks.push(run.offer[i]); run.offer = null; run.step = 'path'; run.id = next(run); return run; }
   function leave(run) { run.over = 'left'; run.step = 'over'; run.offer = null; return run; }

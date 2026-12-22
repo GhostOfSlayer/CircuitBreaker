@@ -7,7 +7,7 @@ const Table = (() => {
   const art = (id, pose = 'calm') => `./assets/lamps/${id}-${pose}.webp?v=${APP_VERSION}`;
   const page = (id) => notes[id] || (notes[id] = { w: 0, l: 0, n: 0, lies: 0, on: 0, hit: 0, a: [0, 0, 0, 0], L: [], T: [] });
   const line = (a) => T(a[Math.random() * a.length | 0]);
-  const foe = () => o.pvp ? { nom: T(TEXT.player, 2 - me), low: T(TEXT.player, 2 - me), acc: T(TEXT.player, 2 - me), name: T(TEXT.player, 2 - me) } : o.net ? { nom: T(TEXT.friend), low: T(TEXT.friend), acc: T(TEXT.friend), name: T(TEXT.friend) } : { ...names(who), name: who.name, f: who.f };
+  const foe = () => o.pvp ? { ...T(TEXT.seat, 2 - me), name: T(TEXT.player, 2 - me) } : o.net ? { ...T(TEXT.mate), name: T(TEXT.friend) } : { ...names(who), name: who.name };
   const solo = () => !o.net && !o.pvp;
   const fxClass = (...c) => { $('lamp').className = c.filter(Boolean).join(' '); };
   // A pause that a tap can cut short. Steps of a duel that is no longer on screen never continue.
@@ -27,7 +27,7 @@ const Table = (() => {
     const t = token;
     if (solo() && !d.rounds && d.phase === 'hide') { ui.say = quote(line(who.meet)); render(); await pause(1500); ui.say = ''; }
     while (d.phase !== 'over') {
-      save(); const a = Duel.actor(d); ui.known = null;
+      save(); const a = Duel.actor(d); ui.known = null; delete d.known; // what a tester showed holds for one lever only
       if (o.pvp && d.phase === 'pull') { ui.say = ''; await handOver(a); }
       if (a === me) await (d.phase === 'hide' ? iHide() : iAnswer()); else await (o.net ? friend() : d.phase === 'hide' ? lampHides() : lampAnswers());
       if (t !== token) return;
@@ -76,6 +76,7 @@ const Table = (() => {
   }
   async function iAnswer() {
     if (o.pvp || !ui.say) { ui.pose = 'calm'; speak(); } // also after a reload
+    if (d.lever.tested) ui.known = d.lever.live;
     for (;;) {
       ui.mode = 'pull'; const l = o.lesson;
       ui.msg = l && d.rounds === 0 ? T(TEXT.l1) : l && d.rounds === 2 ? T(TEXT.l3) : ui.known !== null ? T(ui.known ? TEXT.testLive : TEXT.testDead) : ui.say2 ? T(TEXT.mAsk2, d.rail) : T(TEXT.mAsk, foe(), d.lever.claim, d.rail); render();
@@ -85,15 +86,16 @@ const Table = (() => {
   async function useMine() {
     const id = ui.item; ui.item = ''; if (!Duel.use(d, me, id)) return; Sound.use(); Sound.setHum(d.rail); Feedback.move('aid ' + id);
     if (o.net) o.net.send({ t: 'I', id });
-    if (id === 'TESTER') { if (o.net) { ui.mode = 'wait'; render(); const e = await o.net.next(); if (!await Net.opens(d.lever.c, e)) return broken(); d.lever.live = e.live; } ui.known = d.lever.live; fxClass('glint'); }
+    if (id === 'TESTER') { if (o.net) { ui.mode = 'wait'; render(); const e = await hear(); if (!await Net.opens(d.lever.c, e)) return broken(); d.lever.live = e.live; } ui.known = d.lever.live; d.lever.tested = true; fxClass('glint'); }
     save(); render();
   }
 
   // ---- a friend on the other phone ----
+  const hear = async () => { ui.waits = true; const e = await o.net.next(); ui.waits = false; return e; };
   async function friend() {
     ui.mode = 'wait'; ui.pose = 'calm'; ui.number = ''; if (d.phase === 'hide') ui.say = ''; fxClass(); ui.msg = T(TEXT.mFriend); render();
     for (;;) {
-      const e = await o.net.next();
+      const e = await hear();
       if (e.t === 'I') { if (!Duel.use(d, 1 - me, e.id)) return broken(); if (e.id === 'TESTER') o.net.send({ t: 'T', live: d.lever.live, salt: d.lever.salt }); Sound.use(); Sound.setHum(d.rail); ui.msg = T(TEXT.usedBy, foe(), e.id); render(); }
       else if (e.t === 'H' && d.phase === 'hide') { Duel.hide(d, null, Boolean(e.claim), { look: e.look, c: e.c }); speak(); render(); return pause(900); }
       else if (e.t === 'P' && d.phase === 'pull') { ui.say = quote(T(e.self ? TEXT.sPull : TEXT.sPush)); Sound.speak(); render(); await pause(900); return resolve(Boolean(e.self)); }
@@ -106,7 +108,7 @@ const Table = (() => {
   async function resolve(self) {
     const by = Duel.actor(d);
     if (o.net) {
-      if (by === me) { o.net.send({ t: 'P', self }); if (d.lever.live === null || ui.known === null) { ui.mode = 'wait'; render(); } const e = await o.net.next(); if (!await Net.opens(d.lever.c, e)) return broken(); d.lever.live = e.live; }
+      if (by === me) { o.net.send({ t: 'P', self }); if (d.lever.live === null || ui.known === null) { ui.mode = 'wait'; render(); } const e = await hear(); if (!await Net.opens(d.lever.c, e)) return broken(); d.lever.live = e.live; }
       else o.net.send({ t: 'R', live: d.lever.live, salt: d.lever.salt });
     }
     const was = { rail: d.rail, hp: d.hp.slice(), bag: d.bag.map((b) => b.slice()), fuse: d.fuse.slice() }, lever = d.lever, lied = d.lied, r = Duel.pull(d, self), mine = r.who === me; save();
@@ -170,5 +172,6 @@ const Table = (() => {
   };
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave')) skip(); });
   function close() { token++; skip = decide = null; Sound.setHum(1, false); document.body.classList.remove('hush', 'hit', 'flash'); }
-  return { open, close, art, page, noteLine, notes, message(m) { if (ui && ui.mode === 'wait') { ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
+  return { open, close, art, page, noteLine, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
+      ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();

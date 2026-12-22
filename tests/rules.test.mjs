@@ -46,6 +46,10 @@ test('thousands of duels end, and two phones with one seed agree', () => {
     assert.deepEqual(a, b);
   }
 });
+test('whatever you keep, every reward can be taken, and it is in the bag even when that is full', () => {
+  for (let seed = 0; seed < 300; seed++) { const run = Run.create({ seed }); for (let i = 0; i < 6; i++) { const d = Run.sit(run); d.phase = 'over'; d.winner = 0; Run.settle(run); assert.ok(run.offer.length && run.offer.every(Boolean)); Run.take(run, run.offer[0] === 'BODY' && run.offer.length > 1 ? 1 : 0); } }
+  const run = Run.create(); run.perks = ['LENS', 'FUSED']; run.bag = ['CELL', 'CELL', 'CELL', 'CELL']; assert.deepEqual(Run.sit(run).bag[0], ['TESTER', 'FUSE', 'CELL', 'CELL']);
+});
 test('a night is the same for one seed, never repeats a lamp, and the pot doubles', () => {
   const sweep = (run) => { const ids = []; while (run.step !== 'over') { if (run.step === 'reward') Run.take(run, 0); else { ids.push(run.id); const d = Run.sit(run); d.phase = 'over'; d.winner = 0; Run.settle(run); } run = JSON.parse(JSON.stringify(run)); } return [ids, run]; };
   for (let seed = 0; seed < 300; seed++) { const [ids, r] = sweep(Run.create({ seed })); assert.deepEqual([ids[0], ids[2], ids[4], ids[6]], ['DIM', 'CAGE', 'TWIN', 'ARC']); assert.equal(new Set(ids).size, 7); assert.deepEqual([r.over, Run.score(r)], ['won', 12800]); assert.deepEqual(sweep(Run.create({ seed }))[0], ids); ids.forEach((id) => assert.ok(rivalById(id))); }

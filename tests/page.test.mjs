@@ -26,6 +26,20 @@ test('closing the game loses nothing', async () => {
   const p = await g.open({ ls: learned }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); const was = await p.evaluate(() => JSON.stringify(Table.duel)); await p.reload(); await p.click('[data-do=cont]'); await p.waitForSelector('#acts [data-do=me]'); assert.equal(await p.evaluate(() => JSON.stringify(Table.duel)), was); clean(p);
   await p.goBack(); assert.ok(await p.isVisible('#home'));
 });
+test('a night frozen by 19.0.0 goes on, and the home screen tells the true pot', async () => {
+  const run = { v: 3, seed: 1, day: '', hard: 1, at: 6, perks: ['LENS', 'POCKET', 'FUSED', 'SPARE', 'OVERLOAD'], beat: ['DIM', 'FLICK', 'CAGE', 'AMPER', 'TWIN', 'GLINT'], bag: [], left: 9, step: 'reward', id: 'GLINT', duel: null, offer: ['BODY', null], over: '' };
+  const p = await g.open({ ls: { ...learned, 'panel-night': JSON.stringify(run) } }); assert.match(await p.innerText('[data-do=cont]'), /6\.400/); await p.click('[data-do=cont]'); await p.click('[data-do=take]'); assert.match(await p.innerText('.face'), /ARC/); clean(p);
+});
+test('a lamp forgets what its tester showed when the lever is hidden again', async () => {
+  const p = await g.open({ ls: { ...learned, 'panel-notes': '{"DIM":{"w":1,"l":0,"n":0,"lies":0,"on":0,"hit":0,"a":[0,0,0,0],"L":[],"T":[]}}' } }); await p.evaluate(() => { window.stale = window.tests = 0; const f = Duel.rivalPulls, a = Duel.rivalAid; Duel.rivalPulls = (d, w) => { if (d.known !== undefined) { tests++; if (d.known !== d.lever.live) stale++; } return f(d, w); }; Duel.rivalAid = (d, w) => { if (d.phase === 'pull' && !d.bag[1].includes('TESTER') && d.known === undefined && tests < 3) d.bag[1] = ['TESTER']; d.rail = Math.max(2, d.rail); d.hp = [50, 50]; d.max = [50, 50]; return tests < 3 ? a(d, { ...w, wit: 1 }) : ''; }; });
+  await p.click('[data-do=list]'); await p.click('#box [data-v="0"]'); for (let i = 0; i < 4000 && await p.evaluate(() => Table.duel.rounds < 14); i++) { await tap(p); await p.waitForTimeout(4); } assert.deepEqual(await p.evaluate(() => [tests >= 3, stale]), [true, 0]); clean(p);
+});
+test('a first night left halfway goes on, a tester is not forgotten, and a question cannot be pushed away', async () => {
+  const p = await g.open(); await p.click('[data-do=night]'); await p.waitForSelector('#acts [data-do=you]'); await p.evaluate(() => { Table.duel.bag[0].push('TESTER'); Table.duel.rounds = 3; }); await p.click('#acts [data-do=you]', { trial: true }); await p.evaluate(() => document.querySelector('#acts [data-do=you]').click());
+  await p.click('#leave'); await p.click('[data-do=cont]'); for (let i = 0; i < 4000 && !await p.evaluate(() => Table.mode === 'pull' && document.querySelector('#bag [data-item=TESTER]')); i++) { await p.evaluate(() => { const b = Table.mode === 'pull' ? document.querySelector('#acts [data-do=me]') : document.querySelector('#acts button'); if (b) b.click(); Table.duel.hp = [3, 3]; }); await p.waitForTimeout(4); }
+  await p.click('#bag [data-item=TESTER]'); await p.click('#acts [data-do=use]'); await p.waitForFunction(() => /Το κατσαβίδι/.test($('msg').textContent)); await p.reload(); await p.click('[data-do=cont]'); await p.waitForFunction(() => /Το κατσαβίδι/.test($('msg').textContent)); await p.click('#leave');
+  await p.click('[data-do=pvp]'); await p.click('[data-do=live]'); await p.click('[data-do=say1]'); await p.waitForSelector('#box[open] [data-go]'); for (let i = 0; i < 4; i++) await p.keyboard.press('Escape'); await p.waitForTimeout(50); assert.ok(await p.isVisible('#box [data-go]')); clean(p);
+});
 test('two phones with one link play a duel and a rematch over a relay that loses messages', async () => {
   const r = await relay(0.25), a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u, 'ws://localhost:9/mqtt']; }, r.url); await aim(a);
   await a.evaluate(() => { const i = window.setInterval; window.setInterval = (f, ms) => i(f, ms / 40); }); await a.click('[data-do=online]'); await a.click('#box [data-v=VERA]'); const link = await a.innerText('.link'); assert.match(link, /#r=[0-9a-f]{20}$/);
@@ -37,6 +51,8 @@ test('two phones with one link play a duel and a rematch over a relay that loses
       const state = (p) => p.evaluate(() => { const { hp, rail, bag, winner, rounds, seed } = Table.duel; return { hp, rail, bag, winner, rounds, seed }; }); assert.deepEqual(await state(a), await state(b)); assert.match(await b.getAttribute('#face', 'src'), /VERA/); assert.match(await a.getAttribute('#face', 'src'), /NIXIE/);
       if (!round) await Promise.all([a.click('#box [data-do=more]'), b.click('#box [data-do=more]')]);
     }
+    // the 4-second beat must not write over a result
+    await b.evaluate(() => { $('msg').textContent = 'result'; Table.message('late'); }); assert.equal(await b.evaluate(() => $('msg').textContent), 'result');
     assert.ok(r.seen.length > 10 && r.seen.every((m) => !/claim|live|salt|VERA/.test(m)), 'the relay sees only scrambled bytes'); clean(a); clean(b);
   } finally { r.close(); }
 });

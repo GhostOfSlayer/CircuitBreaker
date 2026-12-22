@@ -16,7 +16,9 @@ const App = (() => {
   function goHome(pop = true) { Table.close(); Net.close(); closeBox(); run = null; playing = ''; if (pop && history.state && history.state.in) { screen = 'home'; history.back(); } home(); }
   function box(html, go, more = {}, closable = false) { const b = $('box'); handlers = { go, ...more, closable }; b.innerHTML = html; if (!b.open) b.showModal(); b.scrollTop = 0; const f = b.querySelector('.main') || b.querySelector('button'); if (f) f.focus(); }
   function closeBox() { handlers = null; if ($('box').open) $('box').close(); }
-  $('box').addEventListener('cancel', (e) => { e.preventDefault(); if (handlers && handlers.closable) closeBox(); });
+  $('box').addEventListener('cancel', (e) => { e.preventDefault(); if (handlers && handlers.closable) { if (handlers.back) handlers.back(); else closeBox(); } });
+  // A second press of Esc or of the phone's back button closes a dialog without asking: one that must be answered comes back.
+  $('box').addEventListener('close', () => { if (!handlers || $('box').open) return; if (!handlers.closable) $('box').showModal(); else if (handlers.back) handlers.back(); else handlers = null; });
   $('box').onclick = (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled || !handlers) return; const h = handlers, k = b.dataset; Sound.start(); Sound.tick();
     if ('go' in k) { closeBox(); h.go(); } else if (k.do === 'close') closeBox(); else if (h[k.do]) h[k.do](k.v, b);
@@ -26,7 +28,7 @@ const App = (() => {
   function home() {
     show('home'); document.title = `CIRCUIT BREAKER v${APP_VERSION}`; const r = saved('night'), log = dayLog(), top = best();
     $('home').innerHTML = `<div class="hero" aria-hidden="true"><img class="l" src="${Table.art('VERA')}" alt=""><img class="r" src="${Table.art('AMPER')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
-      <nav>${!learned() ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.pot(r.at))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
+      <nav>${!learned() && !r ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.score(r))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
       <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, log.score === null ? T(TEXT.dailySub) : T(TEXT.dailyDone, log.score))}${btn('list', TEXT.list, T(TEXT.listSub))}</div></nav>
       ${top.pot ? `<p class="best">${T(TEXT.best, num(top.pot))}</p>` : ''}<div class="foot">${[['how', TEXT.how], ['sound', Sound.on ? TEXT.soundOn : TEXT.soundOff], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
   }
@@ -64,7 +66,7 @@ const App = (() => {
     if (run.step === 'reward') {
       const w = names(rivalById(run.beat.at(-1)));
       $('path').innerHTML = `${bar}<h2>${T(TEXT.beatT, w)}</h2>${trail()}${run.day ? `<p>${T(TEXT.pick)}</p>` : `<div class="pot"><small>${T(TEXT.potNow)}</small><b>${now}</b></div>`}
-        ${run.day ? '' : `<h3>${T(TEXT.stay)}</h3>`}<div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.pot(run.at + 1) * (run.hard ? 2 : 1) * (run.at + 1 === n ? 2 : 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
+        ${run.day ? '' : `<h3>${T(TEXT.stay)}</h3>`}<div class="cards">${run.offer.filter(Boolean).map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.pot(run.at + 1) * (run.hard ? 2 : 1) * (run.at + 1 === n ? 2 : 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
       return;
     }
     const w = Run.rival(run), note = Table.noteLine(w);
