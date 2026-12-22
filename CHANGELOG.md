@@ -1,3 +1,14 @@
+# CHANGELOG — CIRCUIT BREAKER v17.17.3 (Bigger Settings buttons)
+
+## Settings
+- Every button and slider in Settings is now at least 44px to tap (buttons were about 36px, sliders 16px).
+- Same for the Backup, Delete and Install windows opened from Settings.
+
+## Compatibility
+- Saves unchanged. Cache `circuit-breaker-v17-17-3`; assets `?v=17.17.3`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.17.2 (Install dialog pictures)
 
 ## Install
