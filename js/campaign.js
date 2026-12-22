@@ -107,7 +107,20 @@ function genCampaignMap(seed) {
       if (FIGHT_TYPES.includes(n.type)) Object.assign(n, campaignFight(n.floor, n.type, rng));
     }
   }
+  varyOpeningRivals(floors, seed);
   return floors;
+}
+
+// The first two floors mix three gentle rivals instead of VEX-9 CAUTIOUS everywhere. Same HP
+// and stage. It has its own random stream, so the rest of a seed's map is unchanged.
+const OPENING_RIVALS = ['VEX_CAUTIOUS', 'VEX_GAMBLER', 'MIRA'];
+function varyOpeningRivals(floors, seed) {
+  const rng = makeRng(hashSeed(`cb-openers:${seed}`));
+  for (const fl of floors.slice(0, 2)) {
+    const order = OPENING_RIVALS.slice();
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    fl.filter((n) => n.type === 'DUEL').forEach((n, i) => { n.oppId = order[i % order.length]; });
+  }
 }
 
 // Small text events. Each option's apply(run, rng) changes the run and returns
@@ -333,7 +346,7 @@ const Campaign = {
       text: `${artFaceHTML(artKey(b.id), '', 'boss-art')}<b>${escapeHtml(t(b.rule))}</b> — ${escapeHtml(t(b.desc))}<br><br>${t('{0} HP · You: HP {1}/{2} · tray {3}/{4}.', b.hp, r.hp, r.maxHp, r.items.length, CAMPAIGN_TRAY)}`,
       options: [
         { label: 'SIT DOWN', sub: 'Start the boss duel', kind: 'rose', fn: () => { closeModal('choiceModal'); this.startFight(n); } },
-        { label: 'NOT YET', kind: 'cyan', fn: () => closeModal('choiceModal') }
+        { label: 'NOT YET', kind: 'cyan', dismiss: true, fn: () => closeModal('choiceModal') }
       ]
     });
   },
@@ -477,7 +490,7 @@ const Campaign = {
     });
   },
   showResult(title, msg) {
-    showChoice({ title, text: msg, options: [{ label: 'CONTINUE', kind: 'cyan', fn: () => closeModal('choiceModal') }] });
+    showChoice({ title, text: msg, options: [{ label: 'CONTINUE', kind: 'cyan', dismiss: true, fn: () => closeModal('choiceModal') }] });
   },
 
   renderMap() {
@@ -526,6 +539,7 @@ const Campaign = {
       const cls = `map-node t-${n.type.toLowerCase()}${boss ? ' boss-' + boss.id.toLowerCase() : ''}${sub ? ' has-sub' : ''} ${state}${n.id === r.at ? ' here' : ''}`;
       return `<button type="button" class="${cls}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(title)}">${face}<span class="mn-lbl">${boss || fight ? who : tt(who)}</span>${sub}</button>`;
     }).join('');
+    const hadFocus = $('mapBoard').contains(document.activeElement);
     $('mapBoard').classList.toggle('still', Boolean(prefs.reducedMotion));
     $('mapBoard').innerHTML = `<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodesHtml}`;
     $('mapBoard').querySelectorAll('.map-node.open').forEach((b) => b.addEventListener('click', () => this.enter(b.dataset.node)));
@@ -534,12 +548,17 @@ const Campaign = {
     preloadArt([boss.id, ...this.available().filter((x) => FIGHT_TYPES.includes(x.type)).map((x) => x.oppId)]);
     $('mapHint').textContent = r.pending ? t('Your last duel was interrupted. Tap it to sit back down.') : `${t('Boss')}: ${boss.name} · ${t(boss.short)}`;
     const first = $('mapBoard').querySelector('.map-node.open');
+    if (hadFocus && first && !isOverlayBlocking()) first.focus({ preventScroll: true });
     if (first && first.scrollIntoView) { try { first.scrollIntoView({ block: 'center' }); } catch {} }
   }
 };
 
 // Generic choice dialog used by rewards, shops, rests and events.
+// Escape runs the option marked `dismiss`. Choices without one (rewards, shop, events, rest)
+// ignore it, so a key press can never throw a reward away.
+let choiceDismiss = null;
 function showChoice({ title, text, options }) {
+  choiceDismiss = (options.find((o) => o.dismiss) || {}).fn || null;
   $('choiceTitle').textContent = title;
   $('choiceText').innerHTML = text;
   const box = $('choiceOpts');
@@ -567,12 +586,12 @@ $('btnMapMenu').addEventListener('click', () => {
     title: 'CAMPAIGN',
     text: `Seed ${Campaign.run ? Campaign.run.seed.toString(16).toUpperCase() : '—'}. Your run is saved after every node.`,
     options: [
-      { label: 'BACK TO MAP', kind: 'cyan', fn: () => closeModal('choiceModal') },
+      { label: 'BACK TO MAP', kind: 'cyan', dismiss: true, fn: () => closeModal('choiceModal') },
       { label: 'EXIT TO MENU', sub: 'The run stays saved', fn: () => goHome() },
       { label: 'ABANDON RUN', sub: 'Ends the run · banks half the run credits', kind: 'rose', fn: () => {
         showChoice({ title: 'ABANDON RUN?', text: 'This ends the run for good.', options: [
           { label: 'YES, ABANDON', kind: 'rose', fn: () => Campaign.abandon() },
-          { label: 'KEEP PLAYING', kind: 'cyan', fn: () => closeModal('choiceModal') }
+          { label: 'KEEP PLAYING', kind: 'cyan', dismiss: true, fn: () => closeModal('choiceModal') }
         ] });
       } }
     ]
