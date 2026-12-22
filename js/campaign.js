@@ -16,6 +16,9 @@ const CAMPAIGN_DUEL_CR = 30;
 const CAMPAIGN_ELITE_CR = 60;
 const CAMPAIGN_SKIP_CR = 15;
 
+// Text for players, in the current language (the local `t` in some functions below is a node type).
+const tt = (en, ...vars) => t(en, ...vars);
+
 const NODE_TYPES = {
   DUEL:  { icon: '⚔', label: 'DUEL',  desc: 'A rival at the table. Win for credits and a component.' },
   ELITE: { icon: '☠', label: 'ELITE', desc: 'A tougher rival on a harsh stage. Double credits.' },
@@ -115,7 +118,7 @@ const CAMPAIGN_EVENTS = [
     text: 'A hunched dealer offers a FUSE and a SURGE, wired together. The price is your own charge.',
     options: [
       { label: 'PAY 1 HP', sub: 'Lose 1 HP · gain FUSE + SURGE', ok: (r) => r.hp > 1,
-        apply: (r) => { r.hp -= 1; const got = campaignAddItems(r, ['FUSE', 'SURGE']); return `It stings. You pocket ${got || 'nothing (tray full)'}.`; } },
+        apply: (r) => { r.hp -= 1; const got = campaignAddItems(r, ['FUSE', 'SURGE']); return t('It stings. You pocket {0}.', got || t('nothing (tray full)')); } },
       { label: 'WALK AWAY', sub: 'Nothing happens', apply: () => 'You leave the dealer muttering in the rain.' }
     ]
   },
@@ -125,7 +128,7 @@ const CAMPAIGN_EVENTS = [
     options: [
       { label: 'REACH IN', sub: '60%: a random item · 40%: JOLT (-1 HP)',
         apply: (r, rng) => {
-          if (rng() < 0.6) { const it = ITEMS[Math.floor(rng() * ITEMS.length)]; const got = campaignAddItems(r, [it]); return got ? `You pull out a ${got}.` : 'An item, but your tray is full.'; }
+          if (rng() < 0.6) { const it = ITEMS[Math.floor(rng() * ITEMS.length)]; const got = campaignAddItems(r, [it]); return got ? t('You pull out a {0}.', got) : 'An item, but your tray is full.'; }
           r.hp = Math.max(1, r.hp - 1); return 'JOLT! The locker bites back (-1 HP).';
         } },
       { label: 'LEAVE IT', sub: 'Nothing happens', apply: () => 'Some doors are better left shut.' }
@@ -154,7 +157,7 @@ const CAMPAIGN_EVENTS = [
     text: 'A tuner offers to reinforce your chassis. It hurts now, but you will hold more charge.',
     options: [
       { label: 'REINFORCE', sub: '+1 max HP · take 1 damage now', ok: (r) => r.hp > 1 && r.maxHp < CAMPAIGN_MAX_HP_CAP,
-        apply: (r) => { r.maxHp += 1; r.hp -= 1; return `Max HP is now ${r.maxHp}.`; } },
+        apply: (r) => { r.maxHp += 1; r.hp -= 1; return t('Max HP is now {0}.', r.maxHp); } },
       { label: 'DECLINE', sub: 'Nothing happens', apply: () => 'You keep your chassis as it is.' }
     ]
   },
@@ -163,7 +166,7 @@ const CAMPAIGN_EVENTS = [
     text: 'A tinkerer with soldering burns offers to rewire one of your tools. "Fifty credits. No refunds."',
     options: [
       { label: 'PAY 50 CR', sub: 'Gain a random MOD', ok: (r) => r.cr >= 50 && campaignModOffers(r, ITEMS, 1, () => 0).length > 0,
-        apply: (r, rng) => { const [m] = campaignModOffers(r, ITEMS, 1, rng); r.cr -= 50; (r.mods = r.mods || []).push(m); return `Installed ${MODS[m].name}: ${MODS[m].desc}`; } },
+        apply: (r, rng) => { const [m] = campaignModOffers(r, ITEMS, 1, rng); r.cr -= 50; (r.mods = r.mods || []).push(m); return t('Installed {0}: {1}', MODS[m].name, t(MODS[m].desc)); } },
       { label: 'NO THANKS', sub: 'Nothing happens', apply: () => 'The tinkerer shrugs and goes back to work.' }
     ]
   },
@@ -257,7 +260,7 @@ const Campaign = {
     stats.run = {
       v: CAMPAIGN_VER, seed: s, map: genCampaignMap(s), at: null, visited: [], pending: null,
       hp: CAMPAIGN_START_HP, maxHp: CAMPAIGN_START_HP, items, mods: [], cr: 0, seen: [], events: [], shop: null,
-      tally: { rounds: 0, hits: 0, ejected: 0, bluffs: 0, turningPoint: 'Steady exchange — no climax logged.', tpPriority: 0 }
+      tally: { rounds: 0, hits: 0, ejected: 0, bluffs: 0, turningPoint: TP_DEFAULT, tpPriority: 0 }
     };
     matchLog.length = 0;
     this.save();
@@ -327,7 +330,7 @@ const Campaign = {
     const r = this.run;
     showChoice({
       title: `BOSS · ${b.name}`,
-      text: `${artFaceHTML(artKey(b.id), '', 'boss-art')}<b>${b.rule}</b> — ${escapeHtml(b.desc)}<br><br>${b.hp} HP · You: HP ${r.hp}/${r.maxHp} · tray ${r.items.length}/${CAMPAIGN_TRAY}.`,
+      text: `${artFaceHTML(artKey(b.id), '', 'boss-art')}<b>${escapeHtml(t(b.rule))}</b> — ${escapeHtml(t(b.desc))}<br><br>${t('{0} HP · You: HP {1}/{2} · tray {3}/{4}.', b.hp, r.hp, r.maxHp, r.items.length, CAMPAIGN_TRAY)}`,
       options: [
         { label: 'SIT DOWN', sub: 'Start the boss duel', kind: 'rose', fn: () => { closeModal('choiceModal'); this.startFight(n); } },
         { label: 'NOT YET', kind: 'cyan', fn: () => closeModal('choiceModal') }
@@ -389,13 +392,13 @@ const Campaign = {
     const done = () => { if (n.type === 'ELITE') { this.offerMod(n); return; } closeModal('choiceModal'); this.renderMap(); };
     showChoice({
       title: n.type === 'ELITE' ? 'ELITE DOWN' : 'RIVAL DOWN',
-      text: `${lastWord ? `<i>${escapeHtml(lastWord)}</i><br>` : ''}+${gain} CR · +1 HP. Take one component for your tray${full ? ' (tray full: take the credits)' : ''}.${n.type === 'ELITE' ? ' A MOD comes next.' : ''}`,
+      text: `${lastWord ? `<i>${escapeHtml(lastWord)}</i><br>` : ''}${t('+{0} CR · +1 HP. Take one component for your tray', gain)}${full ? ' ' + t('(tray full: take the credits)') : ''}.${n.type === 'ELITE' ? ' ' + t('A MOD comes next.') : ''}`,
       options: [
         ...this.rewardChoices(n).map((k) => ({
           label: ITEM_LBL[k], sub: ITEM_DESC[k], icon: itemSVG(k), disabled: full,
           fn: () => { campaignAddItems(r, [k]); this.save(); done(); }
         })),
-        { label: `SKIP · +${CAMPAIGN_SKIP_CR} CR`, sub: 'Take credits instead', fn: () => { r.cr += CAMPAIGN_SKIP_CR; this.save(); done(); } }
+        { label: t('SKIP · +{0} CR', CAMPAIGN_SKIP_CR), sub: 'Take credits instead', fn: () => { r.cr += CAMPAIGN_SKIP_CR; this.save(); done(); } }
       ]
     });
   },
@@ -421,15 +424,15 @@ const Campaign = {
     const [mod] = campaignModOffers(r, campaignPool(n.floor), 1, this.rng(`shop-mod:${n.id}`));
     if (mod || bought.includes('mod')) {
       const m = mod ? MODS[mod] : null;
-      opts.push({ label: m ? `MOD ${m.name} · ${SHOP_MOD_COST} CR` : 'MOD · SOLD', sub: bought.includes('mod') || !m ? 'SOLD' : m.desc, icon: m ? itemSVG(m.pairs) : '',
+      opts.push({ label: m ? `MOD ${m.name} · ${SHOP_MOD_COST} CR` : t('MOD · SOLD'), sub: bought.includes('mod') || !m ? 'SOLD' : m.desc, icon: m ? itemSVG(m.pairs) : '',
         disabled: bought.includes('mod') || !m || r.cr < SHOP_MOD_COST, fn: () => buy('mod', SHOP_MOD_COST, () => { r.mods.push(mod); }) });
     }
-    opts.push({ label: `REPAIR · ${SHOP_REPAIR_COST} CR`, sub: bought.includes('repair') ? 'SOLD' : '+1 HP',
+    opts.push({ label: t('REPAIR · {0} CR', SHOP_REPAIR_COST), sub: bought.includes('repair') ? 'SOLD' : '+1 HP',
       disabled: bought.includes('repair') || r.hp >= r.maxHp || r.cr < SHOP_REPAIR_COST, fn: () => buy('repair', SHOP_REPAIR_COST, () => { r.hp = Math.min(r.maxHp, r.hp + 1); }) });
-    opts.push({ label: `REINFORCE · ${SHOP_REINFORCE_COST} CR`, sub: bought.includes('reinforce') ? 'SOLD' : '+1 max HP and +1 HP',
+    opts.push({ label: t('REINFORCE · {0} CR', SHOP_REINFORCE_COST), sub: bought.includes('reinforce') ? 'SOLD' : '+1 max HP and +1 HP',
       disabled: bought.includes('reinforce') || r.maxHp >= CAMPAIGN_MAX_HP_CAP || r.cr < SHOP_REINFORCE_COST, fn: () => buy('reinforce', SHOP_REINFORCE_COST, () => { r.maxHp += 1; r.hp += 1; }) });
     opts.push({ label: 'LEAVE SHOP', kind: 'cyan', fn: () => { closeModal('choiceModal'); this.complete(n.id); this.renderMap(); } });
-    showChoice({ title: 'BLACK MARKET', text: `You have <b>${r.cr} CR</b> · HP ${r.hp}/${r.maxHp} · tray ${r.items.length}/${CAMPAIGN_TRAY}. Credits you spend are not banked at the end.`, options: opts });
+    showChoice({ title: 'BLACK MARKET', text: t('You have <b>{0} CR</b> · HP {1}/{2} · tray {3}/{4}. Credits you spend are not banked at the end.', r.cr, r.hp, r.maxHp, r.items.length, CAMPAIGN_TRAY), options: opts });
   },
 
   openRest(n) {
@@ -437,10 +440,10 @@ const Campaign = {
     const finish = (msg) => { this.complete(n.id); this.renderMap(); this.showResult('SAFEHOUSE', msg); };
     showChoice({
       title: 'SAFEHOUSE',
-      text: `A quiet room above the dock. HP ${r.hp}/${r.maxHp}.`,
+      text: t('A quiet room above the dock. HP {0}/{1}.', r.hp, r.maxHp),
       options: [
-        { label: 'PATCH UP', sub: '+2 HP', disabled: r.hp >= r.maxHp, fn: () => { r.hp = Math.min(r.maxHp, r.hp + 2); finish(`HP ${r.hp}/${r.maxHp}.`); } },
-        { label: 'REINFORCE', sub: '+1 max HP (no heal)', disabled: r.maxHp >= CAMPAIGN_MAX_HP_CAP, fn: () => { r.maxHp += 1; finish(`Max HP is now ${r.maxHp}.`); } },
+        { label: 'PATCH UP', sub: '+2 HP', disabled: r.hp >= r.maxHp, fn: () => { r.hp = Math.min(r.maxHp, r.hp + 2); finish(t('HP {0}/{1}.', r.hp, r.maxHp)); } },
+        { label: 'REINFORCE', sub: '+1 max HP (no heal)', disabled: r.maxHp >= CAMPAIGN_MAX_HP_CAP, fn: () => { r.maxHp += 1; finish(t('Max HP is now {0}.', r.maxHp)); } },
         { label: 'MOVE ON', sub: 'Skip the rest', kind: 'cyan', fn: () => finish('You push on.') }
       ]
     });
@@ -493,7 +496,7 @@ const Campaign = {
       : '<span class="map-mods-empty">MODS: none yet · win an ELITE or visit a SHOP</span>';
     $('mapMods').querySelectorAll('.map-mod').forEach((b) => b.addEventListener('click', () => {
       const m = MODS[b.dataset.mod];
-      this.showResult(`MOD · ${m.name}`, `${escapeHtml(m.desc)}<br><br>Upgrades <b>${ITEM_LBL[m.pairs]}</b>: ${escapeHtml(ITEM_DESC[m.pairs])}`);
+      this.showResult(`MOD · ${m.name}`, `${escapeHtml(t(m.desc))}<br><br>${t('Upgrades <b>{0}</b>: {1}', ITEM_LBL[m.pairs], escapeHtml(t(ITEM_DESC[m.pairs])))}`);
     }));
     const avail = new Set(this.available().map((n) => n.id));
     const pathEdges = new Set(r.visited.slice(1).map((id, i) => `${r.visited[i]}>${id}`));
@@ -515,13 +518,13 @@ const Campaign = {
       const rival = fight ? campaignRivalLabel(n.oppId) : null;
       const who = boss ? boss.name : (rival ? rival.name : t.label);
       const whoFull = rival && rival.sub ? `${rival.name} ${rival.sub}` : who;
-      const aria = `${t.label}${fight ? ' vs ' + whoFull : ''}, floor ${n.floor + 1}${state === 'open' ? ', available' : (state === 'done' ? ', cleared' : '')}`;
-      const title = boss ? boss.short : (fight ? `${whoFull} · ${t.desc}` : t.desc);
+      const aria = `${tt(t.label)}${fight ? ' ' + tt('vs') + ' ' + whoFull : ''}, ${tt('floor')} ${n.floor + 1}${state === 'open' ? ', ' + tt('available') : (state === 'done' ? ', ' + tt('cleared') : '')}`;
+      const title = boss ? tt(boss.short) : (fight ? `${whoFull} · ${tt(t.desc)}` : tt(t.desc));
       const ico = `<span class="mn-ico">${t.icon}</span>`;
       const face = boss ? artFaceHTML(campaignBossMapArt(boss.id), ico, 'mn-art') : ico;
       const sub = rival && rival.sub ? `<small class="mn-sub" style="color:${rival.accent}">${rival.sub}</small>` : '';
       const cls = `map-node t-${n.type.toLowerCase()}${boss ? ' boss-' + boss.id.toLowerCase() : ''}${sub ? ' has-sub' : ''} ${state}${n.id === r.at ? ' here' : ''}`;
-      return `<button type="button" class="${cls}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(title)}">${face}<span class="mn-lbl">${who}</span>${sub}</button>`;
+      return `<button type="button" class="${cls}" data-node="${n.id}" style="left:${X(n)}%;top:${Y(n)}%" ${state === 'open' ? '' : 'disabled'} aria-label="${aria}" title="${escapeHtml(title)}">${face}<span class="mn-lbl">${boss || fight ? who : tt(who)}</span>${sub}</button>`;
     }).join('');
     $('mapBoard').classList.toggle('still', Boolean(prefs.reducedMotion));
     $('mapBoard').innerHTML = `<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>${nodesHtml}`;
@@ -529,7 +532,7 @@ const Campaign = {
     const boss = campaignBossOf(r.map[CAMPAIGN_FLOORS - 1][0]);
     // The boss, and whoever sits at the nodes you can pick next.
     preloadArt([boss.id, ...this.available().filter((x) => FIGHT_TYPES.includes(x.type)).map((x) => x.oppId)]);
-    $('mapHint').textContent = r.pending ? 'Your last duel was interrupted. Tap it to sit back down.' : `Boss: ${boss.name} · ${boss.short}`;
+    $('mapHint').textContent = r.pending ? t('Your last duel was interrupted. Tap it to sit back down.') : `${t('Boss')}: ${boss.name} · ${t(boss.short)}`;
     const first = $('mapBoard').querySelector('.map-node.open');
     if (first && first.scrollIntoView) { try { first.scrollIntoView({ block: 'center' }); } catch {} }
   }

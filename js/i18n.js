@@ -37,7 +37,21 @@ const Lang = {
     if (this.code !== 'el') return en;
     const hit = EL_TEXT[en];
     if (hit !== undefined) return hit;
-    for (const [re, to] of EL_PATTERNS) if (re.test(en)) return en.replace(re, to);
+    // A pattern's replacement is a string ($1...) or a function (match, ...groups) that may call Lang.pick
+    // for the pieces; a function that returns nothing means "not mine, try the next one".
+    for (const [re, to] of EL_PATTERNS) {
+      const m = re.exec(en);
+      if (!m) continue;
+      const out = typeof to === 'function' ? to(...m) : en.replace(re, to);
+      if (typeof out === 'string' && out !== en) return out;
+    }
+    // Pieces joined with " · " are translated one by one ("SEC 2/9 · +1 HP", "BLANK — TURN PASSED · FREQ scrambled!").
+    for (const sep of [' · ', ' — ']) {
+      if (!en.includes(sep)) continue;
+      const parts = en.split(sep);
+      const out = parts.map((p) => this.pick(p));
+      if (out.some((p, i) => p !== parts[i])) return out.join(sep);
+    }
     return en;
   },
   line(en) {

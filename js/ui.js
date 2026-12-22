@@ -123,7 +123,7 @@ function render() {
   const lowHpEl = $('lowHpFx');
   const showLowHp = Boolean(phase !== 'HOME' && phase !== 'GAMEOVER' && me.hp === 1 && !(G.is2P && (phase === 'CURTAIN' || hide1v1Hand)));
   if (lowHpEl) { lowHpEl.classList.toggle('on', showLowHp); lowHpEl.classList.toggle('still', showLowHp && prefs.reducedMotion); }
-  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t('SHOOT {0}', seatThem);
+  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t(`SHOOT ${seatThem}`);
   $('subOpp').textContent = joltNext ? `BLANK = JOLT YOU ⚡` : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'LIVE = 1 DMG');
   $('subSelf').textContent = joltNext ? 'BLANK = JOLT + KEEP ⚡' : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'BLANK = KEEP TURN');
   Tutorial.sync();
@@ -230,6 +230,7 @@ function syncPrefs() {
   $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
   $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
   $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
+  document.documentElement.classList.toggle('reduced-motion', Boolean(prefs.reducedMotion)); // lets the stylesheet stop its pulses too
   $('btnHand').textContent = prefs.hand === 'R' ? 'Right-Handed' : 'Left-Handed';
   $('triggerRow').classList.toggle('left', prefs.hand === 'L');
   $('btnModeToggle').textContent = prefs.trigger === 'hold' ? 'HOLD' : 'TAP';
@@ -373,7 +374,7 @@ $('btnShareDaily').addEventListener('click', () => shareText(dailyShareText(), $
 $('btnShareRec').addEventListener('click', () => shareText(resultShareText(), $('btnShareRec'), 'SHARE RESULT'));
 
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? turningPointText(G.turningPoint, G.mode === 'CAMPAIGN') : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

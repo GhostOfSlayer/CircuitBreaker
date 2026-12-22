@@ -1,3 +1,29 @@
+# CHANGELOG — CIRCUIT BREAKER v17.12.0 (Greek, finished)
+
+## Greek is now complete
+- With Greek on, everything a player reads is Greek: the RIVALS dossier (roles, bios, play styles, tells) and every rival line (meeting, rematch, aim, calls, hits, end of duel), LORE logs and their unlock hints, Campaign events and their outcomes, Black Market, Safehouse, rewards, MOD Bay, MOD texts, boss intros and rules, the map (node names, tooltips, hints), the match log, toasts and banners, the victory and defeat receipt (stat labels, rank line, rival quote, share text) and the tutorial leftovers.
+- Names stay as names, on purpose: items (SCAN, SURGE...), rivals (VEX-9, MIRA-0, KNOX, ECHO, WARDEN, MIMIC, OVERSEER and their tags), MOD names and rule words (HOT RAIL, LIVE, BLANK).
+- Rival names read right in Greek sentences (article and case: «Ο KNOX», «ΣΤΗ MIRA-0», «του VEX-9»). The player is «ΕΣΥ» in the log, not «P1».
+- New file `js/lang-el-story.js` holds the story and Campaign Greek. Patterns can now be functions, and a text made of pieces joined with « · » or « — » is translated piece by piece. A missing text still falls back to English.
+- Greek fits on a 375px phone: shorter item labels («Βγάλε», «Αλλαγή», «2x ζημ.») and hint line, and the rival's line under its name may use three lines.
+
+## Receipt: turning point
+- The turning point is stored as data (round, turn, rival, what happened), so it reads right in either language and no longer shows «P1» or a rival that was not in the duel. It says «You» for you and the rival's name for the rival, and a Campaign receipt adds who the duel was against, for example «Round 2, turn 3 vs VEX-9: You filled the ARC RAIL and took the jolt.»
+- Cause of the old mix-up: the Campaign carries the best moment of the whole run, so a moment from an earlier duel was shown next to the boss. Saves from before keep working (the old English line is converted when shown).
+
+## Small fixes
+- RIVALS, LORE, SETTINGS and FEEDBACK on the home screen are 46px tall (were 35px), with room for the longer Greek words.
+- The FEEDBACK privacy note lists every field that is sent: app version, rough device type, window size, browser language, installed app or browser, current screen and game mode, recent error messages (English and Greek).
+- Settings → Reduced Motion now also stops the page's own pulses (PLAY button, map nodes, rail chip, tutorial focus) and puts a `reduced-motion` class on `<html>`; before only the device setting did.
+
+## Tests
+- New `tests/lang-coverage.test.mjs`: every text in the game data and every text written in the code has a Greek text; a bot plays a whole Campaign (all events and outcomes, shop, rest, rewards, MODs, three bosses, a duel against each rival, the receipt) in Greek and fails on any English sentence; the dictionaries are sound; tap targets are 44px+ on 375px in both languages; Greek labels are not cut off; the privacy note names every sent field. New `tests/settings-motion.test.mjs`.
+
+## Compatibility
+- Saves unchanged (schema 14.3). A saved Campaign run with an old turning-point line still works. Cache `circuit-breaker-v17-12-0`; assets `?v=17.12.0`. New file `js/lang-el-story.js`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v17.11.0 (Settings, save backup and Greek)
 
 ## Settings
