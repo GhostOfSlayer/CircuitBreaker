@@ -355,3 +355,18 @@ test('a broken saved run is dropped without touching the rest of the save', asyn
   assert.equal(r.bank, 77);
   assert.equal(r.pill, 'START');
 });
+
+test('the first two floors mix three gentle rivals', async () => {
+  const floors = await game((T) => {
+    const out = [];
+    for (let seed = 1; seed <= 40; seed++) {
+      const map = T.cb.genCampaignMap(seed);
+      out.push(map.slice(0, 2).map((fl) => fl.filter((n) => n.type === 'DUEL').map((n) => `${n.oppId}/${n.stage}/${n.hp}`)));
+    }
+    return out;
+  });
+  for (const [first, second] of floors) {
+    assert.equal(new Set(first).size, first.length, 'floor 1 never repeats a rival');
+    for (const f of [...first, ...second]) assert.match(f, /^(VEX_CAUTIOUS|VEX_GAMBLER|MIRA)\/STD\/3$/);
+  }
+});

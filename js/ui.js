@@ -123,7 +123,7 @@ function render() {
   const lowHpEl = $('lowHpFx');
   const showLowHp = Boolean(phase !== 'HOME' && phase !== 'GAMEOVER' && me.hp === 1 && !(G.is2P && (phase === 'CURTAIN' || hide1v1Hand)));
   if (lowHpEl) { lowHpEl.classList.toggle('on', showLowHp); lowHpEl.classList.toggle('still', showLowHp && prefs.reducedMotion); }
-  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t('SHOOT {0}', seatThem);
+  $('txtOpp').textContent = hide1v1Hand ? 'SHOOT RIVAL' : t(`SHOOT ${seatThem}`);
   $('subOpp').textContent = joltNext ? `BLANK = JOLT YOU ⚡` : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'LIVE = 1 DMG');
   $('subSelf').textContent = joltNext ? 'BLANK = JOLT + KEEP ⚡' : (curDmg > 1 ? `LIVE = ${curDmg} DMG!` : 'BLANK = KEEP TURN');
   Tutorial.sync();
@@ -190,7 +190,7 @@ window.addEventListener('pageshow', () => {
 window.addEventListener('keydown', (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  const openOverlay = document.querySelector('.overlay.open');
+  const openOverlay = topOverlay();
   if (e.key === 'Tab' && openOverlay) {
     const f = getFocusable(openOverlay);
     if (f.length) {
@@ -204,9 +204,14 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (k === 'escape') {
-    if (openOverlay && openOverlay.id === 'choiceModal' && Tutorial.active()) { Tutorial.leave(); return; }
+    if (openOverlay && openOverlay.id === 'choiceModal') {
+      if (Tutorial.active()) Tutorial.leave();
+      else if (choiceDismiss) choiceDismiss();
+      return;
+    }
     if (openOverlay && openOverlay.id !== 'curtainOverlay' && openOverlay.id !== 'receiptModal') { closeModal(openOverlay.id); return; }
   }
+  if (e.target && e.target.matches && e.target.matches('textarea, input[type="text"]')) return; // typing, not a shortcut
   if (k === 'm') { toggleMute(); return; }
   if (k === '?' || (e.shiftKey && k === '/')) { if ($('helpModal').classList.contains('open')) closeModal('helpModal'); else if (!openOverlay) openModal('helpModal'); return; }
   if (k === 'p' && phase !== 'HOME' && phase !== 'MAP') {
@@ -214,7 +219,7 @@ window.addEventListener('keydown', (e) => {
     if (pm.classList.contains('open')) { closeModal('pauseModal'); return; }
     if (!openOverlay) { openModal('pauseModal'); return; }
   }
-  if ((k === ' ' || k === 'enter') && $('cardOverlay').classList.contains('open')) { e.preventDefault(); finishDeal(); return; }
+  if ((k === ' ' || k === 'enter') && !openOverlay && $('cardOverlay').classList.contains('open')) { e.preventDefault(); finishDeal(); return; }
   if ((k === ' ' || k === 'enter') && $('curtainOverlay').classList.contains('open')) { e.preventDefault(); $('btnCurtainReveal').click(); return; }
   if (phase !== 'TURN' || !G || isOverlayBlocking()) return;
   if (k >= '1' && k <= '6') useItem(parseInt(k, 10) - 1);
@@ -230,6 +235,7 @@ function syncPrefs() {
   $('btnSpeed').textContent = prefs.fast ? '1.5x' : '1x';
   $('btnHaptics').textContent = prefs.haptics ? 'ON' : 'OFF';
   $('btnMotion').textContent = prefs.reducedMotion ? 'ON' : 'OFF';
+  document.documentElement.classList.toggle('reduced-motion', Boolean(prefs.reducedMotion)); // lets the stylesheet stop its pulses too
   $('btnHand').textContent = prefs.hand === 'R' ? 'Right-Handed' : 'Left-Handed';
   $('triggerRow').classList.toggle('left', prefs.hand === 'L');
   $('btnModeToggle').textContent = prefs.trigger === 'hold' ? 'HOLD' : 'TAP';
@@ -373,7 +379,7 @@ $('btnShareDaily').addEventListener('click', () => shareText(dailyShareText(), $
 $('btnShareRec').addEventListener('click', () => shareText(resultShareText(), $('btnShareRec'), 'SHARE RESULT'));
 
 $('btnCopyRec').addEventListener('click', () => {
-  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? G.turningPoint : ''}`;
+  const txt = `${(G && G.caseCode) || `CIRCUIT BREAKER v${APP_VERSION}`} · ${$('recStamp').textContent} · ${t('RANK')} ${$('recRank').textContent} · ${G ? turningPointText(G.turningPoint, G.mode === 'CAMPAIGN') : ''}`;
   const done = () => {
     $('btnCopyRec').textContent = 'COPIED ✓';
     if (copyBtnTimer) clearTimeout(copyBtnTimer);

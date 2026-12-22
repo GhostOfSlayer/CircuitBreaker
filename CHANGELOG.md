@@ -1,11 +1,58 @@
-# CHANGELOG — CIRCUIT BREAKER v17.12.0 (Last moves in feedback)
+# CHANGELOG — CIRCUIT BREAKER v17.14.0 (Last moves in feedback)
 
 ## Feedback
 - The report now includes the last 10 lines of the action log (oldest first), so a bug can be followed. They show in **See what will be sent** before anything goes out, and the privacy line says so (EN and ΕΛ).
-- Nothing new is stored: the log lives in memory, so after a reload it is empty until a match is played.
+- The moves are sent in English. Nothing new is stored: the log lives in memory, so after a reload it is empty until a match is played.
 
 ## Compatibility
-- Saves unchanged. Cache `circuit-breaker-v17-12-0`; assets `?v=17.12.0`.
+- Saves unchanged. Cache `circuit-breaker-v17-14-0`; assets `?v=17.14.0`.
+
+---
+
+# CHANGELOG — CIRCUIT BREAKER v17.13.0 (License, TAP, openers, keyboard)
+
+## License
+- The source code is MIT (`LICENSE`). The AI-generated art is **not** covered (all rights reserved), and sounds keep the terms in the credits file in `assets/sfx/`. The README says so.
+
+## TAP on touch screens
+- A new player on a phone or tablet starts on **TAP**; with a mouse the default stays **HOLD**. The HOLD / TAP switch is where it was (the trigger row in a duel).
+- Existing players keep what they had, including those who never touched the switch (they stay on HOLD).
+
+## Campaign openers
+- Floors 1 and 2 mix VEX-9 CAUTIOUS, VEX-9 GAMBLER and MIRA-0 instead of CAUTIOUS everywhere (same 3 HP, standard stage). The three doors on floor 1 are three different rivals. Saved runs keep their map; the rest of a seed's map is unchanged.
+
+## Keyboard and focus
+- Visible focus ring on every control, not only buttons.
+- Closing a sheet returns focus to the button that opened it.
+- Escape closes the sheet **on top** (before, with two open it could close the one underneath). It no longer throws away a reward, MOD offer, shop, event or rest; it still cancels the boss intro, the map menu and result notes.
+- Game shortcuts (M, P, ?, 1-6) stay quiet while you type in a text box.
+- Space/Enter on a sheet's button works even while shells are being dealt behind it.
+
+---
+
+# CHANGELOG — CIRCUIT BREAKER v17.12.0 (Greek, finished)
+
+## Greek is now complete
+- With Greek on, everything a player reads is Greek: the RIVALS dossier (roles, bios, play styles, tells) and every rival line (meeting, rematch, aim, calls, hits, end of duel), LORE logs and their unlock hints, Campaign events and their outcomes, Black Market, Safehouse, rewards, MOD Bay, MOD texts, boss intros and rules, the map (node names, tooltips, hints), the match log, toasts and banners, the victory and defeat receipt (stat labels, rank line, rival quote, share text) and the tutorial leftovers.
+- Names stay as names, on purpose: items (SCAN, SURGE...), rivals (VEX-9, MIRA-0, KNOX, ECHO, WARDEN, MIMIC, OVERSEER and their tags), MOD names and rule words (HOT RAIL, LIVE, BLANK).
+- Rival names read right in Greek sentences (article and case: «Ο KNOX», «ΣΤΗ MIRA-0», «του VEX-9»). The player is «ΕΣΥ» in the log, not «P1».
+- New file `js/lang-el-story.js` holds the story and Campaign Greek. Patterns can now be functions, and a text made of pieces joined with « · » or « — » is translated piece by piece. A missing text still falls back to English.
+- Greek fits on a 375px phone: shorter item labels («Βγάλε», «Αλλαγή», «2x ζημ.») and hint line, and the rival's line under its name may use three lines.
+
+## Receipt: turning point
+- The turning point is stored as data (round, turn, rival, what happened), so it reads right in either language and no longer shows «P1» or a rival that was not in the duel. It says «You» for you and the rival's name for the rival, and a Campaign receipt adds who the duel was against, for example «Round 2, turn 3 vs VEX-9: You filled the ARC RAIL and took the jolt.»
+- Cause of the old mix-up: the Campaign carries the best moment of the whole run, so a moment from an earlier duel was shown next to the boss. Saves from before keep working (the old English line is converted when shown).
+
+## Small fixes
+- RIVALS, LORE, SETTINGS and FEEDBACK on the home screen are 46px tall (were 35px), with room for the longer Greek words.
+- The FEEDBACK privacy note lists every field that is sent: app version, rough device type, window size, browser language, installed app or browser, current screen and game mode, recent error messages (English and Greek).
+- Settings → Reduced Motion now also stops the page's own pulses (PLAY button, map nodes, rail chip, tutorial focus) and puts a `reduced-motion` class on `<html>`; before only the device setting did.
+
+## Tests
+- New `tests/lang-coverage.test.mjs`: every text in the game data and every text written in the code has a Greek text; a bot plays a whole Campaign (all events and outcomes, shop, rest, rewards, MODs, three bosses, a duel against each rival, the receipt) in Greek and fails on any English sentence; the dictionaries are sound; tap targets are 44px+ on 375px in both languages; Greek labels are not cut off; the privacy note names every sent field. New `tests/settings-motion.test.mjs`.
+
+## Compatibility
+- Saves unchanged (schema 14.3). A saved Campaign run with an old turning-point line still works. Cache `circuit-breaker-v17-12-0`; assets `?v=17.12.0`. New file `js/lang-el-story.js`.
 
 ---
 

@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-f5c35e?style=for-the-badge&labelColor=0c0914)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-17.12.0-cf4fb5?style=flat-square&labelColor=0c0914)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-17.14.0-cf4fb5?style=flat-square&labelColor=0c0914)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=0c0914)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 [![PWA](https://img.shields.io/badge/PWA-installable%20%C2%B7%20offline-54c6ff?style=flat-square&labelColor=0c0914)](#-install-and-play-offline)
 [![No build step](https://img.shields.io/badge/build%20step-none-42e695?style=flat-square&labelColor=0c0914)](#-run-it-locally)
@@ -101,6 +101,12 @@ More in [tests/README.md](tests/README.md). Code layout: [js/README.md](js/READM
 - **Service worker** and web manifest for offline play and install
 - **Playwright** tests, run in GitHub Actions
 - Hosted on **GitHub Pages**. Anonymous, cookie-free usage counts via GoatCounter (skipped offline, on localhost and with Do Not Track; nothing from your save is sent)
+
+## 📄 License
+
+- **Source code:** [MIT](LICENSE).
+- **Art is not MIT.** The portraits and paintings in `assets/art/`, and images made from them (app icons, share image, screenshots), are **AI-generated** and **all rights reserved** by the owner, Dimitrios ([GhostOfSlayer](https://github.com/GhostOfSlayer)).
+- **Sounds are not MIT.** Each recorded sound keeps the terms listed in the credits file in [`assets/sfx/`](assets/sfx/).
 
 ## 🙏 Credits
 

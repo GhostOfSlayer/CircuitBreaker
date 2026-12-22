@@ -8,13 +8,15 @@ let p2Stage = 'MIRAGE', p2Clock = 0, freeStage = 'MIRAGE', freeOpp = 'VEX_CAUTIO
 let runRootConfig = null, lastConfig = null, series = { p1: 0, p2: 0 }, swapped1v1 = false;
 let turnTimer = 0, turnMax = 0, hold = null, inspectTimer = null;
 let toastLeft = 0, scanHoloLeft = 0, bannerLeft = 0, flashHitLeft = 0, copyBtnTimer = null, hitStop = 0;
-let lastModalFocus = null;
+const modalOpeners = new WeakMap(); // overlay -> what had focus when it opened
 let stuckTimer = 0, loopErrCount = 0, cleanFrames = 0;
 
 function getFocusable(root) {
-  return Array.from(root.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+  return Array.from(root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
     .filter((el) => el.offsetParent !== null);
 }
+// The sheet on top. All sheets share one z-index, so the last open one in the page covers the rest.
+const topOverlay = () => Array.from(document.querySelectorAll('.overlay.open')).pop() || null;
 function clearFlashFx() {
   flashHitLeft = 0;
   const fx = $('flashFx');
@@ -23,22 +25,25 @@ function clearFlashFx() {
 function openModal(id) {
   cancelHold(); clearInspectTimer(); clearFlashFx();
   const el = $(id);
-  if (!document.querySelector('.overlay.open')) lastModalFocus = document.activeElement;
+  if (!el.classList.contains('open')) modalOpeners.set(el, document.activeElement);
   el.classList.add('open');
   const f = getFocusable(el);
   if (f.length) setTimeout(() => { try { f[0].focus(); } catch {} }, 0);
 }
 function closeModal(id) {
   const el = $(id);
-  if (!el) return;
+  if (!el || !el.classList.contains('open')) return;
   el.classList.remove('open');
-  const nextOpen = document.querySelector('.overlay.open');
-  if (nextOpen) {
+  const opener = modalOpeners.get(el);
+  modalOpeners.delete(el);
+  const nextOpen = topOverlay();
+  const canReturn = opener && opener !== document.body && opener.isConnected && !opener.disabled &&
+    opener.offsetParent !== null && (!nextOpen || nextOpen.contains(opener));
+  if (canReturn) {
+    try { opener.focus(); } catch {}
+  } else if (nextOpen) {
     const f = getFocusable(nextOpen);
     if (f.length) setTimeout(() => { try { f[0].focus(); } catch {} }, 0);
-  } else if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
-    const target = lastModalFocus; lastModalFocus = null;
-    try { target.focus(); } catch {}
   }
 }
 const matchLog = [];
@@ -229,7 +234,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
     turn: 'P1', rounds: carry ? carry.rounds : 0, turns: 0,
     hits: carry ? carry.hits : 0, ejected: carry ? carry.ejected : 0,
     bluffs: carry ? carry.bluffs : 0, runCr: carry ? carry.runCr : 0,
-    turningPoint: carry ? carry.turningPoint : 'Steady exchange — no climax logged.',
+    turningPoint: carry ? carry.turningPoint : TP_DEFAULT,
     tpPriority: carry ? carry.tpPriority : 0,
     lastAction: 'ROUND START • CHAMBERS LOADED', bark
   };
@@ -237,7 +242,7 @@ function startMatch(cfg, keepSeries = false, carry = null) {
   pushLog(`${cfg.caseCode || cfg.sectorTag || cfg.mode} · ${STAGES[cfg.stage].label} vs ${cfg.is2P ? 'P2' : opp.name}`, 'good');
   if (convertedSaws > 0) {
     pushLog(`Forced 2x SURGE active: ${convertedSaws} SURGE → SCAN`, 'good');
-    toast(`Forced 2x SURGE: ${convertedSaws} SURGE converted to SCAN.`, 'good');
+    toast(t('Forced 2x SURGE: {0} SURGE converted to SCAN.', convertedSaws), 'good');
   }
   if (Array.isArray(cfg.newItems) && cfg.newItems.length) {
     const names = cfg.newItems.map(k => ITEM_LBL[k]).join(', ');
@@ -276,15 +281,25 @@ function applyBossReload() {
   }
 }
 
-function logTurningPoint(priority, text) {
-  if (G && priority >= G.tpPriority) { G.tpPriority = priority; G.turningPoint = text; }
+// The turning point is stored as plain data, not finished text, so it reads right in either
+// language and in a Campaign receipt that is shown after several duels:
+//   'tp1|<round>|<turn>|<rival or boss name>|<English sentence>'
+// (turningPointText() in actions.js turns it into words). Older saves hold a finished English line.
+const TP_DEFAULT = 'Steady exchange — no climax logged.';
+function logTurningPoint(priority, sentence) {
+  if (!G || priority < G.tpPriority) return;
+  G.tpPriority = priority;
+  const who = G.boss && BOSSES[G.boss] ? BOSSES[G.boss].name : (G.oppDef ? G.oppDef.name : '');
+  G.turningPoint = `tp1|${G.rounds}|${G.turns}|${who}|${sentence}`;
 }
+// Who a sentence is about: "You" for the player in a solo or Campaign duel, otherwise the seat or rival name.
+const tpActor = (key) => (G && !G.is2P && key === 'P1') ? 'You' : sideName(key);
 
 const railHotFor = (side) => G && G.rail >= RAIL_MAX - 1 && !side.fuse;
 function sideName(key) {
   if (!G) return key;
   if (G.is2P) return key === G.turn ? get1v1Seats().meTag : 'RIVAL';
-  return key === 'P1' ? 'P1' : G.oppDef.name;
+  return key === 'P1' ? 'YOU' : G.oppDef.name;
 }
 
 // Adds `delta` to the shared rail. If a charge fills it, the side that caused
@@ -307,7 +322,7 @@ function chargeRail(delta, reason = '', by = null) {
     Audio.sfx('corrupt');
     showBanner('FUSE BLOWN — JOLT ABSORBED', 1050);
     pushLog(`${name}: rail full${reason ? ' (' + reason + ')' : ''} — FUSE absorbed the jolt.`, 'good');
-    logTurningPoint(3, `R${G.rounds} T${G.turns}: ${name}'s FUSE ate a full rail.`);
+    logTurningPoint(3, by === 'P1' && !G.is2P ? 'Your FUSE ate a full rail.' : `${name}'s FUSE ate a full rail.`);
     if (by === 'P1' && hasMod('HEAVY_FUSE') && G.p2.hp > 0) {
       G.p2.hp = Math.max(0, G.p2.hp - 1);
       modFired('HEAVY_FUSE', 'the blown fuse arced into the rival (-1).');
@@ -325,7 +340,7 @@ function chargeRail(delta, reason = '', by = null) {
   if (!G.is2P && victim === G.p2) drawFace(G.p2.hp <= 1 ? 'panic' : 'hit', true);
   else if (!G.is2P && victim === G.p1 && G.p2.hp > 1) drawFace('smug');
   pushLog(`⚡ ${name} filled the rail${reason ? ' (' + reason + ')' : ''} — JOLT -${JOLT_DMG}`, 'bad');
-  logTurningPoint(victim.hp <= 0 ? 6 : 5, `R${G.rounds} T${G.turns}: ${name} filled the ARC RAIL and took the jolt.`);
+  logTurningPoint(victim.hp <= 0 ? 6 : 5, `${tpActor(by)} filled the ARC RAIL and took the jolt.`);
   return 'jolt';
 }
 

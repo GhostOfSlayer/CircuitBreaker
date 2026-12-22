@@ -28,7 +28,7 @@ function useItem(idx) {
     G.p2.items.push({ type: it.type, locked: false });
     pushLog(`MIMIC copied your ${ITEM_LBL[it.type]}.`, 'bad');
   }
-  const who = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'P1' : 'P2');
+  const who = G.is2P ? get1v1Seats().meTag : (G.turn === 'P1' ? 'YOU' : G.oppDef.name);
   if (it.type === 'SCANNER' || it.type === 'SPLICE') unlockLore(3);
 
   if (it.type === 'SCANNER') {
@@ -165,7 +165,7 @@ function fire(target, fromAI = false) {
   phase = 'RESOLVING'; cancelHold(null, true); clearInspectTimer(); clearScanHolo(); updateTimerUI();
 
   const shooter = G.turn;
-  const who = G.is2P ? get1v1Seats().meTag : (shooter === 'P1' ? 'P1' : G.oppDef.name);
+  const who = G.is2P ? get1v1Seats().meTag : (shooter === 'P1' ? 'YOU' : G.oppDef.name);
   const isSelf = target === 'SELF';
   gun.targetAngle = aimForShot(shooter, isSelf);
   Audio.applyVol(true);
@@ -215,7 +215,7 @@ function fire(target, fromAI = false) {
       if (plated) { G.bossArmor = 0; dmg = 0; Audio.sfx('rack'); showBanner('PLATE BLOCKED IT', 950); pushLog('WARDEN: plate absorbed the hit (0 DMG).', 'bad'); }
       victim.hp = Math.max(0, victim.hp - dmg);
       if (!isSelf && shooter === 'P1' && !plated) G.hits++;
-      if (victim.hp === 1) logTurningPoint(2, `R${G.rounds} T${G.turns}: ${who} pushed duel to 1-HP brink.`);
+      if (victim.hp === 1) logTurningPoint(2, `${tpActor(shooter)} pushed the duel to the 1-HP brink.`);
       updateBark(victim === G.p1 ? 'hit_p1' : 'hit_opp');
       // The rival smirks when its shot lands on you; it flinches when it is the one hit.
       if (!G.is2P && victim === G.p1) drawFace(G.p2.hp <= 1 ? 'panic' : 'smug');
@@ -242,9 +242,9 @@ function fire(target, fromAI = false) {
             bonusTxt += ' & DECOY';
           } else {
             G.runCr += 15;
-            bonusTxt = '+45 CR (tray full)';
+            bonusTxt = '+45 CR, tray full';
           }
-          logTurningPoint(5, `R${G.rounds} T${G.turns}: Blind 1-HP self-blank (${bonusTxt}).`);
+          logTurningPoint(5, `You fired a blind self-blank at 1 HP: ${bonusTxt}.`);
           toastMsg = `⚡ OVERDRIVE BET! ${bonusTxt}`;
         } else if (!G.scannedThisTurn) {
           G.runCr += 10;
@@ -325,6 +325,21 @@ function fire(target, fromAI = false) {
   });
 }
 
+// The receipt line for G.turningPoint (see logTurningPoint in match.js), in the current language.
+// `withRival` adds who the duel was against, because a Campaign receipt can show a moment from an earlier duel.
+function turningPointText(tp, withRival = false) {
+  const s = String(tp == null ? TP_DEFAULT : tp);
+  const m = /^tp1\|(\d+)\|(\d+)\|([^|]*)\|(.+)$/.exec(s);
+  if (m) {
+    const where = withRival && m[3] ? t('Round {0}, turn {1} vs {2}', m[1], m[2], m[3]) : t('Round {0}, turn {1}', m[1], m[2]);
+    return `${where}: ${t(m[4])}`;
+  }
+  // Saved before this format: 'R2 T1: P1 filled the ARC RAIL...'
+  const old = /^R(\d+) T(\d+): (.+)$/.exec(s);
+  if (old) return `${t('Round {0}, turn {1}', old[1], old[2])}: ${t(old[3].replace(/^P1\b/, 'You'))}`;
+  return t(s);
+}
+
 // Win/loss record against the rival (or boss) for the RIVALS dossier.
 function recordResult(p1Win) {
   if (!G || G.is2P) return;
@@ -347,7 +362,7 @@ function endMatch(p1Win) {
   phase = 'GAMEOVER'; clearInspectTimer(); clearScanHolo(); updateTimerUI();
   const lh = $('lowHpFx'); if (lh) lh.classList.remove('on', 'still');
   drawFace(p1Win ? 'dead' : 'win'); Audio.sfx(p1Win ? 'win' : 'lose');
-  $('recTurnPoint').textContent = `TURNING POINT: ${G.turningPoint}`;
+  $('recTurnPoint').textContent = `TURNING POINT: ${turningPointText(G.turningPoint, G.mode === 'CAMPAIGN')}`;
   const lastWord = G.is2P ? '' : rivalLastWord(p1Win);
   $('recQuote').textContent = lastWord;
   $('recQuote').classList.toggle('hidden', !lastWord);
