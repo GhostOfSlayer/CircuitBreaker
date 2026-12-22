@@ -1,3 +1,15 @@
+# CHANGELOG — CIRCUIT BREAKER v18.1.0 (The Machine)
+
+The rules and the balance did not change. The whole game has a new look.
+
+- **The panel is a real machine:** switches, cables, fuses and steel rendered in 3D. A switch swings over with a real movement, the line you use glows, and the cable to your rival lights up when the current runs.
+- **The rival is much bigger**, lit from below by the lines that point at them. They lean in when they hide the current and are thrown back when it hits.
+- Home, the climb, rewards and every window use the same steel, enamel and ivory.
+- The machine parts are 155 KB in total, in `assets/ui/`, and work offline. The Blender scripts that make them are in `tools/render/`.
+- Saves unchanged. Cache `circuit-breaker-v18-1-0`; assets `?v=18.1.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v18.0.1 (Rivals remember your lies)
 
 ## The game

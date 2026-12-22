@@ -42,8 +42,8 @@ const App = (() => {
     show('home'); const r = savedRun(), b = best(), log = dailyLog(), ready = lessonsDone(), dr = savedDaily();
     const btn = (id, t, sub, cls = '') => `<button data-do="${id}" class="${cls}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
     const main = !ready ? btn('learn', T(TEXT.play), T(TEXT.learn), 'main') : r ? btn('resume', T(TEXT.resume), T(TEXT.at, r.at + 1, 9), 'main') : btn('climb', T(TEXT.climb), T(TEXT.climbSub), 'main');
-    $('home').innerHTML = `<div class="hero" aria-hidden="true"><img src="${Table.art('ECHO', 'calm')}" class="l" alt=""><img src="${Table.art('MIRA', 'smirk')}" class="r" alt=""><img src="${Table.art('KNOX', 'calm')}" class="c" alt=""></div>
-      <div class="switches" aria-hidden="true">${[1, 0, 1, 0].map((u) => `<span class="line ${u ? 'to-up' : 'to-dn'}"><span class="wire up"></span><span class="wire dn"></span><span class="lever"></span></span>`).join('')}</div>
+    $('home').innerHTML = `<div class="hero" aria-hidden="true"><img src="${Table.art('ECHO', 'calm')}" class="l" alt=""><img src="${Table.art('MIRA', 'smirk')}" class="r" alt=""><img src="${Table.art('KNOX', 'calm')}" class="c" alt=""><img src="${Table.art('KNOX', 'calm')}" class="c w" alt=""><i id="wires"></i></div>
+      <div class="switches" aria-hidden="true">${[1, 0, 1, 0].map((u) => `<span class="line ${u ? 'to-up' : 'to-dn'}"><span class="sw"></span></span>`).join('')}</div>
       <h1>Circuit Breaker</h1><p class="sub">${T(TEXT.sub)}</p><p class="pitch">${T(TEXT.pitch)}</p>
       <nav>${main}${ready && r ? btn('climb', T(TEXT.climb), T(TEXT.climbSub)) : ''}${btn('daily', T(TEXT.daily), dr ? T(TEXT.at, dr.at + 1, 4) : log.score !== null ? T(TEXT.dailyDone, log.score) : T(TEXT.dailySub))}
       <div class="pair">${btn('duel', T(TEXT.duel), T(TEXT.duelSub))}${btn('pvp', T(TEXT.pvp), T(TEXT.pvpSub))}</div></nav>

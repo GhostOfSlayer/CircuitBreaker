@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-18.0.1-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-18.1.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
@@ -53,6 +53,7 @@ npm test
 npm run sync -- 18.0.1        # new version everywhere
 npm run balance               # how often a careful player wins, after changing numbers
 npm run solve                 # rebuild js/table.js after changing the basic rules
+python tools/render/parts.py  # rebuild the machine parts in assets/ui/ (needs Blender's bpy, see the file)
 ```
 
 Anonymous, cookie-free counts go to GoatCounter (skipped offline, on localhost and with Do Not Track). Nothing from your save is sent.
