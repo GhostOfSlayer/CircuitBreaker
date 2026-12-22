@@ -1,6 +1,6 @@
 // CircuitBreaker: the FEEDBACK button. The player writes a comment and sends it by hand.
 // Nothing leaves the phone by itself. Classic script: shares top-level names with the other
-// js/ files (see js/README.md). Loaded right after core.js so its error log sees later scripts.
+// js/ files (see README.md). Loaded right after core.js so its error log sees later scripts.
 'use strict';
 
 // ---- ONE PLACE TO CONFIGURE: where comments go (a free Google Form) --------------------
@@ -44,33 +44,27 @@ const Feedback = {
     this.errors.splice(0, this.errors.length - FEEDBACK_MAX_ERRORS);
     try { localStorage.setItem(FEEDBACK_ERRORS_KEY, JSON.stringify(this.errors)); } catch { /* storage may be blocked */ }
   },
-  // The last lines of the action log, oldest first. It lives in memory only (js/match.js).
-  moves(log) {
-    // A match also logs the descriptions of newly unlocked items; those are not moves.
-    const notMoves = typeof ITEM_DESC !== 'undefined' ? Object.values(ITEM_DESC) : [];
-    return log.filter((l) => !notMoves.includes(l.text)).slice(0, FEEDBACK_MAX_MOVES).reverse().map((l) => this.clean(l.text, 120));
-  },
+  // The last messages of the current duel, oldest first. They live in memory only.
+  log: [],
+  move(text) { this.log.push(this.clean(text, 120)); this.log.splice(0, this.log.length - FEEDBACK_MAX_MOVES); },
   // The text that goes with the comment. No name, no email, nothing from the save.
   details(env = {}) {
     const e = {
       ua: navigator.userAgent, coarse: matchMedia('(pointer: coarse)').matches,
       w: innerWidth, h: innerHeight, lang: navigator.language,
       standalone: matchMedia('(display-mode: standalone)').matches,
-      screen: typeof phase !== 'undefined' ? phase : '-', mode: (typeof G !== 'undefined' && G && G.mode) || '-',
-      log: typeof matchLog !== 'undefined' ? matchLog : [], ...env
+      screen: typeof App !== 'undefined' ? App.where() : '-', ...env
     };
-    const moves = this.moves(e.log);
+    const moves = this.log;
     return [
       `Version: ${APP_VERSION}`,
       `Device: ${this.device(e.ua, e.coarse)}`,
       `Window: ${e.w}x${e.h} | Language: ${this.clean(e.lang, 12)} | ${e.standalone ? 'installed app' : 'browser'}`,
-      `Screen: ${this.clean(e.screen, 20)} | Mode: ${this.clean(e.mode, 20)}`,
+      `Screen: ${this.clean(e.screen, 60)}`,
       `Errors: ${this.errors.length ? '\n' + this.errors.join('\n') : 'none'}`,
       `Last moves: ${moves.length ? '\n' + moves.join('\n') : 'none'}`
     ].join('\n');
   },
-  comment() { return $('fbComment').value.replace(/\r/g, '').trim().slice(0, FEEDBACK_MAX_COMMENT); },
-  report() { return `CIRCUIT BREAKER feedback\nComment: ${this.comment() || '-'}\n${this.details()}`; },
   body(comment, details, form = FEEDBACK_FORM) {
     const b = new URLSearchParams();
     b.set(form.comment, comment);
@@ -82,66 +76,19 @@ const Feedback = {
   async post(comment, details) {
     await fetch(FEEDBACK_FORM.action, { method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', body: this.body(comment, details) });
   },
-  async copy(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
-    }
-    try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }
-    catch { return false; }
-  },
-  say(msg, bad = false) { const s = $('fbStatus'); s.textContent = msg; s.classList.toggle('err', bad); },
-  refresh() {
-    $('fbReport').value = this.report();
-    const ready = this.formReady();
-    $('fbSend').textContent = ready ? 'SEND' : (navigator.share ? 'SHARE' : 'COPY');
-    $('fbCopy').hidden = !ready; // without a form, the main button already copies or shares
-  },
-  open() {
-    this.say('');
-    this.refresh();
-    openModal('fbModal');
-  },
-  async send() {
-    const comment = this.comment();
-    if (comment.length < 3) { this.say('Write a short comment first.', true); return; }
-    const report = this.report();
-    if (this.formReady()) {
-      if (Date.now() - this.lastSent < FEEDBACK_COOLDOWN_MS) { this.say('Already sent. Thank you! Try again in a moment.'); return; }
-      if (navigator.onLine !== false) {
-        try {
-          await this.post(comment, this.details());
-          this.lastSent = Date.now();
-          $('fbComment').value = '';
-          this.refresh();
-          Analytics.send('feedback');
-          this.say('Sent. Thank you!');
-          return;
-        } catch { /* fall through to copy */ }
-      }
-      this.say(await this.copy(report) ? 'Could not send. Report copied: paste it into a message.' : 'Could not send. Press and hold the text below to copy it.', true);
-      return;
-    }
-    if (navigator.share) {
-      try { await navigator.share({ title: 'CIRCUIT BREAKER feedback', text: report }); this.say('Shared. Thank you!'); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    this.say(await this.copy(report) ? 'Copied. Paste it into a message.' : 'Press and hold the text below to copy it.');
-  },
-  async copyOnly() {
-    this.say(await this.copy(this.report()) ? 'Copied. Paste it into a message.' : 'Press and hold the text below to copy it.');
+  // Returns 'sent', 'wait' (just sent one) or 'fail'.
+  async send(comment) {
+    if (Date.now() - this.lastSent < FEEDBACK_COOLDOWN_MS) return 'wait';
+    if (!this.formReady() || navigator.onLine === false) return 'fail';
+    try { await this.post(comment.replace(/\r/g, '').trim().slice(0, FEEDBACK_MAX_COMMENT), this.details()); } catch { return 'fail'; }
+    this.lastSent = Date.now(); Analytics.send('feedback');
+    return 'sent';
   },
   init() {
     try { const saved = JSON.parse(localStorage.getItem(FEEDBACK_ERRORS_KEY)); if (Array.isArray(saved)) this.errors = saved.slice(-FEEDBACK_MAX_ERRORS).map((x) => this.clean(x, 260)); } catch { /* none saved */ }
     // Only the file name, never the full address of the page.
     addEventListener('error', (e) => { if (e.target === window || !e.target) this.record(`${e.message} @ ${String(e.filename || '').split('/').pop().split('?')[0]}:${e.lineno}`); });
     addEventListener('unhandledrejection', (e) => this.record(`promise: ${(e.reason && e.reason.message) || e.reason}`));
-  },
-  bind() {
-    for (const id of ['btnHomeFeedback', 'btnSetFeedback']) $(id).addEventListener('click', () => { if (id === 'btnSetFeedback') closeModal('setModal'); this.open(); });
-    $('btnFbClose').addEventListener('click', () => closeModal('fbModal'));
-    $('fbComment').addEventListener('input', () => { $('fbReport').value = this.report(); });
-    $('fbSend').addEventListener('click', () => this.send());
-    $('fbCopy').addEventListener('click', () => this.copyOnly());
   }
 };
 Feedback.init();

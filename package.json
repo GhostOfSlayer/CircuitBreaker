@@ -5,7 +5,9 @@
   "description": "CircuitBreaker game (index.html + css/ + js/). Tests only; the game itself has no build step.",
   "scripts": {
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
-    "sync": "node tools/sync-version.mjs"
+    "sync": "node tools/sync-version.mjs",
+    "balance": "node tools/balance.mjs",
+    "solve": "node tools/solve.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"

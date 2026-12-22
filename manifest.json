@@ -1,9 +1,9 @@
 {
   "id": "./index.html",
-  "name": "CIRCUIT BREAKER",
+  "name": "CIRCUIT BREAKER: The Panel",
   "short_name": "CircuitBreaker",
   "lang": "en",
-  "description": "A neo-noir turn-based tactical chamber duel featuring a Shared Energy Rail, Solo ladder, Ironman, Daily seeded contracts, and local 1v1 pass-and-play.",
+  "description": "A bluffing duel on an electrical panel: hide the current, lie about it, find theirs. The Climb, a Daily and local 1 v 1, in Greek and English.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#0c0914",
-  "theme_color": "#0c0914",
+  "background_color": "#061a1f",
+  "theme_color": "#061a1f",
   "categories": [
     "games",
     "strategy"
@@ -50,49 +50,42 @@
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Duel VEX-9 across the table: shoot the rival or risk yourself"
+      "label": "Hide the current in a line and lie about it"
     },
     {
       "src": "./screenshots/phone-shot.webp",
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Every trigger pull is a gamble on live or blank"
+      "label": "The current hits whoever the line points at"
     },
     {
       "src": "./screenshots/phone-home.webp",
       "sizes": "1080x1920",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Campaign, Solo ladder, Daily case, local 1v1 and more modes"
+      "label": "The Climb, a Daily, duels and 1 v 1"
     },
     {
       "src": "./screenshots/desktop-duel.webp",
       "sizes": "1920x1080",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Desktop duel with the Field Console side panel"
-    },
-    {
-      "src": "./screenshots/desktop-log.webp",
-      "sizes": "1920x1080",
-      "type": "image/webp",
-      "form_factor": "wide",
-      "label": "Action log and table tells track every shot"
+      "label": "A duel on desktop"
     },
     {
       "src": "./screenshots/desktop-home.webp",
       "sizes": "1920x1080",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Home screen with Campaign, Solo ladder, Daily and 1v1"
+      "label": "Home screen on desktop"
     }
   ],
   "shortcuts": [
     {
-      "name": "Solo Ladder",
-      "short_name": "Solo",
-      "url": "./index.html?mode=solo",
+      "name": "Climb",
+      "short_name": "Climb",
+      "url": "./index.html?mode=climb",
       "icons": [
         {
           "src": "./icon-192.png",
@@ -101,7 +94,7 @@
       ]
     },
     {
-      "name": "Daily Contract",
+      "name": "Daily",
       "short_name": "Daily",
       "url": "./index.html?mode=daily",
       "icons": [
@@ -112,19 +105,8 @@
       ]
     },
     {
-      "name": "Ironman",
-      "short_name": "Ironman",
-      "url": "./index.html?mode=ironman",
-      "icons": [
-        {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Local 1v1",
-      "short_name": "1v1",
+      "name": "1 v 1",
+      "short_name": "1 v 1",
       "url": "./index.html?mode=1v1",
       "icons": [
         {
