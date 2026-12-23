@@ -3,11 +3,11 @@
 'use strict';
 const Run = (() => {
   const node = typeof module !== 'undefined', D = node ? require('./duel.js') : Duel, R = node ? require('./rivals.js') : { RIVALS, BOSSES };
-  const NIGHT = [{ hp: 4, pool: ['DIM'] }, { hp: 4, pool: ['FLICK', 'AMPER'] }, { hp: 4, pool: ['CAGE'] }, { hp: 5, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 5, pool: ['TWIN'] }, { hp: 5, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 7, pool: ['ARC'] }];
-  const DAILY = [{ hp: 4, pool: ['DIM', 'FLICK', 'AMPER'] }, { hp: 4, pool: ['VERA', 'GLINT', 'NIXIE'] }, { hp: 5, pool: ['CAGE', 'TWIN'] }];
-  const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 5;
-  const SHOP = { WHISPER: 3000, HONOR: 5000, BAIT: 8000, DARE: 12000 }; // rewards you buy once with what you walked away with; after that a night offers them
-  const POT = [0, 1000, 1600, 2400, 3400, 4600, 6200, 12800]; // what you may leave with after so many wins. It grows slower and slower, so that leaving can be right, until the last lamp
+  const NIGHT = [{ hp: 5, pool: ['DIM'] }, { hp: 6, pool: ['FLICK', 'AMPER'] }, { hp: 6, pool: ['CAGE'] }, { hp: 7, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 7, pool: ['TWIN'] }, { hp: 7, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 9, pool: ['ARC'] }];
+  const DAILY = [{ hp: 6, pool: ['DIM', 'FLICK', 'AMPER'] }, { hp: 6, pool: ['VERA', 'GLINT', 'NIXIE'] }, { hp: 7, pool: ['CAGE', 'TWIN'] }];
+  const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 6;
+  const SHOP = { WHISPER: 3000, HONOR: 6000, BAIT: 10000, DARE: 16000 }; // rewards you buy once with what you walked away with; after that a night offers them
+  const POT = [0, 1600, 2900, 4300, 5900, 7700, 9600, 12800]; // what you may leave with after so many wins. Each step adds less compared to what you risk: a player who wins 6 tables in 10 does best to leave after the second, one who reads the signs should stay
   function rng(seed, salt) { let a = (seed ^ Math.imul(salt + 1, 0x9E3779B1)) >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const draw = (r, a) => a.splice(r() * a.length | 0, 1)[0];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

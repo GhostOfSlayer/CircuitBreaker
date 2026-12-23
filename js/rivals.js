@@ -29,7 +29,7 @@ const BOSSES = [
     law: ['Δεν μπορείς να πεις «Τράβα εσύ» δύο φορές στη σειρά.', 'You cannot answer “You pull” twice in a row.'],
     meet: [['Από εδώ δεν βγαίνει φως.', 'No light leaves this place.']], hurt: [['Το κλουβί αντέχει.', 'The cage holds.']], smug: [['Μέσα κι εσύ.', 'In you go.']], win: [['Κλειδώνω.', 'Locking up.']], lose: [['Πάρε το κλειδί.', 'Take the key.']] },
   { id: 'TWIN', name: 'TWIN', f: 0, boss: true, rule: 'PAIR', tag: ['Boss', 'Boss'], lie: 0.5, hot: 0, sign: 'pair', mean: 'lie', hit: 1, slip: 0, trust: 'learn', nerve: 0.1, wit: 1,
-    law: ['Ο ένας λέει πάντα ψέματα, ο άλλος πάντα αλήθεια. Όταν τρέχει ρεύμα, μπορεί να αλλάξουν ρόλους.', 'One always lies, the other never does. When current runs, they may swap.'],
+    law: ['Ο ένας λέει πάντα ψέματα, ο άλλος πάντα αλήθεια. Όταν τρέχει ρεύμα μπορεί να αλλάξουν ρόλους, και τότε συνήθως τρεμοπαίζουν.', 'One always lies, the other never does. When current runs they may swap, and then they mostly flicker.'],
     meet: [['Εγώ λέω αλήθεια. Όχι, εγώ!', 'I tell the truth. No, I do!']], hurt: [['Εσύ φταις! Όχι, εσύ!', 'Your fault! No, yours!']], smug: [['Δύο φορές καλύτεροι.', 'Twice as good.']], win: [['Κερδίσαμε! Εγώ κέρδισα!', 'We won! I won!']], lose: [['Σβήνουμε μαζί.', 'We go out together.']] },
   { id: 'ARC', name: 'ARC', f: 0, boss: true, rule: 'FLOOR', floor: 3, tag: ['Τελευταίο boss', 'Last boss'], lie: 0.55, hot: 0.05, sign: 'flicker', mean: 'lie', hit: 0.85, slip: 0.25, trust: 'learn', nerve: 0.2, wit: 1.4,
     law: ['Ο κίνδυνος δεν πέφτει ποτέ κάτω από 3. Και έχει μάθει να τρεμοπαίζει ψεύτικα.', 'The danger never drops below 3. And it has learned to fake a flicker.'],

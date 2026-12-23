@@ -8,7 +8,7 @@
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
-  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'];
+  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85;
   function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
     return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'), bait: perks.includes('BAIT'), honor: perks.includes('HONOR'), dare: perks.includes('DARE'),
       last: '', row: 0, liar: rule === 'PAIR' ? seed >>> 7 & 1 : 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
@@ -40,7 +40,7 @@ const Duel = (() => {
         if (d.fuse[s]) { d.fuse[s] = false; r.fused = true; continue; }
         hurt(s, rail + (s === 1 && d.over3 && rail > 2 ? 1 : 0) + (s === 1 ? trap : 0));
       }
-      d.rail = d.floor; if (d.rule === 'PAIR') d.liar = dice(d) < 0.5 ? 0 : 1;
+      d.rail = d.floor; if (d.rule === 'PAIR') { const swap = dice(d) < 0.5; if (swap) d.liar = 1 - d.liar; r.twitch = dice(d) < (swap ? TWITCH : 1 - TWITCH); } // they mostly tremble when they swap
     } else {
       d.rail = Math.min(MAX, rail + 1); const k = dice(d); if (self) { r.caught = true; hurt(1 - by, by === 0 && d.dare ? 2 : 1); } else { r.wrong = true; hurt(by, 1 + trap); }
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
@@ -57,12 +57,14 @@ const Duel = (() => {
   const fair = (rail) => 1.6 / (1.6 + rail); // how often a fair player puts current in: a full rail makes a dead lever tempting too
   function rivalHides(d, who, rnd = Math.random) {
     // Three times "You pull" in a row, and it stops putting current in for you.
-    const live = rnd() < clamp((fair(d.rail) + who.hot) * (d.row >= 3 ? 0.3 : 1), 0.1, 0.85);
-    let claim, extra = {};
-    if (who.sign === 'copy') claim = (rnd() < who.hit) === (d.lied === (who.mean !== 'truth')) ? !live : live; // lies when your last word was a lie, or the other way round
+    let live = rnd() < clamp((fair(d.rail) + who.hot) * (d.row >= 3 ? 0.3 : 1), 0.1, 0.85), claim, extra = {};
+    // The first two times its sign is never wrong, and by the second it has shown: there is time to work it out.
+    const sure = d.seen[1] < 2, hit = sure ? 1 : who.hit, slip = sure ? 0 : who.slip, due = d.seen[1] === 1 && !d.shown;
+    if (due && who.mean === 'live' && who.sign !== 'pair') live = true;
+    if (who.sign === 'copy') claim = (rnd() < hit) === (d.lied === (who.mean !== 'truth')) ? !live : live; // lies when your last word was a lie, or the other way round
     else if (who.sign === 'pair') claim = d.liar ? live : !live; // the left lamp speaks first; the right one always says the opposite
-    else claim = rnd() < who.lie ? !live : live;
-    const cause = who.mean === 'truth' ? claim === live : who.mean === 'live' ? live : claim !== live, on = rnd() < (cause ? who.hit : who.slip);
+    else claim = (due && who.mean !== 'live' ? who.mean === 'lie' : rnd() < who.lie) ? !live : live;
+    const cause = who.mean === 'truth' ? claim === live : who.mean === 'live' ? live : claim !== live, on = rnd() < (cause ? hit : slip); d.shown = d.shown || on;
     if (who.sign === 'number') extra.number = Math.min(99, 10 + (rnd() * 45 | 0) * 2 + (on ? 1 : 0)); else if (who.sign !== 'copy' && who.sign !== 'pair') extra.sign = on;
     hide(d, live, claim, extra);
   }
@@ -87,6 +89,6 @@ const Duel = (() => {
     const gain = (1 - live) * 3.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
     return rnd() < 1 / (1 + Math.exp(-gain * who.wit * 1.6));
   }
-  return { MAX, BAG, AIDS, create, actor, hide, canUse, use, canPush, pull, dice, rivalHides, rivalAid, rivalPulls };
+  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, canUse, use, canPush, pull, dice, rivalHides, rivalAid, rivalPulls };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;

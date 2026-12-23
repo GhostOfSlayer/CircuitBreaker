@@ -124,6 +124,9 @@ const Table = (() => {
     ui.say2 = ''; ui.msg = [T(r.live ? TEXT.rLive : TEXT.rDead), tell, r.wrong ? T(TEXT.rWrong) : r.caught ? T(r.by === me ? TEXT.rRead : TEXT.rReadYou, foe()) : '', hurtMe ? T(TEXT.rLose, hurtMe) : '', hurtFoe ? T(TEXT.rLoses, foe(), hurtFoe) : '', r.fused ? T(TEXT.rFuse) : '', r.spared ? T(TEXT.rSpare) : '', r.healed ? T(TEXT.rHonor) : '', r.aid ? mine ? T(TEXT.rAid, r.aid) : T(TEXT.rAidT, foe()) : ''].filter(Boolean).join(' ');
     if (solo()) note(lever, r, lied);
     Feedback.move(ui.msg); render(); if (r.live) strike(r, hurtMe, hurtFoe); await pause(2300 + (tell && r.live ? 500 : 0));
+    if (r.twitch !== undefined && solo() && d.phase !== 'over') { // current ran through TWIN: did they swap?
+      ui.pose = 'calm'; ui.say = ''; ui.msg = T(r.twitch ? TEXT.rTwitch : TEXT.rStill); fxClass(r.twitch && 'flick'); if (r.twitch) Sound.flicker(); render(); await pause(1500);
+    }
     document.body.classList.remove('hit', 'flash'); ui.show = null; ui.lever = 'rest'; ui.number = ''; ui.say = ''; Sound.setHum(d.rail); render();
   }
   function strike(r, hurtMe, hurtFoe) {
@@ -136,13 +139,13 @@ const Table = (() => {
 
   // ---- what you have seen of each lamp ----
   function note(l, r, lied) {
-    const p = d.page; if (r.hider === 0) { if (r.live) p.left = -1; return; }
+    const p = d.page; const ran = () => { if (r.twitch !== undefined) p.ran = [...(p.ran || []), r.twitch ? 1 : 0].slice(-9); }; if (r.hider === 0) { ran(); return; }
     p.n++; if (r.lie) p.lies++; if (r.live) p.live++; if (l.sign) { p.on++; if (r.lie) p.onLies++; if (r.live) p.onLive++; }
     if (who.sign === 'copy' && d.seen[0]) { p.a[lied ? 0 : 2]++; if (r.lie) p.a[lied ? 1 : 3]++; }
-    if (l.number) (r.lie ? p.L : p.T).push(l.number); if (who.sign === 'pair') p.left = r.live ? -1 : r.lie ? 0 : 1; save();
+    if (l.number) (r.lie ? p.L : p.T).push(l.number); if (who.sign === 'pair') { p.left = r.lie ? 0 : 1; p.ran = []; ran(); } save();
   }
   function noteLine() {
-    const p = d.page; if (!p.n) return ''; if (who.sign === 'copy') return p.a[0] + p.a[2] ? T(TEXT.nCopy, ...p.a) : ''; if (who.sign === 'number') return T(TEXT.nNumber, p.L.slice(-5).join(' '), p.T.slice(-5).join(' ')); if (who.sign === 'pair') return T(TEXT.nPair, p.left);
+    const p = d.page; if (who.sign === 'pair' && (p.n || (p.ran || []).length)) { const n = (p.ran || []).length, t = (p.ran || []).filter(Boolean).length; return [p.left < 0 ? '' : T(TEXT.nPair, p.left), n ? T(TEXT.nRan, t, n - t) : ''].filter(Boolean).join(' '); } if (!p.n) return ''; if (who.sign === 'copy') return p.a[0] + p.a[2] ? T(TEXT.nCopy, ...p.a) : ''; if (who.sign === 'number') return T(TEXT.nNumber, p.L.slice(-5).join(' '), p.T.slice(-5).join(' '));
     const off = p.n - p.on; return [p.on ? T(TEXT.nSign, who.sign, p.on, p.onLies, p.onLive) : '', off ? T(TEXT.nCalm, off, p.lies - p.onLies, p.live - p.onLive) : ''].filter(Boolean).join(' · ');
   }
   const rumour = () => T(TEXT.rumour, who.sign, d.hint);

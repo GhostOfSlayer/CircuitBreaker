@@ -1,3 +1,13 @@
+# CHANGELOG — CIRCUIT BREAKER v19.5.0 (Time to read them)
+
+- **Time to work a sign out.** Everyone has more lives. A lamp's sign is never wrong the first two times, and shows by the second.
+- **Leaving can be right.** The pot is now 1,600, 2,900, 4,300, 5,900, 7,700, 9,600 and 12,800. In simulated nights, someone who does not read the signs does best to leave after two wins, and someone who does should stay.
+- **TWIN is fairer:** when current runs, both lamps mostly flicker if they swapped, and your notes keep count.
+- Shop prices: 3,000, 6,000, 10,000 and 16,000. What you bought and saved stays.
+- An unfinished night goes on. Records stay. Cache `circuit-breaker-v19-5-0`; assets `?v=19.5.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.4.0 (Your bluff counts)
 
 - **A dead lever is a risk too:** if the other side says "I pull" and it was dead, the one who hid it loses 1 life. Never putting current in used to be the best plan (82% of nights for someone who knows every sign, against 65% for mixing). Now mixing wins 61% and never using current 44%.

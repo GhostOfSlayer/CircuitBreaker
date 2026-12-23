@@ -40,13 +40,13 @@ test('what you keep and what the bosses do', () => {
 test('every lamp lies and gives itself away as often as rivals.js says', () => {
   for (const w of [...RIVALS, ...BOSSES].flatMap((w) => w.sign === 'pair' ? [w] : (w.sign === 'copy' || w.sign === 'number' ? ['lie', 'truth'] : ['lie', 'truth', 'live']).map((mean) => ({ ...w, mean })))) {
     let lies = 0, cause = 0, hit = 0, slip = 0; const N = 9000;
-    for (let i = 0; i < N; i++) { const d = D.create(); d.lied = i % 2 === 0; d.liar = i % 2; D.rivalHides(d, w); const l = d.lever, lie = l.live !== l.claim; lies += lie;
+    for (let i = 0; i < N; i++) { const d = D.create(); d.seen[1] = 2; d.lied = i % 2 === 0; d.liar = i % 2; D.rivalHides(d, w); const l = d.lever, lie = l.live !== l.claim; lies += lie;
       if (w.sign === 'pair') { assert.equal(lie, d.liar === 0); continue; } const c = w.sign === 'copy' ? d.lied === (w.mean === 'lie') : w.mean === 'truth' ? !lie : w.mean === 'live' ? l.live : lie, on = w.sign === 'copy' ? lie : w.sign === 'number' ? l.number % 2 === 1 : l.sign; if (c) { cause++; hit += on; } else slip += on; }
     if (w.sign === 'pair') continue; const near = (a, b, what) => assert.ok(Math.abs(a - b) < 0.04, `${w.id} ${what} ${a} ${b}`); near(hit / cause, w.hit, 'hit'); near(slip / (N - cause), w.slip, 'slip'); if (w.sign !== 'copy') near(lies / N, w.lie, 'lie');
   }
 });
 test('reading the lamps is what wins', () => {
-  for (const w of [...RIVALS, ...BOSSES]) { const rate = (k) => { let n = 0; for (let i = 0; i < 700; i++) n += play(D.create({ floor: w.floor, rule: w.rule }), w, k); return n / 700; }; const coin = rate('coin'), eyes = rate('eyes'); assert.ok(eyes > (w.id === 'TWIN' ? 0.52 : 0.62) && eyes > coin + (w.id === 'TWIN' ? 0.12 : 0.25), `${w.id} ${coin} ${eyes}`); }
+  for (const w of [...RIVALS, ...BOSSES]) { const rate = (k) => { let n = 0; for (let i = 0; i < 700; i++) n += play(D.create({ floor: w.floor, rule: w.rule }), w, k); return n / 700; }; const coin = rate('coin'), eyes = rate('eyes'); assert.ok(eyes > 0.62 && eyes > coin + 0.25, `${w.id} ${coin} ${eyes}`); }
 });
 test('thousands of duels end, and two phones with one seed agree', () => {
   for (let i = 0; i < 1500; i++) {
@@ -62,7 +62,7 @@ test('whatever you keep, every reward can be taken, and it is in the bag even wh
 test('a night is the same for one seed, never repeats a lamp, and the pot grows', () => {
   const sweep = (run) => { const ids = []; while (run.step !== 'over') { if (run.step === 'reward') Run.take(run, 0); else { ids.push(run.id); const d = Run.sit(run); d.phase = 'over'; d.winner = 0; Run.settle(run); } run = JSON.parse(JSON.stringify(run)); } return [ids, run]; };
   for (let seed = 0; seed < 300; seed++) { const [ids, r] = sweep(Run.create({ seed })); assert.deepEqual([ids[0], ids[2], ids[4], ids[6]], ['DIM', 'CAGE', 'TWIN', 'ARC']); assert.equal(new Set(ids).size, 7); assert.deepEqual([r.over, Run.score(r)], ['won', 12800]); assert.deepEqual(sweep(Run.create({ seed }))[0], ids); ids.forEach((id) => assert.ok(rivalById(id))); }
-  assert.deepEqual([1, 2, 7].map(Run.pot), [1000, 1600, 12800]); assert.deepEqual(sweep(Run.create({ day: '2027-01-01' }))[0], sweep(Run.create({ day: '2027-01-01' }))[0]);
+  assert.deepEqual([1, 2, 7].map(Run.pot), [1600, 2900, 12800]); assert.deepEqual(sweep(Run.create({ day: '2027-01-01' }))[0], sweep(Run.create({ day: '2027-01-01' }))[0]);
 });
 test('hiding is a real choice: over a whole night neither "never current" nor "always current" beats mixing them', () => {
   const night = (hides, answer) => { let n = 0; for (let i = 0; i < 1500; i++) { const run = Run.create({ seed: i }); while (run.step !== 'over') { if (run.step === 'reward') Run.take(run, 0); else { play(Run.sit(run), Run.rival(run), answer, hides); Run.settle(run); } } n += run.over === 'won'; } return n / 1500; };
@@ -78,4 +78,17 @@ test('what the shop sells', () => {
   d = at({ perks: ['HONOR'], turn: 0, set: { hp: [3, 5] } }, false, false); assert.ok(D.pull(d, false).healed); assert.deepEqual(d.hp, [5, 4]); d = at({ perks: ['HONOR'], turn: 0, set: { hp: [3, 5] } }, false, true); assert.ok(!D.pull(d, false).healed);
   d = at({ perks: ['DARE'], set: { rail: 2 } }, false); D.pull(d, true); assert.equal(d.hp[1], 3); d = at({ perks: ['BAIT'], turn: 0 }, false, true); D.pull(d, false); assert.equal(d.hp[1], 2, 'a dead lever passed off as live');
   for (let seed = 0; seed < 200; seed++) { const run = Run.create({ seed, own: ['WHISPER'] }); let s = Run.sit(run); s.phase = 'over'; s.winner = 0; Run.settle(run); assert.equal(run.offer[0], 'WHISPER'); Run.take(run, 0); while (run.step !== 'over') { if (run.step === 'reward') { Run.take(run, 0); continue; } s = Run.sit(run); const w = Run.rival(run); if (w.sign === 'pair') assert.equal(s.hint, s.liar ? 'left' : 'right'); else assert.equal(s.hint === w.mean, w.sign === 'copy' || w.sign === 'number'); s.phase = 'over'; s.winner = 0; Run.settle(run); } }
+});
+test('a lamp shows its sign by its second lever, and the first two times it is never wrong', () => {
+  for (const w of [...RIVALS, ...BOSSES].filter((x) => !['pair', 'copy', 'number'].includes(x.sign))) for (const mean of ['lie', 'truth', 'live']) for (let i = 0; i < 300; i++) {
+    const d = D.create({ hp: [99, 99] }); let shown = 0; for (let k = 0; k < 2; k++) { D.rivalHides(d, { ...w, mean }); const l = d.lever, lie = l.live !== l.claim; assert.equal(l.sign, mean === 'live' ? l.live : mean === 'lie' ? lie : !lie); shown += l.sign; D.pull(d, true); D.hide(d, false, false); D.pull(d, true); } assert.ok(shown, `${w.id} ${mean}`);
+  }
+});
+test('TWIN mostly trembles when it swaps, and only then', () => {
+  let swaps = 0, told = 0; const N = 6000; for (let seed = 0; seed < N; seed++) { const d = D.create({ rule: 'PAIR', seed: seed * 7919 }), was = d.liar; D.hide(d, true, true); const r = D.pull(d, true), swap = d.liar !== was; swaps += swap; told += r.twitch === swap; }
+  assert.ok(Math.abs(swaps / N - 0.5) < 0.03 && Math.abs(told / N - D.TWITCH) < 0.03, `${swaps / N} ${told / N}`);
+});
+test('leaving is right for a player who does not read the signs, staying for one who does', () => {
+  const N = 2500, coins = (answer, stop) => { let c = 0; for (let i = 0; i < N; i++) { const run = Run.create({ seed: i * 31 }); while (run.step !== 'over') { if (run.step === 'reward') { if (run.at >= stop) Run.leave(run); else Run.take(run, 0); } else { play(Run.sit(run), Run.rival(run), answer); Run.settle(run); } } c += Run.score(run); } return c / N; };
+  assert.ok(coins('word', 2) > coins('word', 9) * 1.3); assert.ok(coins('learn', 9) > coins('learn', 2) * 1.3);
 });
