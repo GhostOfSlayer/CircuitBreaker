@@ -30,7 +30,7 @@ const BOSSES = [
     law: ['Ο ένας λέει πάντα ψέματα, ο άλλος πάντα αλήθεια. Όταν τρέχει ρεύμα, μπορεί να αλλάξουν ρόλους.', 'One always lies, the other never does. When current runs, they may swap.'],
     meet: [['Εγώ λέω αλήθεια. Όχι, εγώ!', 'I tell the truth. No, I do!']], hurt: [['Εσύ φταις! Όχι, εσύ!', 'Your fault! No, yours!']], smug: [['Δύο φορές καλύτεροι.', 'Twice as good.']], win: [['Κερδίσαμε! Εγώ κέρδισα!', 'We won! I won!']], lose: [['Σβήνουμε μαζί.', 'We go out together.']] },
   { id: 'ARC', name: 'ARC', f: 0, boss: true, rule: 'FLOOR', floor: 3, tag: ['Τελευταίο boss', 'Last boss'], lie: 0.55, hot: 0.05, sign: 'flicker', hit: 0.85, slip: 0.25, trust: 'learn', nerve: 0.2, wit: 1.4,
-    law: ['Η ράγα δεν πέφτει ποτέ κάτω από 3. Και έχει μάθει να τρεμοπαίζει και στα ψέματα.', 'The rail never drops below 3. And it has learned to fake a flicker.'],
+    law: ['Ο κίνδυνος δεν πέφτει ποτέ κάτω από 3. Και έχει μάθει να τρεμοπαίζει και στα ψέματα.', 'The danger never drops below 3. And it has learned to fake a flicker.'],
     meet: [['Όλο το ρεύμα της πόλης είμαι εγώ.', 'All the current in this city is me.']], hurt: [['Αποδεκτή απώλεια.', 'Acceptable loss.']], smug: [['Σκοτάδι.', 'Darkness.']], win: [['Η πόλη μένει δική μου.', 'The city stays mine.']], lose: [['Ποιος… έσβησε… το φως;', 'Who… turned off… the light?']] }
 ];
 const rivalById = (id) => [...RIVALS, ...BOSSES].find((r) => r.id === id);
