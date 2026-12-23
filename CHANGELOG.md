@@ -1,3 +1,10 @@
+# CHANGELOG — CIRCUIT BREAKER v19.3.1 (NIXIE's number)
+
+- **NIXIE's number is no longer hidden behind the lever** on phones. It is the only thing that gives NIXIE away.
+- Rules, lamps and saves unchanged. Cache `circuit-breaker-v19-3-1`; assets `?v=19.3.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.3.0 (No free wins)
 
 - **A lamp notices when you say "You pull" three times in a row** and stops putting current in for you. Always leaving the lever dead and always answering "You pull" won 62% against DIM and 68% against FLICK; now 47% and 38%. Reading the lamps wins about as often as before.
