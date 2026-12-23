@@ -136,10 +136,10 @@ const App = (() => {
   }
   // A duel that is already decided keeps its result; only the rematch goes.
   function gone(room) {
-    if (!room.began || Net.room !== room || room.playing && Table.duel.phase === 'over') return;
+    if (!room.began || room.told || Net.room !== room || room.playing && Table.duel.phase === 'over') return;
     const more = document.querySelector('#box[open] [data-do=more]');
     if (more) { more.disabled = true; $('onState').textContent = T(TEXT.onLeft); return; }
-    room.playing = false; Table.close(); box(`<h2>${T(TEXT.onLeft)}</h2><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
+    room.told = true; room.playing = false; Table.close(); box(`<h2>${T(TEXT.onLeft)}</h2><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
   }
   // The host's first word is the seed. Both phones then run the same duel; whoever lost last time hides first.
   async function begin(room, me, round = 0) {

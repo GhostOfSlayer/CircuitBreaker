@@ -68,6 +68,20 @@ test('a friend who leaves is told to the other one, in the middle of a duel and 
   const [a, b] = await start(); await b.click('#leave'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); clean(b);
   const [c, d] = await start(); await Promise.all([playOn(c), playOn(d)]); await d.close(); await c.waitForFunction(() => /φίλος σου έφυγε/.test($('onState').textContent)); assert.ok(await c.isDisabled('#box [data-do=more]')); clean(c); r.close();
 });
+test('"your friend left" is said once, and a cancelled invitation leaves no room open', async () => {
+  const r = await relay(), a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u]; const i = window.setInterval; window.setInterval = (f, ms) => i(f, ms / 40); }, r.url); await aim(a);
+  try {
+  await a.evaluate(() => { document.querySelector('[data-do=online]').click(); document.querySelector('#box [data-do=stop]').click(); }); await a.waitForTimeout(300); assert.equal(await a.evaluate(() => Net.room), null);
+  await a.click('[data-do=online]'); const b = await g.open({ q: new URL(await a.innerText('.link')).hash, ls: learned }); await aim(b); await b.click('[data-do=join]'); await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open)));
+  await b.click('#leave'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.evaluate(() => { window.again = 0; new MutationObserver(() => again++).observe($('box'), { childList: true }); }); await a.waitForTimeout(600); assert.equal(await a.evaluate(() => again), 0); clean(a); clean(b);
+  } finally { r.close(); }
+});
+test('a connection that worked and dropped is tried again quickly, however often it drops', async () => {
+  const p = await g.open({ ls: learned }), waits = await p.evaluate(async () => {
+    const real = window.setTimeout, nap = () => new Promise((r) => real(r, 15)), made = [], waits = []; window.WebSocket = class { constructor() { made.push(this); } send() {} close() {} }; window.setTimeout = (f, ms) => { waits.push(ms); return real(f, 0); };
+    Net.relays = ['ws://x']; await Net.open(Net.secret(), {}); for (let i = 0; i < 8; i++) { made.at(-1).onmessage({ data: new Uint8Array([0x90, 3, 0, 1, 0]).buffer }); made.at(-1).onclose(); await nap(); } made.at(-1).onclose(); await nap(); Net.close(); return waits;
+  }); assert.deepEqual(waits, Array(9).fill(1500)); clean(p);
+});
 test('two phones with different versions do not start a duel', async () => {
   const r = await relay(), a = await g.open({ ls: learned }), b = await g.open({ ls: learned }); for (const p of [a, b]) await p.evaluate((u) => { Net.relays = [u]; }, r.url); await a.click('[data-do=online]'); const secret = (await a.innerText('.link')).split('=')[1];
   await b.evaluate((s) => Net.open(s, { lamp: 'DIM' }), secret); await a.waitForFunction(() => /διαφορετική έκδοση/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); r.close();

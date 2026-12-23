@@ -1,3 +1,12 @@
+# CHANGELOG — CIRCUIT BREAKER v19.2.1 (Online fixes)
+
+- After several drops, a phone reconnects to your friend in 1.5 seconds instead of waiting up to 20.
+- "Your friend left" is shown once. It was drawn again every 4 seconds, which could swallow a tap.
+- An invitation cancelled at once no longer keeps a hidden connection open.
+- Rules, lamps and saves unchanged. Cache `circuit-breaker-v19-2-1`; assets `?v=19.2.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.2.0 (Settings are back)
 
 - **Settings screen** on the home page: language, sound, volume, rail hum, vibration, less motion, text size.
