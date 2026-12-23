@@ -2,15 +2,16 @@
 //
 // One lever. The hider puts current in it or leaves it dead, and says which, true or not. The other one answers:
 // "I pull" or "You pull". If it was live, whoever pulled loses as many lives as the rail shows, and the rail falls back.
-// If it was dead, the rail climbs by one, whoever pulled gets an aid, and a wrong "You pull" costs the one who said it a life.
+// If it was dead, the rail climbs by one, whoever pulled gets an aid, and whoever was read wrong loses a life: the one who
+// said "You pull" for nothing, or the hider whose dead lever was pulled with "I pull". So leaving it dead is a risk too.
 // Then the other side hides.
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
   const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'];
   function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
-    return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'),
-      last: '', row: 0, liar: 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
+    return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'), bait: perks.includes('BAIT'), honor: perks.includes('HONOR'), dare: perks.includes('DARE'),
+      last: '', row: 0, liar: rule === 'PAIR' ? seed >>> 7 & 1 : 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
   }
   // The duel's own dice, so that two phones with the same seed always draw the same aids.
   function dice(d) { let a = d.seed + Math.imul(++d.n, 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
@@ -30,19 +31,21 @@ const Duel = (() => {
   // CAGE does not let the player answer "You pull" twice in a row.
   const canPush = (d, side) => !(d.rule === 'BARS' && side === 0 && d.last === 'push');
   function pull(d, self) { // self = the one who answers pulls
-    const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, wrong: false, aid: '', mirrored: d.mirror };
+    const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, wrong: false, caught: false, healed: false, aid: '', mirrored: d.mirror };
     if (by === 0) { d.last = self ? 'pull' : 'push'; d.row = self ? 0 : (d.row || 0) + 1; } // a duel saved before 19.3 has no row
     const hurt = (s, k) => { let n = Math.min(d.hp[s], k); if (s === 0 && d.spare && n >= d.hp[0]) { n = d.hp[0] - 1; d.spare = false; r.spared = true; } lost[s] = n; d.hp[s] -= n; };
+    const trap = d.bait && d.turn === 0 && r.lie ? 2 : 0; // your lie was believed
     if (live) {
       for (const s of d.mirror ? [who, 1 - who] : [who]) {
         if (d.fuse[s]) { d.fuse[s] = false; r.fused = true; continue; }
-        hurt(s, rail + (s === 1 && d.over3 && rail > 2 ? 1 : 0));
+        hurt(s, rail + (s === 1 && d.over3 && rail > 2 ? 1 : 0) + (s === 1 ? trap : 0));
       }
       d.rail = d.floor; if (d.rule === 'PAIR') d.liar = dice(d) < 0.5 ? 0 : 1;
     } else {
-      d.rail = Math.min(MAX, rail + 1); const k = dice(d); if (!self) { r.wrong = true; hurt(by, 1); }
+      d.rail = Math.min(MAX, rail + 1); const k = dice(d); if (self) { r.caught = true; hurt(1 - by, by === 0 && d.dare ? 2 : 1); } else { r.wrong = true; hurt(by, 1 + trap); }
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
+    if (d.honor && d.turn === 0 && !r.lie && self === live && d.hp[0] > 0 && d.hp[0] < d.max[0]) { d.hp[0] = d.max[0]; r.healed = true; } // you told the truth and were not believed
     d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (live) d.put[d.turn]++; if (d.turn === 0) d.lied = r.lie;
     d.mirror = false; d.lever = null; d.rounds++; d.turn = 1 - d.turn; d.phase = 'hide';
     if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.winner = d.hp[0] > 0 ? 0 : d.hp[1] > 0 ? 1 : r.who === 0 ? 1 : 0; }
@@ -51,15 +54,15 @@ const Duel = (() => {
 
   // ---- how a rival plays (the fields are explained in rivals.js) ----
   const clamp = (x, a = 0.05, b = 0.95) => Math.max(a, Math.min(b, x));
-  const fair = (rail) => 1.2 / (1.2 + rail); // how often a fair player puts current in: a full rail makes a dead lever tempting too
+  const fair = (rail) => 1.6 / (1.6 + rail); // how often a fair player puts current in: a full rail makes a dead lever tempting too
   function rivalHides(d, who, rnd = Math.random) {
     // Three times "You pull" in a row, and it stops putting current in for you.
     const live = rnd() < clamp((fair(d.rail) + who.hot) * (d.row >= 3 ? 0.3 : 1), 0.1, 0.85);
     let claim, extra = {};
-    if (who.sign === 'copy') claim = (rnd() < who.hit ? d.lied : !d.lied) ? !live : live; // lies when your last word was a lie
+    if (who.sign === 'copy') claim = (rnd() < who.hit) === (d.lied === (who.mean !== 'truth')) ? !live : live; // lies when your last word was a lie, or the other way round
     else if (who.sign === 'pair') claim = d.liar ? live : !live; // the left lamp speaks first; the right one always says the opposite
     else claim = rnd() < who.lie ? !live : live;
-    const cause = who.sign === 'honest' ? claim === live : who.sign === 'live' ? live : claim !== live, on = rnd() < (cause ? who.hit : who.slip);
+    const cause = who.mean === 'truth' ? claim === live : who.mean === 'live' ? live : claim !== live, on = rnd() < (cause ? who.hit : who.slip);
     if (who.sign === 'number') extra.number = Math.min(99, 10 + (rnd() * 45 | 0) * 2 + (on ? 1 : 0)); else if (who.sign !== 'copy' && who.sign !== 'pair') extra.sign = on;
     hide(d, live, claim, extra);
   }
@@ -81,7 +84,7 @@ const Duel = (() => {
     if (d.known !== undefined) return !d.known;
     const c = d.lever.claim, p = clamp((d.put[0] + 2 * fair(d.rail)) / (d.seen[0] + 2)), l = clamp(who.trust === 'learn' ? (d.lies[0] + 1) / (d.seen[0] + 2) : 1 - who.trust, 0.1, 0.9);
     const live = c ? p * (1 - l) / (p * (1 - l) + (1 - p) * l) : p * l / (p * l + (1 - p) * (1 - l));
-    const gain = (1 - live) * 2.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
+    const gain = (1 - live) * 3.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
     return rnd() < 1 / (1 + Math.exp(-gain * who.wit * 1.6));
   }
   return { MAX, BAG, AIDS, create, actor, hide, canUse, use, canPush, pull, dice, rivalHides, rivalAid, rivalPulls };

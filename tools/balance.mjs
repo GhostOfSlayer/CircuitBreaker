@@ -1,34 +1,45 @@
-// node tools/balance.mjs [games]: how often four kinds of player win. Run it after changing numbers in js/.
-//  trick: always leaves the lever dead and always answers "You pull". It must never be a sure win.
-//  coin: answers at random.   word: believes what is said and plays fairly.   eyes: knows every sign and trusts it.
+// node tools/balance.mjs [games]: how often different players win. Run it after changing numbers in js/.
+// How a player answers:
+//  coin: at random.   word: believes what is said.   learn: works out what the sign means as it plays.   eyes: knows it from the start.
+//  push: always "You pull".
+// How a player hides: mix: current about as often as is fair.   dead: never.   live: always.
+// No habit may beat mix, and reading (learn, eyes) must be what wins.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), D = require('../js/duel.js'), R = require('../js/run.js'), { RIVALS, BOSSES } = require('../js/rivals.js'), rnd = Math.random;
-// Chance that the lever is live, for someone who knows how this rival gives itself away.
-export function read(d, w) {
-  const { claim, sign, number } = d.lever, p = Math.max(0.1, Math.min(0.85, 1.2 / (1.2 + d.rail) + w.hot));
-  if (w.sign === 'pair') return d.swapped ? p : (d.liar ? claim : !claim) ? 1 : 0;
-  const like = (live) => { const lie = claim !== live; if (w.sign === 'copy') return (lie === d.lied) ? w.hit : 1 - w.hit;
-    const on = w.sign === 'number' ? number % 2 === 1 : sign, cause = w.sign === 'honest' ? !lie : w.sign === 'live' ? live : lie, q = cause ? w.hit : w.slip; return (lie ? w.lie : 1 - w.lie) * (on ? q : 1 - q); };
-  const a = p * like(true), b = (1 - p) * like(false); return a / (a + b);
+const fair = (rail) => 1.6 / (1.6 + rail), means = (w) => w.sign === 'copy' || w.sign === 'number' ? ['lie', 'truth'] : ['lie', 'truth', 'live'];
+// How likely this lever is, if it is `live` and the sign means `mean`.
+function like(l, w, lied, mean, live) {
+  const lie = l.claim !== live; if (w.sign === 'copy') return lie === (lied === (mean === 'lie')) ? w.hit : 1 - w.hit;
+  const on = w.sign === 'number' ? l.number % 2 === 1 : l.sign, q = (mean === 'live' ? live : mean === 'truth' ? !lie : lie) ? w.hit : w.slip; return (lie ? w.lie : 1 - w.lie) * (on ? q : 1 - q);
 }
-export function play(d, w, kind) {
+export function play(d, w, answer = 'eyes', hides = 'mix') {
+  const know = Object.fromEntries(means(w).map((m) => [m, answer === 'eyes' ? +(m === w.mean) : d.hint && w.sign !== 'pair' && (d.hint === m) === (means(w).length > 2) ? 0 : 1])); let liar = d.hint === 'left' ? 1 : d.hint === 'right' ? 0 : null; // of TWIN: seen, not peeked at
+  const read = () => {
+    const p = Math.max(0.1, Math.min(0.85, fair(d.rail) + w.hot)); if (w.sign === 'pair') return liar === null ? p : (liar ? d.lever.claim : !d.lever.claim) ? 1 : 0;
+    let a = 0, b = 0; for (const m in know) { a += know[m] * p * like(d.lever, w, d.lied, m, true); b += know[m] * (1 - p) * like(d.lever, w, d.lied, m, false); } return a / (a + b);
+  };
+  const end = (self) => {
+    const l = d.lever, lied = d.lied, r = D.pull(d, self); if (r.hider !== 1) { if (r.live) liar = null; return; }
+    if (w.sign === 'pair') liar = r.live ? null : r.lie ? 0 : 1; else for (const m in know) know[m] *= like(l, w, lied, m, r.live) + 1e-6;
+  };
   for (let g = 0; d.phase !== 'over' && g < 500; g++) {
-    const me = D.actor(d) === 0;
-    if (!me) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else { const r = D.pull(d, D.rivalPulls(d, w)); d.swapped = r.live; } delete d.known; continue; }
-    if (kind !== 'coin') for (const id of ['CELL', d.rail > 2 ? 'FUSE' : '', d.hp[0] <= d.rail ? 'GROUND' : '']) D.use(d, 0, id);
-    if (d.phase === 'hide') { const live = kind !== 'trick' && rnd() < 1.2 / (1.2 + d.rail); D.hide(d, live, rnd() < 0.5 ? live : !live); continue; }
-    let live = kind === 'coin' ? 0.5 : kind === 'trick' ? 1 : kind === 'word' ? (d.lever.claim ? 0.7 : 0.4) : read(d, w); if (kind !== 'coin' && live > 0.1 && live < 0.9 && D.use(d, 0, 'TESTER')) live = d.lever.live ? 1 : 0;
-    if (live > 0.8) D.use(d, 0, 'SURGE');
-    const self = kind === 'coin' ? rnd() < 0.5 : (1 - live) * 2.2 > live * 2 * d.rail; const r = D.pull(d, self || !D.canPush(d, 0)); d.swapped = r.live;
+    if (D.actor(d) === 1) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else end(D.rivalPulls(d, w)); delete d.known; continue; }
+    if (answer !== 'coin') for (const id of ['CELL', d.rail > 2 ? 'FUSE' : '', d.hp[0] <= d.rail ? 'GROUND' : '']) D.use(d, 0, id);
+    if (d.phase === 'hide') { const live = hides === 'live' || hides === 'mix' && rnd() < fair(d.rail); D.hide(d, live, rnd() < 0.5 ? live : !live); continue; }
+    let live = answer === 'push' ? 1 : answer === 'word' ? (d.lever.claim ? 0.7 : 0.4) : read(); if (answer !== 'coin' && live > 0.1 && live < 0.9 && D.use(d, 0, 'TESTER')) live = d.lever.live ? 1 : 0;
+    if (live > 0.8 && answer !== 'push') D.use(d, 0, 'SURGE');
+    end((answer === 'coin' ? rnd() < 0.5 : (1 - live) * 1.6 > live * d.rail) || !D.canPush(d, 0));
   }
   return d.winner === 0;
 }
+export const PLAYERS = [['push', 'dead'], ['coin', 'mix'], ['word', 'mix'], ['learn', 'dead'], ['learn', 'live'], ['learn', 'mix'], ['eyes', 'dead'], ['eyes', 'live'], ['eyes', 'mix']];
 if (process.argv[1].endsWith('balance.mjs')) {
-  const N = +process.argv[2] || 3000, pct = (x) => (100 * x).toFixed(0).padStart(3) + '%'; let rounds = 0;
-  for (const w of [...RIVALS, ...BOSSES]) console.log(w.id.padEnd(6), ['trick', 'coin', 'word', 'eyes'].map((k) => { let n = 0; for (let i = 0; i < N; i++) { const d = D.create({ floor: w.floor, rule: w.rule }); n += play(d, w, k); rounds += d.rounds; } return `${k} ${pct(n / N)}`; }).join('  '));
-  console.log('rounds per duel', (rounds / N / 36).toFixed(1));
-  for (const [name, o] of [['night', {}], ['hard', { hard: 1 }], ['daily', { day: 'x' }]]) for (const k of ['trick', 'coin', 'word', 'eyes']) {
-    const got = Array(8).fill(0); for (let i = 0; i < N; i++) { const run = R.create(o.day ? { day: 'x' + i } : o); while (run.step !== 'over') { if (run.step === 'reward') { R.take(run, rnd() * 2 | 0); continue; } play(R.sit(run), R.rival(run), k); R.settle(run); } got[run.at]++; }
-    let c = N; console.log(name.padEnd(6), k, 'reaches', got.map((n) => { const s = pct(c / N); c -= n; return s; }).join(' '));
-  }
+  const N = +process.argv[2] || 3000, pct = (x) => (100 * x).toFixed(0).padStart(3) + '%', head = PLAYERS.map((k) => k.join('/').padStart(11)).join(''); let rounds = 0;
+  console.log('one table'.padEnd(10) + head);
+  for (const w of [...RIVALS, ...BOSSES]) console.log(w.id.padEnd(10) + PLAYERS.map((k) => { let n = 0; for (let i = 0; i < N; i++) { const d = D.create({ floor: w.floor, rule: w.rule }), m = means(w); n += play(d, w.sign === 'pair' ? w : { ...w, mean: m[i % m.length] }, ...k); rounds += d.rounds; } return pct(n / N).padStart(11); }).join(''));
+  console.log('rounds per duel', (rounds / N / 9 / PLAYERS.length).toFixed(1));
+  for (const [name, o] of [['night', {}], ['hard', { hard: 1 }], ['daily', { day: 'x' }]]) { console.log(`\n${name}: chance to win each table, for those who get there, and the whole thing`); for (const k of PLAYERS) {
+    const got = Array(8).fill(0); for (let i = 0; i < N; i++) { const run = R.create(o.day ? { day: 'x' + i } : o); while (run.step !== 'over') { if (run.step === 'reward') { R.take(run, rnd() * run.offer.length | 0); continue; } play(R.sit(run), R.rival(run), ...k); R.settle(run); } got[run.at]++; }
+    let c = N; const n = o.day ? 3 : 7, out = []; for (let i = 0; i < n; i++) { const left = c - got[i]; out.push(pct(c ? left / c : 0)); c = left; } console.log(k.join('/').padEnd(11), out.join(' '), ' all', pct(c / N));
+  } }
 }

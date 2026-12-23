@@ -1,29 +1,40 @@
-// CircuitBreaker: the Night (seven tables, a pot that doubles, leave or go on) and the Daily (three tables, the same for everyone).
+// CircuitBreaker: the Night (seven tables, a pot that grows, leave or go on) and the Daily (three tables, the same for everyone).
 // Plain JSON made from a seed, so a night can be saved and continued.
 'use strict';
 const Run = (() => {
   const node = typeof module !== 'undefined', D = node ? require('./duel.js') : Duel, R = node ? require('./rivals.js') : { RIVALS, BOSSES };
-  const NIGHT = [{ hp: 3, pool: ['DIM'] }, { hp: 4, pool: ['FLICK', 'AMPER'] }, { hp: 4, pool: ['CAGE'] }, { hp: 5, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 5, pool: ['TWIN'] }, { hp: 5, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 7, pool: ['ARC'] }];
+  const NIGHT = [{ hp: 4, pool: ['DIM'] }, { hp: 4, pool: ['FLICK', 'AMPER'] }, { hp: 4, pool: ['CAGE'] }, { hp: 5, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 5, pool: ['TWIN'] }, { hp: 5, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 7, pool: ['ARC'] }];
   const DAILY = [{ hp: 4, pool: ['DIM', 'FLICK', 'AMPER'] }, { hp: 4, pool: ['VERA', 'GLINT', 'NIXIE'] }, { hp: 5, pool: ['CAGE', 'TWIN'] }];
   const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 5;
+  const SHOP = { WHISPER: 3000, HONOR: 5000, BAIT: 8000, DARE: 12000 }; // rewards you buy once with what you walked away with; after that a night offers them
+  const POT = [0, 1000, 1600, 2400, 3400, 4600, 6200, 12800]; // what you may leave with after so many wins. It grows slower and slower, so that leaving can be right, until the last lamp
   function rng(seed, salt) { let a = (seed ^ Math.imul(salt + 1, 0x9E3779B1)) >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const draw = (r, a) => a.splice(r() * a.length | 0, 1)[0];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const plan = (run) => run.day ? DAILY : NIGHT;
-  const pot = (at) => at ? 100 * 2 ** (at - 1) : 0; // what you may leave with after `at` wins: 100, 200, 400 … 6400
-  function create({ seed = Math.random() * 2 ** 32 >>> 0, day = '', hard = 0 } = {}) {
+  const pot = (at) => POT[at];
+  // Who gives itself away how, this time: a sign for each lamp and what it means. GLINT, NIXIE and ARC keep their sign and TWIN its rule; only the meaning changes.
+  function deal(seed) {
+    const r = rng(seed, 500), cues = ['flicker', 'smile', 'glow', 'slow', 'flicker'], out = {}, mean = (n) => ['lie', 'truth', 'live'][r() * n | 0];
+    const grin = cues.splice(1, 1)[0]; out.VERA = draw(r, cues); cues.push(grin); // her calm face already smiles
+    for (const id of ['DIM', 'FLICK', 'AMPER', 'CAGE']) out[id] = draw(r, cues);
+    for (const id in out) out[id] = [out[id], mean(3)]; out.ARC = ['flicker', mean(3)]; out.GLINT = ['copy', mean(2)]; out.NIXIE = ['number', mean(2)]; return out;
+  }
+  const dress = (w, signs) => signs && signs[w.id] ? { ...w, sign: signs[w.id][0], mean: signs[w.id][1] } : w;
+  function create({ seed = Math.random() * 2 ** 32 >>> 0, day = '', hard = 0, first = false, own = [] } = {}) {
     if (day) seed = hash('lamps ' + day);
-    const run = { v: 3, seed, day, hard, at: 0, perks: [], beat: [], bag: [], left: 0, step: 'path', id: '', duel: null, offer: null, over: '' };
+    const run = { v: 3, seed, day, hard, at: 0, perks: [], beat: [], bag: [], left: 0, step: 'path', id: '', duel: null, offer: null, over: '', own: day ? [] : own.slice(), signs: first ? null : deal(seed) }; // the first night keeps the signs of rivals.js, which the first table teaches
     run.id = next(run); return run;
   }
   function next(run) { const r = rng(run.seed, run.at * 2), pool = plan(run)[run.at].pool.filter((id) => !run.beat.includes(id)); return pool[r() * pool.length | 0]; }
   // The hard night: signs are easier to miss and easier to fake, and every rival has one more life.
-  const rival = (run) => { const b = [...R.RIVALS, ...R.BOSSES].find((x) => x.id === run.id); return run.hard ? { ...b, hit: b.sign === 'pair' ? 1 : b.hit - 0.1, slip: b.sign === 'pair' ? 0 : b.slip + 0.1, wit: b.wit + 0.3 } : b; };
+  const rival = (run) => { const b = dress([...R.RIVALS, ...R.BOSSES].find((x) => x.id === run.id), run.signs); return run.hard ? { ...b, hit: b.sign === 'pair' ? 1 : b.hit - 0.1, slip: b.sign === 'pair' ? 0 : b.slip + 0.1, wit: b.wit + 0.3 } : b; };
   function sit(run) {
     const w = rival(run), r = rng(run.seed, run.at * 2 + 90), has = (p) => run.perks.includes(p), mine = HP + run.perks.filter((p) => p === 'BODY').length, theirs = plan(run)[run.at].hp + run.hard;
     const bag = [...(has('LENS') ? ['TESTER'] : []), ...(has('FUSED') ? ['FUSE'] : []), ...(has('POCKET') ? [D.AIDS[r() * 6 | 0]] : []), ...run.bag]; // a full bag drops what was carried over, never what was promised
     run.duel = D.create({ hp: [mine, theirs], floor: w.floor, rule: w.rule, perks: run.perks, bag: [bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.step = 'duel';
+    if (has('WHISPER')) { const not = ['lie', 'truth', 'live'].filter((m) => m !== w.mean); run.duel.hint = w.sign === 'pair' ? run.duel.liar ? 'left' : 'right' : w.sign === 'copy' || w.sign === 'number' ? w.mean : not[r() * 2 | 0]; } // the true meaning when there are two, a wrong one when there are three
     return run.duel;
   }
   function settle(run) {
@@ -32,11 +43,13 @@ const Run = (() => {
     run.beat.push(run.id); run.bag = d.bag[0].slice(); run.left += d.hp[0]; run.at++;
     if (run.at === plan(run).length) { run.over = 'won'; run.step = 'over'; return run; }
     const r = rng(run.seed, run.at * 2 + 1), can = PERKS.filter((p) => p === 'BODY' ? run.perks.filter((x) => x === p).length < 2 : !run.perks.includes(p));
-    run.offer = can.length > 1 ? [draw(r, can), draw(r, can)] : can; run.step = 'reward'; return run;
+    const mine = (run.own || []).filter((p) => !run.perks.includes(p));
+    // what you bought comes on top of the usual two
+    run.offer = [...(mine.length ? [draw(r, mine)] : []), ...(can.length > 1 ? [draw(r, can), draw(r, can)] : can)]; run.step = 'reward'; return run;
   }
   function take(run, i) { run.perks.push(run.offer[i]); run.offer = null; run.step = 'path'; run.id = next(run); return run; }
   function leave(run) { run.over = 'left'; run.step = 'over'; run.offer = null; return run; }
-  const score = (run) => run.day ? run.at * 100 + run.left * 10 : run.over === 'lost' ? 0 : pot(run.at) * (run.hard ? 2 : 1) * (run.over === 'won' ? 2 : 1);
-  return { create, plan, pot, rival, sit, settle, take, leave, score, dayKey, PERKS, HP };
+  const score = (run) => run.day ? run.at * 100 + run.left * 10 : run.over === 'lost' ? 0 : pot(run.at) * (run.hard ? 2 : 1);
+  return { create, plan, pot, deal, dress, rival, sit, settle, take, leave, score, dayKey, PERKS, SHOP, HP };
 })();
 if (typeof module !== 'undefined') module.exports = Run;

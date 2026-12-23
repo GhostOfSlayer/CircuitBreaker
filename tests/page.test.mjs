@@ -9,8 +9,8 @@ const fits = async (p) => { const bad = await p.evaluate(() => { if (App.screen 
 
 test('a new player learns at the first table: the first lie is caught, and the night goes on', async () => {
   const p = await g.open(); await p.click('[data-do=night]'); await p.waitForSelector('#acts [data-do=you]'); assert.match(await p.innerText('#msg'), /τρεμόπαιξε/); assert.ok(await p.isDisabled('#acts [data-do=me]'));
-  await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 2); await p.click('[data-do=dead]'); await p.click('[data-do=say1]');
-  const end = await playOn(p, () => fits(p)); assert.ok(end); assert.ok(await p.evaluate(() => store.get('learned') && Table.notes.DIM.n > 0)); clean(p);
+  await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 3); await p.click('[data-do=dead]'); await p.click('[data-do=say1]');
+  const end = await playOn(p, () => fits(p)); assert.ok(end); assert.ok(await p.evaluate(() => store.get('learned') && Table.notes.DIM.w + Table.notes.DIM.l > 0)); clean(p);
 });
 for (const locale of ['el-GR', 'en-GB']) test(`the night, the Daily, every lamp and one phone for two, in ${locale}`, async () => {
   const p = await g.open({ locale, ls: { ...learned, 'panel-notes': JSON.stringify(Object.fromEntries(['DIM', 'FLICK', 'AMPER', 'VERA', 'GLINT', 'NIXIE', 'CAGE', 'TWIN', 'ARC'].map((x) => [x, { w: 1, l: 1, n: 0, lies: 0, on: 0, hit: 0, a: [0, 0, 0, 0], L: [], T: [] }]))) } }), check = () => fits(p);
@@ -19,7 +19,7 @@ for (const locale of ['el-GR', 'en-GB']) test(`the night, the Daily, every lamp 
 });
 test('leaving with the pot, a whole night won, and the hard night after it', async () => {
   const p = await g.open({ ls: learned }), win = () => p.evaluate(() => { const r = App.run; if (r.step === 'path') Run.sit(r); r.duel.phase = 'over'; r.duel.winner = 0; r.duel.hp = [2, 0]; store.set('night', r); });
-  await p.click('[data-do=night]'); await win(); await p.reload(); await p.click('[data-do=cont]'); await p.waitForSelector('[data-do=leave]'); assert.match(await p.innerText('.pot'), /100/); await p.click('[data-do=leave]'); assert.match(await p.innerText('#box'), /100/); await p.click('#box [data-go]');
+  await p.click('[data-do=night]'); await win(); await p.reload(); await p.click('[data-do=cont]'); await p.waitForSelector('[data-do=leave]'); assert.match(await p.innerText('.pot'), /1\.000/); await p.click('[data-do=leave]'); assert.match(await p.innerText('#box'), /1\.000/); assert.equal(await p.evaluate(() => store.get('bank').coins), 1000); await p.click('#box [data-go]');
   for (let i = 0; i < 7; i++) { await win(); await p.reload(); await p.click('[data-do=cont]'); if (i < 6) await p.click('[data-do=take]'); } await p.waitForSelector('#box .score'); assert.match(await p.innerText('#box'), /12\.800/); await p.click('#box [data-go]'); await p.click('[data-do=hard]'); assert.equal(await p.evaluate(() => App.run.hard), 1); clean(p);
 });
 test('closing the game loses nothing', async () => {
@@ -28,7 +28,7 @@ test('closing the game loses nothing', async () => {
 });
 test('a night frozen by 19.0.0 goes on, and the home screen tells the true pot', async () => {
   const run = { v: 3, seed: 1, day: '', hard: 1, at: 6, perks: ['LENS', 'POCKET', 'FUSED', 'SPARE', 'OVERLOAD'], beat: ['DIM', 'FLICK', 'CAGE', 'AMPER', 'TWIN', 'GLINT'], bag: [], left: 9, step: 'reward', id: 'GLINT', duel: null, offer: ['BODY', null], over: '' };
-  const p = await g.open({ ls: { ...learned, 'panel-night': JSON.stringify(run) } }); assert.match(await p.innerText('[data-do=cont]'), /6\.400/); await p.click('[data-do=cont]'); await p.click('[data-do=take]'); assert.match(await p.innerText('.face'), /ARC/); clean(p);
+  const p = await g.open({ ls: { ...learned, 'panel-night': JSON.stringify(run) } }); assert.match(await p.innerText('[data-do=cont]'), /12\.400/); await p.click('[data-do=cont]'); await p.click('[data-do=take]'); assert.match(await p.innerText('.face'), /ARC/); clean(p);
 });
 test('a duel left halfway in 19.0 is played on, and can be backed up', async () => {
   const p = await g.open({ ls: learned }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); await p.evaluate(() => { const r = App.run; delete r.duel.put; r.duel.lever.live = true; store.set('night', r); }); await p.reload();
@@ -102,4 +102,14 @@ test('language and sound are remembered, and every button is big enough to tap',
   const p = await g.open({ locale: 'en-US', ls: learned }); await p.click('[data-do=settings]'); await p.click('#box [data-v="sound:false"]'); await p.click('#box .main'); await p.click('[data-do=lang]'); await p.reload(); assert.match(await p.innerText('#home'), /English/); assert.equal(await p.evaluate(() => Sound.on), false);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.textContent)), []);
   assert.ok(await p.evaluate(() => document.documentElement.scrollHeight - innerHeight) <= 40); clean(p);
+});
+test('the shop: what you walked away with buys a reward once, and the next night offers it', async () => {
+  const p = await g.open({ w: 360, ls: { ...learned, 'panel-bank': '{"coins":8500,"own":[]}' } }); await p.click('[data-do=shop]'); assert.ok(await p.isDisabled('#box [data-v=DARE]')); await p.click('#box [data-v=BAIT]'); assert.ok(await p.isDisabled('#box [data-v=BAIT]')); assert.ok(await p.isDisabled('#box [data-v=WHISPER]')); assert.deepEqual(await p.evaluate(() => store.get('bank')), { coins: 500, own: ['BAIT'] });
+  assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); await p.click('#box [data-do=back]'); await p.click('[data-do=night]'); assert.match(await p.innerText('.law'), /σημάδια άλλαξαν/); await p.click('[data-do=sit]');
+  await p.evaluate(() => { const r = App.run; r.duel.phase = 'over'; r.duel.winner = 0; store.set('night', r); }); await p.reload(); await p.click('[data-do=cont]'); assert.match(await p.innerText('#path [data-v="0"]'), /Δόλωμα/); clean(p);
+});
+test('at a boss too, your notes are on the table', async () => {
+  const run = { v: 3, seed: 1, day: '', hard: 0, at: 2, perks: ['WHISPER'], beat: ['DIM', 'FLICK'], bag: [], left: 3, step: 'path', id: 'CAGE', duel: null, offer: null, over: '', own: [], signs: { CAGE: ['glow', 'live'] } };
+  const p = await g.open({ w: 360, ls: { ...learned, 'panel-night': JSON.stringify(run) } }); await p.click('[data-do=cont]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); assert.match(await p.innerText('#note'), /Φήμη.*η λάμψη.*δύο φορές/s);
+  await p.click('#acts [data-do=me]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#note'), /ψέμα \d, ρεύμα \d/); await fits(p); clean(p);
 });
