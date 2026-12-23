@@ -6,7 +6,7 @@
 'use strict';
 const Net = {
   relays: ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'],
-  room: null,
+  room: null, tries: 0,
   hex: (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join(''),
   async sha(s) { return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); },
   secret() { return this.hex(crypto.getRandomValues(new Uint8Array(10))); },
@@ -17,8 +17,9 @@ const Net = {
   async opens(c, { live, salt }) { return this.hex(await this.sha(`${salt}|${live}`)) === c; },
 
   async open(secret, me, onChange = () => {}) {
-    this.close();
+    this.close(); const mine = this.tries;
     const topic = 'cblamps/' + this.hex((await this.sha('room ' + secret)).slice(0, 12)), key = await crypto.subtle.importKey('raw', await this.sha('key ' + secret), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    if (mine !== this.tries) return null; // cancelled before there was a room to close
     const room = this.room = { secret, id: this.secret(), me, them: null, log: [], read: 0, got: [], waiting: null, seen: 0, up: 0, dead: false, socks: [] };
     const lock = async (what) => {
       const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(what)))), all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return all;
@@ -43,12 +44,12 @@ const Net = {
     room.next = () => new Promise((r) => { room.waiting = r; feed(); }); // the friend's next move
     room.quiet = () => !room.them || Date.now() - room.seen > 15000;
     const join = (url, n = 0) => {
-      if (room.dead) return; const s = Mqtt(url, topic, hear, () => { room.up++; onChange(); tell(); }, () => { if (s.was) { room.up--; onChange(); } room.socks = room.socks.filter((x) => x !== s); room.retry = setTimeout(() => join(url, n + 1), Math.min(20000, 1500 * 2 ** (s.was ? 0 : n))); }); room.socks.push(s);
+      if (room.dead) return; const s = Mqtt(url, topic, hear, () => { room.up++; onChange(); tell(); }, () => { if (s.was) { room.up--; onChange(); } room.socks = room.socks.filter((x) => x !== s); room.retry = setTimeout(() => join(url, s.was ? 0 : n + 1), Math.min(20000, 1500 * 2 ** (s.was ? 0 : n))); }); room.socks.push(s);
     };
     this.relays.forEach((u) => join(u)); room.beat = setInterval(() => { tell(); if (room.them) onChange(); }, 4000); room.wake = () => { if (!document.hidden) tell(); }; document.addEventListener('visibilitychange', room.wake);
     return room;
   },
-  close() { const r = this.room; if (!r) return; this.room = null; r.dead = true; if (r.them && !r.left && r.bye) r.bye(); clearInterval(r.beat); document.removeEventListener('visibilitychange', r.wake); for (const s of r.socks) s.close(); }
+  close() { this.tries++; const r = this.room; if (!r) return; this.room = null; r.dead = true; if (r.them && !r.left && r.bye) r.bye(); clearInterval(r.beat); document.removeEventListener('visibilitychange', r.wake); for (const s of r.socks) s.close(); }
 };
 addEventListener('pagehide', (e) => { if (!e.persisted) Net.close(); }); // closing the game says goodbye too
 // The few parts of MQTT 3.1.1 this needs: connect, subscribe to one topic, publish, ping.
