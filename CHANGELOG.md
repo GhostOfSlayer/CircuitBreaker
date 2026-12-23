@@ -1,3 +1,13 @@
+# CHANGELOG — CIRCUIT BREAKER v19.4.0 (Your bluff counts)
+
+- **A dead lever is a risk too:** if the other side says "I pull" and it was dead, the one who hid it loses 1 life. Never putting current in used to be the best plan (82% of nights for someone who knows every sign, against 65% for mixing). Now mixing wins 61% and never using current 44%.
+- **New signs every night.** Who flickers, grins, glows or takes long is dealt again, and it may mean a lie, the truth or current. Your notes count both, so you work it out at the table. The first night keeps the signs that the first table teaches.
+- **The pot is worth something.** What you walk away with buys four rewards in the new shop, which nights then offer you. The pot grows 1,000, 1,600, 2,400, 3,400, 4,600, 6,200 and 12,800 instead of doubling, so leaving can be the right call. The first Daily of the day pays too.
+- Your notes show at the bosses' tables. FLICK no longer smiles when calm. At the first table DIM's light never misleads. TWIN's liar is no longer always the left one at first.
+- An unfinished night goes on, with the new rule and the old signs. Records stay. Cache `circuit-breaker-v19-4-0`; assets `?v=19.4.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.3.1 (NIXIE's number, a clearer first table)
 
 - **NIXIE's number is no longer hidden behind the lever** on phones. It is the only thing that gives NIXIE away.

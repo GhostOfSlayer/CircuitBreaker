@@ -2,6 +2,7 @@
 'use strict';
 const App = (() => {
   let screen = 'home', playing = '', run = null, handlers = null;
+  const bank = () => store.get('bank', { coins: 0, own: [] }); // what you walked away with and have not spent, and what you bought
   const best = () => store.get('top', { pot: 0, won: false }), today = () => Run.dayKey(), dayLog = () => { const l = store.get('dday', {}); return l.day === today() ? l : { day: today(), score: null }; };
   const slot = (r) => r.day ? 'dailyrun' : 'night', keep = (r) => store.set(slot(r), r), saved = (k) => { const r = store.get(k); return r && r.v === 3 && r.step !== 'over' ? r : null; };
   const learned = () => store.get('learned', false), num = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, Lang.code === 'el' ? '.' : ',');
@@ -35,12 +36,12 @@ const App = (() => {
     show('home'); document.title = `CIRCUIT BREAKER v${APP_VERSION}`; const r = saved('night'), log = dayLog(), top = best();
     $('home').innerHTML = `<div class="hero" aria-hidden="true"><img class="l" src="${Table.art('VERA')}" alt=""><img class="r" src="${Table.art('AMPER')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
       <nav>${!learned() && !r ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.score(r))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
-      <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, log.score === null ? T(TEXT.dailySub) : T(TEXT.dailyDone, log.score))}${btn('list', TEXT.list, T(TEXT.listSub))}</div></nav>
-      ${top.pot ? `<p class="best">${T(TEXT.best, num(top.pot))}</p>` : ''}<div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
+      <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, log.score === null ? T(TEXT.dailySub) : T(TEXT.dailyDone, log.score))}${btn('list', TEXT.list, T(TEXT.listSub))}</div>${learned() || bank().coins ? btn('shop', TEXT.shop, T(TEXT.shopSub, num(bank().coins), top.pot ? num(top.pot) : '')) : ''}</nav>
+      <div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
   }
   $('home').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; Sound.start(); Sound.tick();
-    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, daily, pvp, online: () => host(), list, feedback, install, settings: () => Settings.open(),
+    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, daily, pvp, online: () => host(), list, shop: () => shop(), feedback, install, settings: () => Settings.open(),
       how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
   };
   $('leave').onclick = leave;
@@ -54,7 +55,7 @@ const App = (() => {
 
   // ---- the night and the Daily ----
   function newNight() {
-    const start = (hard) => { run = Run.create({ hard }); playing = 'night'; keep(run); Analytics.send('night_start'); if (learned()) step(); else { Run.sit(run); keep(run); step(); } };
+    const start = (hard) => { run = Run.create({ hard, first: !learned(), own: bank().own }); playing = 'night'; keep(run); Analytics.send('night_start'); if (learned()) step(); else { Run.sit(run); keep(run); step(); } };
     if (!best().won) return start(0);
     box(`<h2>${T(TEXT.night)}</h2><nav>${btn('go', TEXT.normal, '', 'main').replace('data-do="go"', 'data-go')}${btn('hard', TEXT.hard, T(TEXT.hardSub))}</nav><button class="plain" data-do="close">${T(TEXT.back)}</button>`, () => start(0), { hard: () => { closeBox(); start(1); } }, true);
   }
@@ -79,11 +80,11 @@ const App = (() => {
     if (run.step === 'reward') {
       const w = names(rivalById(run.beat.at(-1)));
       $('path').innerHTML = `${bar}<h2>${T(TEXT.beatT, w)}</h2>${trail()}${run.day ? `<p>${T(TEXT.pick)}</p>` : `<div class="pot"><small>${T(TEXT.potNow)}</small><b>${now}</b></div>`}
-        ${run.day ? '' : `<h3>${T(TEXT.stay)}</h3>`}<div class="cards">${run.offer.filter(Boolean).map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.pot(run.at + 1) * (run.hard ? 2 : 1) * (run.at + 1 === n ? 2 : 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
+        ${run.day ? '' : `<h3>${T(TEXT.stay)}</h3>`}<div class="cards">${run.offer.filter(Boolean).map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.pot(run.at + 1) * (run.hard ? 2 : 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
       return;
     }
-    const w = Run.rival(run), note = Table.noteLine(w);
-    $('path').innerHTML = `${bar}<h2>${T(TEXT.tableT, run.at + 1, n)}</h2>${trail()}<div class="face${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : note ? `<p class="law">${note}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>${kept()}`;
+    const w = Run.rival(run);
+    $('path').innerHTML = `${bar}<h2>${T(TEXT.tableT, run.at + 1, n)}</h2>${trail()}<div class="face${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : run.signs && !run.at ? `<p class="law">${T(TEXT.newSigns)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>${kept()}`;
   }
   $('path').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; const k = b.dataset; Sound.start(); Sound.tick();
@@ -96,22 +97,31 @@ const App = (() => {
       title = r.over === 'won' ? T(TEXT.won) : r.over === 'left' ? T(TEXT.left, num(score)) : T(TEXT.out, r.at + 1); if (r.over === 'lost' && r.at) extra.push(T(TEXT.lostPot, num(Run.pot(r.at) * (r.hard ? 2 : 1))));
       if (score > b.pot) extra.push(T(TEXT.newBest)); if (r.over === 'won') { Analytics.send('night_won'); if (!b.won) extra.push(T(TEXT.hardOn)); } store.set('top', { pot: Math.max(b.pot, score), won: b.won || r.over === 'won' });
     }
+    const gain = r.practice ? 0 : score, money = bank(); if (gain) { money.coins += gain; store.set('bank', money); extra.push(T(TEXT.banked, num(money.coins))); }
     store.set(slot(r), null); const marks = Run.plan(r).map((_, i) => i < r.at ? '💡' : '✖').join(''), text = r.day ? T(TEXT.shareDaily, r.day, score, marks) : T(TEXT.shareNight, num(score), r.over === 'won');
-    box(`<h2>${title}</h2>${r.day ? `<p class="score">${T(TEXT.points, score)}</p>` : r.over !== 'won' ? '' : `<p class="score">${num(score)}</p>`}${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${r.over === 'lost' && !r.day ? '' : `<button class="plain" data-do="share">${T(TEXT.share)}</button>`}${homeBtn()}`, () => r.day ? daily() : newNight(), { home: () => goHome(), share: (_, el) => share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
+    box(`<h2>${title}</h2>${r.day ? `<p class="score">${T(TEXT.points, score)}</p>` : r.over !== 'won' ? '' : `<p class="score">${num(score)}</p>`}${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${gain ? `<nav><button data-do="shop">${T(TEXT.shop)}</button></nav>` : ''}${r.over === 'lost' && !r.day ? '' : `<button class="plain" data-do="share">${T(TEXT.share)}</button>`}${homeBtn()}`, () => r.day ? daily() : newNight(), { home: () => goHome(), shop: () => shop(), share: (_, el) => share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
   }
   async function share(text, url, el) {
     if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); el.textContent = T(TEXT.copied); } catch { /* the link is on screen */ }
   }
 
+  // ---- the shop ----
+  function shop() {
+    const b = bank();
+    box(`<h2>${T(TEXT.shop)}</h2><p>${T(TEXT.shopP)}</p><p class="score small">${T(TEXT.have, num(b.coins))}</p><div class="cards">${Object.entries(Run.SHOP).map(([id, price]) => { const own = b.own.includes(id); return `<button class="card text" data-do="buy" data-v="${id}" ${own || b.coins < price ? 'disabled' : ''}><b>${T(TEXT.perks[id][0])}<i>${own ? T(TEXT.owned) : num(price)}</i></b><small>${T(TEXT.perks[id][1])}</small></button>`; }).join('')}</div><button class="plain" data-do="back">${T(TEXT.home)}</button>`, null, {
+      buy: (id) => { const now = bank(); if (now.own.includes(id) || now.coins < Run.SHOP[id]) return; now.coins -= Run.SHOP[id]; now.own.push(id); store.set('bank', now); Sound.use(); shop(); }, back: () => goHome() }, true);
+  }
+
   // ---- single lamps ----
   const all = () => [...RIVALS, ...BOSSES];
   function list() {
-    box(`<h2>${T(TEXT.list)}</h2><div class="cards">${all().map((w, i) => { const p = Table.notes[w.id], met = Boolean(p); return `<button class="card" data-do="pick" data-v="${i}" ${met ? '' : 'disabled'}><img src="${Table.art(w.id, met ? 'calm' : 'off')}" alt=""><span><b>${met ? w.name : '???'}</b><small>${met ? `${T(TEXT.record, p.w, p.l)} ${w.law ? T(w.law) + ' ' : ''}${Table.noteLine(w)}` : T(TEXT.locked)}</small></span></button>`; }).join('')}</div><button class="plain" data-do="back">${T(TEXT.back)}</button>`, null, { pick: (i) => { closeBox(); single(all()[i]); }, back: () => goHome() }, true);
+    box(`<h2>${T(TEXT.list)}</h2><div class="cards">${all().map((w, i) => { const p = Table.notes[w.id], met = Boolean(p); return `<button class="card" data-do="pick" data-v="${i}" ${met ? '' : 'disabled'}><img src="${Table.art(w.id, met ? 'calm' : 'off')}" alt=""><span><b>${met ? w.name : '???'}</b><small>${met ? `${T(TEXT.record, p.w, p.l)} ${w.law ? T(w.law) : ''}` : T(TEXT.locked)}</small></span></button>`; }).join('')}</div><button class="plain" data-do="back">${T(TEXT.back)}</button>`, null, { pick: (i) => { closeBox(); single(all()[i]); }, back: () => goHome() }, true);
   }
-  function single(w) {
+  function single(lamp) {
+    const w = Run.dress(lamp, Run.deal(Math.random() * 2 ** 32 >>> 0));
     run = null; playing = 'duel ' + w.id; show('table');
-    Table.open({ duel: Duel.create({ floor: w.floor, rule: w.rule }), who: w, done: ({ won }) => box(`<h2>${won ? T(TEXT.duelWon, names(w)) : T(TEXT.duelLost)}</h2><p>${Table.noteLine(w)}</p><button class="main" data-go>${T(TEXT.again)}</button><button class="plain" data-do="list">${T(TEXT.list)}</button>${homeBtn()}`, () => single(w), { list, home: () => goHome() }) });
+    Table.open({ duel: Duel.create({ floor: w.floor, rule: w.rule }), who: w, done: ({ won }) => box(`<h2>${won ? T(TEXT.duelWon, names(w)) : T(TEXT.duelLost)}</h2><p>${Table.noteLine()}</p><button class="main" data-go>${T(TEXT.again)}</button><button class="plain" data-do="list">${T(TEXT.list)}</button>${homeBtn()}`, () => single(lamp), { list, home: () => goHome() }) });
   }
   function pvp() {
     run = null; playing = 'pvp'; show('table'); Analytics.send('duel_1v1');
