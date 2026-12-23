@@ -18,8 +18,8 @@ export async function launch(files = () => null) {
   });
   await new Promise((r) => server.listen(0, r));
   const browser = await chromium.launch(), url = `http://localhost:${server.address().port}/`;
-  const open = async ({ w = 360, h = 640, locale = 'el-GR', speed = 60, ls = {}, q = '', sw = 'block' } = {}) => {
-    const context = await browser.newContext({ viewport: { width: w, height: h }, locale, serviceWorkers: sw }), page = await context.newPage();
+  const open = async ({ w = 360, h = 640, locale = 'el-GR', speed = 60, ls = {}, q = '', sw = 'block', touch = false } = {}) => {
+    const context = await browser.newContext({ viewport: { width: w, height: h }, locale, serviceWorkers: sw, hasTouch: touch, isMobile: touch }), page = await context.newPage();
     page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) page.errors.push(`${r.status()} ${r.url()}`); });
     await context.route(/^https:/, (r) => r.abort());
     await page.addInitScript(({ speed, ls }) => {

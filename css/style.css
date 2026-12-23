@@ -57,6 +57,10 @@ button:active:not(:disabled){transform:translateY(2px);filter:brightness(.8)}
 .flash::after{content:"";position:fixed;inset:0;background:#ffd9a0;opacity:.24;pointer-events:none;z-index:19}
 .hit #table{animation:hit .5s}@keyframes hit{12%{transform:translate(-12px,6px) rotate(-.6deg)}30%{transform:translate(10px,-7px) rotate(.5deg)}55%{transform:translate(-7px,4px)}78%{transform:translate(4px)}}
 
+/* A phone on its side has no room for the table. */
+#turn{display:none}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){#turn{position:fixed;inset:0;z-index:30;margin:0;padding:24px;display:grid;place-content:center;text-align:center;background:var(--bg);font:700 calc(26px*var(--ts,1))/1.25 var(--cond)}}
+
 /* ---- home ---- */
 .hero{position:relative;flex:1 0 auto;height:clamp(190px,42dvh,420px);overflow:hidden;isolation:isolate;background:linear-gradient(transparent 70%,#050c0e),url(../assets/ui/room.webp) 50% 30%/cover}
 .hero img{position:absolute;bottom:-4%;height:min(72%,270px);filter:brightness(.62)}.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#ffb45a9c,#ff7a1a3d 30%,transparent 62%)}.hero .c{left:50%;transform:translateX(-50%);height:min(100%,400px);bottom:-7%;filter:none;animation:none}.hero .l{left:-18%}.hero .r{right:-20%}

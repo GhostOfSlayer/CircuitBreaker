@@ -1,3 +1,12 @@
+# CHANGELOG — CIRCUIT BREAKER v19.3.0 (No free wins)
+
+- **A lamp notices when you say "You pull" three times in a row** and stops putting current in for you. Always leaving the lever dead and always answering "You pull" won 62% against DIM and 68% against FLICK; now 47% and 38%. Reading the lamps wins about as often as before.
+- **Leaving a friend asks first**, from the ✕, the back button and the pause menu.
+- **A phone on its side** is asked to turn upright at the table, and the lamp waits.
+- Saves unchanged. Cache `circuit-breaker-v19-3-0`; assets `?v=19.3.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.2.1 (Online fixes)
 
 - After several drops, a phone reconnects to your friend in 1.5 seconds instead of waiting up to 20.
