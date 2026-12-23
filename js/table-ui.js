@@ -79,7 +79,7 @@ const Table = (() => {
     if (o.pvp || !ui.say) { ui.pose = 'calm'; speak(); } // also after a reload
     if (d.lever.tested) ui.known = d.lever.live;
     for (;;) {
-      ui.mode = 'pull'; const l = o.lesson;
+      ui.mode = 'pull'; const l = o.lesson; if (l && d.rounds === 0) fxClass('flick', 'loop'); // the first tell repeats until you answer
       ui.msg = l && d.rounds === 0 ? T(TEXT.l1) : l && d.rounds === 2 ? T(TEXT.l3) : ui.known !== null ? T(ui.known ? TEXT.testLive : TEXT.testDead) : ui.say2 ? T(TEXT.mAsk2, d.rail) : T(TEXT.mAsk, foe(), d.lever.claim, d.rail); render();
       const k = await choice(); if (k === 'use') { await useMine(); continue; } if (k === 'me' || k === 'you') return resolve(k === 'me');
     }
