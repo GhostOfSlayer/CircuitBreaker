@@ -21,7 +21,7 @@ button:active:not(:disabled){transform:translateY(2px);filter:brightness(.8)}
 .main{font-weight:800;font-size:calc(23px*var(--ts,1));width:100%;min-height:58px}
 .plain{border-image:none;color:var(--dim);text-decoration:underline;text-underline-offset:3px;text-shadow:none}
 [aria-pressed=true]{border-image:none;border:2px solid #fff7e0;border-radius:7px;background:linear-gradient(#f2e6cb,#c9b992);box-shadow:0 0 12px #ff9a3a59;color:#14100a;text-shadow:none}
-.hp{margin:0;display:flex;align-items:center;gap:8px}.hp b{font-size:calc(19px*var(--ts,1))}.hp em{font:600 14px Commissioner,sans-serif;color:var(--amber)}
+.hp{margin:0;display:flex;align-items:center;gap:8px}#hp1{flex-wrap:wrap;row-gap:0}#hp1 .bulbs,.hp em{flex:none}.hp b{font-size:calc(19px*var(--ts,1))}.hp em{font:600 14px Commissioner,sans-serif;color:var(--amber)}
 .bulbs{display:inline-flex}.bulbs i{width:19px;height:26px;background:url(../assets/ui/life.webp) 0 0/200% 100%}.bulbs .on{background-position-x:100%;filter:drop-shadow(0 0 5px #ff8a2a)}
 
 /* ---- the table ---- */

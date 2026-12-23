@@ -13,14 +13,14 @@ function like(l, w, lied, mean, live) {
   const on = w.sign === 'number' ? l.number % 2 === 1 : l.sign, q = (mean === 'live' ? live : mean === 'truth' ? !lie : lie) ? w.hit : w.slip; return (lie ? w.lie : 1 - w.lie) * (on ? q : 1 - q);
 }
 export function play(d, w, answer = 'eyes', hides = 'mix') {
-  const know = Object.fromEntries(means(w).map((m) => [m, answer === 'eyes' ? +(m === w.mean) : d.hint && w.sign !== 'pair' && (d.hint === m) === (means(w).length > 2) ? 0 : 1])); let liar = d.hint === 'left' ? 1 : d.hint === 'right' ? 0 : null; // of TWIN: seen, not peeked at
+  const know = Object.fromEntries(means(w).map((m) => [m, answer === 'eyes' ? +(m === w.mean) : d.hint && w.sign !== 'pair' && (d.hint === m) === (means(w).length > 2) ? 0 : 1])); let left = d.hint === 'left' ? 1 : d.hint === 'right' ? 0 : 0.5; // TWIN: how likely the left one is the honest one, from what was seen
   const read = () => {
-    const p = Math.max(0.1, Math.min(0.85, fair(d.rail) + w.hot)); if (w.sign === 'pair') return liar === null ? p : (liar ? d.lever.claim : !d.lever.claim) ? 1 : 0;
+    const p = Math.max(0.1, Math.min(0.85, fair(d.rail) + w.hot)); if (w.sign === 'pair') { const c = d.lever.claim, a = p * (c ? left : 1 - left), b = (1 - p) * (c ? 1 - left : left); return a / (a + b); }
     let a = 0, b = 0; for (const m in know) { a += know[m] * p * like(d.lever, w, d.lied, m, true); b += know[m] * (1 - p) * like(d.lever, w, d.lied, m, false); } return a / (a + b);
   };
   const end = (self) => {
-    const l = d.lever, lied = d.lied, r = D.pull(d, self); if (r.hider !== 1) { if (r.live) liar = null; return; }
-    if (w.sign === 'pair') liar = r.live ? null : r.lie ? 0 : 1; else for (const m in know) know[m] *= like(l, w, lied, m, r.live) + 1e-6;
+    const l = d.lever, lied = d.lied, r = D.pull(d, self);
+    if (w.sign === 'pair') { if (r.hider === 1) left = r.lie ? 0 : 1; if (r.live) { const s = r.twitch ? D.TWITCH : 1 - D.TWITCH; left = left * (1 - s) + (1 - left) * s; } } else if (r.hider === 1) for (const m in know) know[m] *= like(l, w, lied, m, r.live) + 1e-6;
   };
   for (let g = 0; d.phase !== 'over' && g < 500; g++) {
     if (D.actor(d) === 1) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else end(D.rivalPulls(d, w)); delete d.known; continue; }
