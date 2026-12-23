@@ -52,6 +52,8 @@ const TEXT = {
   up: ['Έλεγχος ενημέρωσης', 'Check for update'], upGo: ['Ενημέρωση τώρα', 'Update now'], upWait: ['Ελέγχω…', 'Checking…'], upNone: (v) => [`Έχεις την τελευταία έκδοση (v${v}).`, `You have the latest version (v${v}).`], upNew: (v) => [`Υπάρχει νέα έκδοση: v${v}.`, `A new version is out: v${v}.`], upOff: ['Δεν μπόρεσα να ελέγξω. Χρειάζεται σύνδεση.', 'Could not check. You need a connection.'],
   priv: ['Απόρρητο', 'Privacy'], privP: ['Μετράμε ανώνυμα πόσες φορές ανοίγει και παίζεται το παιχνίδι (GoatCounter), χωρίς cookies και χωρίς τίποτα από την πρόοδό σου. Δεν μετράει εκτός σύνδεσης ή με Do Not Track. Σχόλια στέλνονται μόνο όταν τα στείλεις εσύ. Στο online παιχνίδι οι κινήσεις περνούν κλειδωμένες από δημόσιο διακομιστή.', 'We count anonymously how often the game is opened and played (GoatCounter), with no cookies and nothing from your progress. No counting offline or with Do Not Track. Feedback is sent only when you send it. Online moves travel locked through a public server.'],
   paused: ['Παύση', 'Paused'], resume: ['Συνέχεια', 'Resume'], fbSee: ['Δες τι θα σταλεί', 'See what will be sent'],
+  goT: ['Να φύγεις από τον αγώνα;', 'Leave the duel?'], goP: ['Ο αγώνας τελειώνει και για τους δύο.', 'It ends for both of you.'], goNo: ['Μένω', 'Stay'], goYes: ['Φεύγω', 'Leave'],
+  turn: ['Γύρνα το κινητό όρθιο. Το παιχνίδι σε περιμένει.', 'Turn your phone upright. The game waits for you.'],
   onLeft: ['Ο φίλος σου έφυγε.', 'Your friend left.'],
   aiNote: ['Εικόνες και ήχοι φτιαγμένα με κώδικα.', 'Pictures and sounds are made with code.']
 };

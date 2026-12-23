@@ -10,7 +10,7 @@ const Duel = (() => {
   const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'];
   function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
     return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'),
-      last: '', liar: 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
+      last: '', row: 0, liar: 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
   }
   // The duel's own dice, so that two phones with the same seed always draw the same aids.
   function dice(d) { let a = d.seed + Math.imul(++d.n, 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
@@ -31,7 +31,7 @@ const Duel = (() => {
   const canPush = (d, side) => !(d.rule === 'BARS' && side === 0 && d.last === 'push');
   function pull(d, self) { // self = the one who answers pulls
     const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, wrong: false, aid: '', mirrored: d.mirror };
-    if (by === 0) d.last = self ? 'pull' : 'push';
+    if (by === 0) { d.last = self ? 'pull' : 'push'; d.row = self ? 0 : (d.row || 0) + 1; } // a duel saved before 19.3 has no row
     const hurt = (s, k) => { let n = Math.min(d.hp[s], k); if (s === 0 && d.spare && n >= d.hp[0]) { n = d.hp[0] - 1; d.spare = false; r.spared = true; } lost[s] = n; d.hp[s] -= n; };
     if (live) {
       for (const s of d.mirror ? [who, 1 - who] : [who]) {
@@ -53,7 +53,8 @@ const Duel = (() => {
   const clamp = (x, a = 0.05, b = 0.95) => Math.max(a, Math.min(b, x));
   const fair = (rail) => 1.2 / (1.2 + rail); // how often a fair player puts current in: a full rail makes a dead lever tempting too
   function rivalHides(d, who, rnd = Math.random) {
-    const live = rnd() < clamp(fair(d.rail) + who.hot, 0.1, 0.85);
+    // Three times "You pull" in a row, and it stops putting current in for you.
+    const live = rnd() < clamp((fair(d.rail) + who.hot) * (d.row >= 3 ? 0.3 : 1), 0.1, 0.85);
     let claim, extra = {};
     if (who.sign === 'copy') claim = (rnd() < who.hit ? d.lied : !d.lied) ? !live : live; // lies when your last word was a lie
     else if (who.sign === 'pair') claim = d.liar ? live : !live; // the left lamp speaks first; the right one always says the opposite

@@ -12,7 +12,13 @@ const App = (() => {
     screen = name; for (const id of ['home', 'path', 'table']) $(id).hidden = id !== name; scrollTo(0, 0);
     if (name !== 'home' && !(history.state && history.state.in)) { try { history.pushState({ in: true }, ''); } catch { /* an embedded page without history */ } }
   }
-  addEventListener('popstate', () => { if (screen !== 'home') goHome(false); }); // the phone's back button; a night is saved after every move
+  addEventListener('popstate', () => { if (screen === 'home') return; if (!online()) return goHome(false); try { history.pushState({ in: true }, ''); } catch { /* an embedded page without history */ } leave(); }); // the phone's back button; a night is saved after every move
+  // Leaving ends a duel with a friend for both, so it asks first.
+  const online = () => Boolean(Net.room && Net.room.playing && Table.duel.phase !== 'over');
+  function leave() {
+    if (!online()) return goHome();
+    box(`<h2>${T(TEXT.goT)}</h2><p>${T(TEXT.goP)}</p><button class="main" data-do="close">${T(TEXT.goNo)}</button><button class="plain" data-do="home">${T(TEXT.goYes)}</button>`, null, { home: () => goHome() }, true);
+  }
   function goHome(pop = true) { Table.close(); Net.close(); closeBox(); run = null; playing = ''; if (pop && history.state && history.state.in) { screen = 'home'; history.back(); } home(); }
   function box(html, go, more = {}, closable = false) { const b = $('box'); handlers = { go, ...more, closable }; b.innerHTML = html; if (!b.open) b.showModal(); b.scrollTop = 0; const f = b.querySelector('.main') || b.querySelector('button'); if (f) f.focus(); }
   function closeBox() { handlers = null; if ($('box').open) $('box').close(); }
@@ -37,12 +43,12 @@ const App = (() => {
     ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, daily, pvp, online: () => host(), list, feedback, install, settings: () => Settings.open(),
       how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
   };
-  $('leave').onclick = () => goHome();
+  $('leave').onclick = leave;
   // Pause: the table waits while a dialog is open. Settings here leave out what would reload the page or change language mid-sentence.
   function menu() {
     box(`<h2>${T(TEXT.paused)}</h2><button class="main" data-do="close">${T(TEXT.resume)}</button><nav><button data-do="how">${T(TEXT.how)}</button><button data-do="settings">${T(TEXT.set)}</button></nav>${homeBtn()}`, null, {
       how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="back">${T(TEXT.back)}</button>`, null, { back: menu }, true),
-      settings: () => Settings.open('', menu), home: () => goHome() }, true);
+      settings: () => Settings.open('', menu), home: leave }, true);
   }
   $('menu').onclick = () => { Sound.start(); Sound.tick(); menu(); };
 

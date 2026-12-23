@@ -65,7 +65,7 @@ test('a friend who leaves is told to the other one, in the middle of a duel and 
     const a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u]; }, r.url); await aim(a); await a.click('[data-do=online]'); const link = await a.innerText('.link');
     const b = await g.open({ q: new URL(link).hash, ls: learned }); await aim(b); await b.click('[data-do=join]'); await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open))); return [a, b];
   };
-  const [a, b] = await start(); await b.click('#leave'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); clean(b);
+  const [a, b] = await start(); await b.click('#leave'); await b.click('#box [data-do=home]'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.click('#box [data-go]'); assert.ok(await a.isVisible('#home')); clean(a); clean(b);
   const [c, d] = await start(); await Promise.all([playOn(c), playOn(d)]); await d.close(); await c.waitForFunction(() => /φίλος σου έφυγε/.test($('onState').textContent)); assert.ok(await c.isDisabled('#box [data-do=more]')); clean(c); r.close();
 });
 test('"your friend left" is said once, and a cancelled invitation leaves no room open', async () => {
@@ -73,7 +73,7 @@ test('"your friend left" is said once, and a cancelled invitation leaves no room
   try {
   await a.evaluate(() => { document.querySelector('[data-do=online]').click(); document.querySelector('#box [data-do=stop]').click(); }); await a.waitForTimeout(300); assert.equal(await a.evaluate(() => Net.room), null);
   await a.click('[data-do=online]'); const b = await g.open({ q: new URL(await a.innerText('.link')).hash, ls: learned }); await aim(b); await b.click('[data-do=join]'); await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open)));
-  await b.click('#leave'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.evaluate(() => { window.again = 0; new MutationObserver(() => again++).observe($('box'), { childList: true }); }); await a.waitForTimeout(600); assert.equal(await a.evaluate(() => again), 0); clean(a); clean(b);
+  await b.click('#leave'); await b.click('#box [data-do=home]'); await a.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); await a.evaluate(() => { window.again = 0; new MutationObserver(() => again++).observe($('box'), { childList: true }); }); await a.waitForTimeout(600); assert.equal(await a.evaluate(() => again), 0); clean(a); clean(b);
   } finally { r.close(); }
 });
 test('a connection that worked and dropped is tried again quickly, however often it drops', async () => {
@@ -81,6 +81,18 @@ test('a connection that worked and dropped is tried again quickly, however often
     const real = window.setTimeout, nap = () => new Promise((r) => real(r, 15)), made = [], waits = []; window.WebSocket = class { constructor() { made.push(this); } send() {} close() {} }; window.setTimeout = (f, ms) => { waits.push(ms); return real(f, 0); };
     Net.relays = ['ws://x']; await Net.open(Net.secret(), {}); for (let i = 0; i < 8; i++) { made.at(-1).onmessage({ data: new Uint8Array([0x90, 3, 0, 1, 0]).buffer }); made.at(-1).onclose(); await nap(); } made.at(-1).onclose(); await nap(); Net.close(); return waits;
   }); assert.deepEqual(waits, Array(9).fill(1500)); clean(p);
+});
+test('leaving a friend asks first, from the button, the back key and the pause menu', async () => {
+  const r = await relay(), a = await g.open({ ls: learned }), aim = (p) => p.evaluate((u) => { Net.relays = [u]; }, r.url), asks = () => a.waitForFunction(() => $('box').open && /Να φύγεις/.test($('box').textContent)), stay = async () => { await a.click('#box .main'); assert.ok(await a.evaluate(() => App.screen === 'table' && Net.room.playing)); };
+  try {
+    await aim(a); await a.click('[data-do=online]'); const b = await g.open({ q: new URL(await a.innerText('.link')).hash, ls: learned }); await aim(b); await b.click('[data-do=join]'); await Promise.all([a, b].map((p) => p.waitForFunction(() => App.screen === 'table' && !$('box').open)));
+    await a.click('#leave'); await asks(); await stay(); for (let i = 0; i < 2; i++) { await a.evaluate(() => history.back()); await asks(); await stay(); } await a.click('#menu'); await a.click('#box [data-do=home]'); await asks(); await a.click('#box [data-do=home]');
+    assert.ok(await a.isVisible('#home')); await b.waitForFunction(() => /φίλος σου έφυγε/.test($('box').textContent)); clean(a); clean(b);
+  } finally { r.close(); }
+});
+test('a phone on its side is asked to turn, and the lamp waits', async () => {
+  const p = await g.open({ w: 844, h: 390, touch: true, ls: learned }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); assert.match(await p.innerText('#turn'), /όρθιο/); await p.waitForTimeout(700); assert.equal(await p.evaluate(() => Table.mode), 'wait');
+  await p.setViewportSize({ width: 390, height: 844 }); assert.ok(await p.isHidden('#turn')); await p.waitForSelector('#acts [data-do=me]'); clean(p); const q = await g.open({ w: 844, h: 390, ls: learned }); await q.click('[data-do=night]'); await q.click('[data-do=sit]'); assert.ok(await q.isHidden('#turn'), 'a low window on a computer is left alone');
 });
 test('two phones with different versions do not start a duel', async () => {
   const r = await relay(), a = await g.open({ ls: learned }), b = await g.open({ ls: learned }); for (const p of [a, b]) await p.evaluate((u) => { Net.relays = [u]; }, r.url); await a.click('[data-do=online]'); const secret = (await a.innerText('.link')).split('=')[1];

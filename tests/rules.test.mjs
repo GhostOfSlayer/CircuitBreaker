@@ -18,7 +18,11 @@ test('a dead lever raises the rail and gives an aid to whoever pulled', () => {
 test('a wrong "You pull" costs a life, on either side, and no blind habit wins', () => {
   let d = at({}, false), r = D.pull(d, false); assert.deepEqual([d.hp, r.wrong, r.who], [[4, 5], true, 1]); D.hide(d, false, true); D.pull(d, false); assert.deepEqual(d.hp, [4, 4]);
   d = at({ set: { hp: [1, 5] } }, false); D.pull(d, false); assert.deepEqual([d.phase, d.winner], ['over', 1]); d = at({ perks: ['SPARE'], set: { hp: [1, 5] } }, false); assert.ok(D.pull(d, false).spared); assert.equal(d.hp[0], 1);
-  for (const w of [...RIVALS, ...BOSSES]) { let n = 0; for (let i = 0; i < 700; i++) n += play(D.create({ floor: w.floor, rule: w.rule }), w, 'trick'); assert.ok(n / 700 < 0.78, `${w.id} ${n / 700}`); }
+  for (const w of [...RIVALS, ...BOSSES]) { let n = 0; for (let i = 0; i < 700; i++) n += play(D.create({ floor: w.floor, rule: w.rule }), w, 'trick'); assert.ok(n / 700 < 0.55, `${w.id} ${n / 700}`); }
+});
+test('a lamp stops putting current in for someone who always says "You pull"', () => {
+  const live = (row) => { let n = 0; for (let i = 0; i < 4000; i++) { const d = D.create(); d.row = row; D.rivalHides(d, rivalById('DIM')); n += d.lever.live; } return n / 4000; }; assert.ok(live(2) > 0.48 && live(3) < 0.22); assert.ok(live(undefined) > 0.48, 'an older save');
+  const d = at(); D.pull(d, false); D.hide(d, true, true); D.pull(d, false); assert.equal(d.row, 1, 'only your own answers count'); D.hide(d, false, true); D.pull(d, true); assert.equal(d.row, 0);
 });
 test('the six aids', () => {
   const w = (id, o = {}, live) => { const d = at({ bag: [[id], []], ...o }, live); assert.ok(D.use(d, 0, id)); assert.equal(d.bag[0].length, 0); return d; };
