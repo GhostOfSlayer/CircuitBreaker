@@ -85,7 +85,7 @@ nav{padding:0 12px;display:grid;gap:4px}nav button{width:100%;text-align:left;pa
 
 /* ARC's night: the city, and your own light trembling. */
 .city{display:flex;gap:5px;margin:2px 0 6px}.city i{flex:1;height:34px;border-radius:2px;background:radial-gradient(circle at 50% 22%,#fff6dc 0 1.5px,transparent 2.5px),#060d14;border:1px solid #1d3138}.city .on{background:repeating-linear-gradient(90deg,#0a1518 0 4px,transparent 4px 9px),repeating-linear-gradient(#0a1518 0 4px,#ffbe6a 4px 9px);box-shadow:0 0 10px #ff8a2a70}.stat{margin:0 0 10px;font-size:calc(16px*var(--ts,1));color:var(--dim)}
-.hp em.hold{font-size:13px;white-space:nowrap}@media(max-width:460px){#hp0:has(.hold+em) b{display:none}}@media(max-width:374px){#hp0:has(.hold) b{display:none}}#hp0:has(.hold){gap:5px}#hp0:has(.hold) .bulbs i{width:9.5px;height:17px;background-size:200% 100%}@media(max-width:379px){#hp0:has(.hold) .bulbs i{width:7.6px}}@media(max-height:720px){.siege{min-height:165px}}
+.hp em.hold{font-size:13px;white-space:nowrap}@media(max-width:460px){#hp0:has(.hold+em) b{display:none}}@media(max-width:374px){#hp0:has(.hold) b{display:none}}#hp0:has(.hold){gap:5px}#hp0:has(.hold) .bulbs i{width:9.5px;height:17px;background-size:200% 100%}@media(max-width:379px){#hp0:has(.hold) .bulbs i{width:7.6px}}@media(max-height:720px){.siege{min-height:165px}.siege.first{min-height:130px;flex-basis:130px}}
 .mine .glass{animation:mine .75s steps(1) both}@keyframes mine{0%,14%,34%,46%,66%{filter:brightness(.25)}7%,24%,40%,54%,74%,100%{filter:none}}
 
 /* ---- dialogs ---- */

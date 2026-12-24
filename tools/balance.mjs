@@ -16,7 +16,7 @@ function like(l, w, lied, mean, live) {
 // How ARC hides.  arcnat: lets its light be.   arcmix: any lever, any word, any light.   arc: picks what the lamp will get wrong, and minds what it holds.
 function arcHides(d, w, how) {
   const all = []; for (const live of [true, false]) for (const claim of [true, false]) for (const look of [0, 1]) if (D.canShow(d, live, claim, look) && (how !== 'arcnat' || look === D.natural(live, claim))) {
-    const m = D.mood(d, w, look), believed = [0.85, 0.5, 0.15][m], pulls = claim ? 1 - believed : believed, worth = live ? (2 * pulls - 1) * d.rail : 1 - 2 * pulls; all.push([worth + (look === D.natural(live, claim) ? 0.9 : 0) * (d.light.hold < d.light.max) + rnd() * 0.3, live, claim, look]);
+    const m = D.mood(d, w, look), believed = [0.85, 0.5, 0.15][m], pulls = D.wary(d, w) ? 0.15 : claim ? 1 - believed : believed, worth = live ? (2 * pulls - 1) * d.rail : 1 - 2 * pulls; all.push([worth + (look === D.natural(live, claim) ? 0.9 : 0) * (d.light.hold < d.light.max) + rnd() * 0.3, live, claim, look]);
   }
   const x = how === 'arcmix' ? all[rnd() * all.length | 0] : all.sort((p, q) => q[0] - p[0])[0]; D.show(d, x[1], x[2], x[3]);
 }

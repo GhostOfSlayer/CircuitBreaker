@@ -4,11 +4,11 @@
 'use strict';
 const Run = (() => {
   const node = typeof module !== 'undefined', D = node ? require('./duel.js') : Duel, R = node ? require('./rivals.js') : { RIVALS, BOSSES, GUEST };
-  const NIGHT = [{ hp: 4, pool: ['DIM'] }, { hp: 7, pool: ['FLICK', 'AMPER'] }, { hp: 7, pool: ['CAGE'] }, { hp: 10, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 9, pool: ['TWIN'] }, { hp: 11, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 12, pool: ['ARC'] }];
+  const NIGHT = [{ hp: 4, pool: ['DIM'] }, { hp: 7, pool: ['FLICK', 'AMPER'] }, { hp: 6, pool: ['CAGE'] }, { hp: 10, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 9, pool: ['TWIN'] }, { hp: 11, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 12, pool: ['ARC'] }];
   const DAILY = [{ hp: 6, pool: ['DIM', 'FLICK', 'AMPER'] }, { hp: 6, pool: ['VERA', 'GLINT', 'NIXIE'] }, { hp: 7, pool: ['CAGE', 'TWIN'] }];
   // You are ARC. The lives last the whole night. After each table: take current from the city (a district goes dark), a firmer hold on your light, or an aid.
-  const SIEGE = [{ hp: 5, pool: ['DIM'] }, { hp: 8, pool: ['FLICK', 'AMPER'] }, { hp: 9, pool: ['FLICK', 'AMPER', 'VERA'] }, { hp: 10, pool: ['GLINT', 'VERA'] }, { hp: 10, pool: ['NIXIE', 'GLINT'] }, { hp: 11, pool: ['FLICK', 'AMPER', 'VERA', 'GLINT', 'NIXIE'] }, { hp: 11, pool: ['NYX'] }];
-  const ARC = { HP: 12, HOLD: 2, DRAIN: 4, CITY: 7 };
+  const SIEGE = [{ hp: 5, pool: ['DIM'] }, { hp: 8, pool: ['FLICK', 'AMPER'] }, { hp: 9, pool: ['FLICK', 'AMPER', 'VERA'] }, { hp: 11, pool: ['GLINT', 'VERA'] }, { hp: 11, pool: ['NIXIE', 'GLINT'] }, { hp: 12, pool: ['FLICK', 'AMPER', 'VERA', 'GLINT', 'NIXIE'] }, { hp: 12, pool: ['NYX'] }];
+  const ARC = { HP: 12, HOLD: 2, DRAIN: 4, CITY: 7, LOW: 4, GIVE: 3 }; // after table LOW the power fails: ARC gives lives of its own, or a district goes dark
   const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 6;
   const SHOP = { WHISPER: 3000, HONOR: 6000, BAIT: 10000, DARE: 16000 }; // rewards you buy once with what you walked away with; after that a night offers them
   const POT = [0, 1600, 2900, 4300, 5900, 7700, 9600, 12800]; // what you may leave with after so many wins. Each step adds less compared to what you risk: a player who wins 6 tables in 10 does best to leave after the second, one who reads the signs should stay
@@ -48,7 +48,7 @@ const Run = (() => {
     if (d.winner !== 0) { run.over = 'lost'; run.step = 'over'; return run; }
     run.beat.push(run.id); run.bag = d.bag[0].slice(); run.left += d.hp[0]; run.at++; if (run.arc) { run.hp = d.hp[0]; run.seen = d.light.seen; }
     if (run.at === plan(run).length) { run.over = 'won'; run.step = 'over'; return run; }
-    if (run.arc) { run.offer = [...(run.city ? ['DRAIN'] : []), ...(run.hold < 4 ? ['HOLD'] : []), D.AIDS[rng(run.seed, run.at * 2 + 1)() * 6 | 0]]; run.step = 'reward'; return run; }
+    if (run.arc) { run.offer = run.at === ARC.LOW && run.city ? [...(run.hp > ARC.GIVE ? ['GIVE'] : []), 'DARK'] : [...(run.city ? ['DRAIN'] : []), ...(run.hold < 4 ? ['HOLD'] : []), D.AIDS[rng(run.seed, run.at * 2 + 1)() * 6 | 0]]; run.step = 'reward'; return run; }
     const r = rng(run.seed, run.at * 2 + 1), can = PERKS.filter((p) => p === 'BODY' ? run.perks.filter((x) => x === p).length < 2 : !run.perks.includes(p));
     const mine = (run.own || []).filter((p) => !run.perks.includes(p));
     // what you bought comes on top of the usual two
@@ -56,7 +56,7 @@ const Run = (() => {
   }
   function take(run, i) {
     const p = run.offer[i];
-    if (!run.arc) run.perks.push(p); else if (p === 'DRAIN') { run.city--; run.hp = Math.min(ARC.HP, run.hp + ARC.DRAIN); } else if (p === 'HOLD') run.hold++; else run.bag = [p, ...run.bag].slice(0, D.BAG);
+    if (!run.arc) run.perks.push(p); else if (p === 'DRAIN') { run.city--; run.hp = Math.min(ARC.HP, run.hp + ARC.DRAIN); } else if (p === 'HOLD') run.hold++; else if (p === 'GIVE') run.hp -= ARC.GIVE; else if (p === 'DARK') run.city--; else run.bag = [p, ...run.bag].slice(0, D.BAG);
     run.offer = null; run.step = 'path'; run.id = next(run); return run;
   }
   function leave(run) { run.over = 'left'; run.step = 'over'; run.offer = null; return run; }

@@ -174,3 +174,10 @@ test("ARC's own line stays readable with every badge on, and losing to GLINT tel
     await p.evaluate(() => { const r = App.run; r.duel.phase = 'over'; r.duel.winner = 1; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#box[open]'); assert.match(await p.innerText('#box'), /GLINT: Έλεγε συνήθως ψέμα μετά από/); clean(p); await p.context().close();
   }
 });
+test("ARC's rules can be read again from the pause, from the top, and the first table fits a small phone", async () => {
+  const p = await g.open({ ls: { ...learned, 'panel-notes': '{"CAGE":{"w":1,"l":0,"t":1}}' } }); await p.click('#home [data-do=arc]'); assert.ok(await p.evaluate(() => document.querySelector('#path [data-do=sit]').getBoundingClientRect().bottom <= innerHeight));
+  await p.click('#path [data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); await p.click('#menu'); await p.click('#box [data-do=how]'); assert.match(await p.innerText('#box'), /DIM: Πιστεύει το φως σου/); assert.equal(await p.evaluate(() => $('box').scrollTop), 0); await p.click('#box [data-do=back]'); await p.click('#box [data-do=close]');
+  await p.evaluate(() => { const r = App.run, d = r.duel; d.phase = 'hide'; d.lever = null; d.turn = 0; d.row0 = 1; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#msg'), /φοβάται το ρεύμα/); await fits(p);
+  await p.evaluate(() => { const r = App.run; Object.assign(r, { at: 3, beat: ['DIM', 'FLICK', 'AMPER'], id: 'VERA' }); r.duel.phase = 'over'; r.duel.winner = 0; r.duel.hp = [8, 0]; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#path [data-do=take]'); assert.match(await p.innerText('#path'), /Πέφτει η τάση/); assert.ok(await p.evaluate(() => Backup.valid('siege', store.get('siege'))));
+  await p.click('#path [data-v="1"]'); assert.match(await p.innerText('#path'), /Συνοικίες με φως: 6 από 7/); clean(p);
+});

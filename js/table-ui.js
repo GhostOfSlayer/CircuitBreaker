@@ -57,12 +57,12 @@ const Table = (() => {
   }
   // You are ARC: your light gives you away, unless you spend a hold to show the opposite.
   async function arcHide() {
-    ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass(); const m = (k) => Duel.mood(d, who, k), hold = d.light.hold;
+    ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass(); const afraid = Duel.wary(d, who), m = (k) => afraid ? 2 : Duel.mood(d, who, k), hold = d.light.hold;
     for (;;) {
-      ui.mode = 'hide'; ui.say = ''; ui.msg = T(TEXT.mArc, foe(), m(0), m(1)); render();
+      ui.mode = 'hide'; ui.say = afraid ? quote(T(TEXT.qWary)) : ''; ui.msg = afraid ? T(TEXT.mWary, foe()) : T(TEXT.mArc, foe(), m(0), m(1)); render();
       const k = await choice(); if (k === 'use') { await useMine(); continue; } if (k !== 'live' && k !== 'dead') continue;
       const live = k === 'live'; ui.mode = 'say'; ui.live = live; ui.look = 0; Sound.clunk(); let c;
-      do { ui.say = quote(T(who.mood[m(ui.look)])); ui.msg = T(TEXT.mArcSay, foe(), live, ui.look, m(ui.look)); render(); c = await choice(); if (c[0] === 'f') ui.look = +c[1]; } while (c[0] === 'f'); if (c === 'back') continue;
+      do { ui.say = quote(T(afraid ? TEXT.qWary : who.mood[m(ui.look)])); ui.msg = afraid ? T(TEXT.mWary, foe()) : T(TEXT.mArcSay, foe(), live, ui.look, m(ui.look)); render(); c = await choice(); if (c[0] === 'f') ui.look = +c[1]; } while (c[0] === 'f'); if (c === 'back') continue;
       if (!Duel.show(d, live, c === 'say1', ui.look)) continue; save(); ui.mode = 'wait'; ui.say = ''; Sound.speak(0.7); Feedback.move(`arc ${ui.look} ${hold}`);
       if (ui.look) { Sound.flicker(); document.body.classList.add('mine'); setTimeout(() => document.body.classList.remove('mine'), 800); } return;
     }
@@ -172,7 +172,7 @@ const Table = (() => {
   function render() {
     const s = ui.show || d, th = 1 - me, name = foe().name;
     $('name').textContent = name; $('tag').textContent = solo() ? T(who.tag) : ''; $('hp1').innerHTML = bulbs(s.hp[th], d.max[th]) + (s.fuse[th] ? `<em>${T(TEXT.fuseOn)}</em>` : '') + (s.bag[th].length ? `<em>+${s.bag[th].length}</em>` : '');
-    $('note').textContent = solo() ? [d.hint ? rumour() : '', noteLine() || [who.law ? T(who.law) : '', watch(who)].filter(Boolean).join(' ')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
+    $('note').textContent = d.light && ['hide', 'say'].includes(ui.mode) ? T(TEXT.reads[who.id]) : solo() ? [d.hint ? rumour() : '', noteLine() || [who.law ? T(who.law) : '', watch(who)].filter(Boolean).join(' ')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
     for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode));
     $('number').hidden = !ui.number; $('number').textContent = ui.number;
     const src = art(who.id, ui.pose), off = art(who.id, 'off'); if ($('face').getAttribute('src') !== src) $('face').src = src; if ($('dark').getAttribute('src') !== off) $('dark').src = off;
