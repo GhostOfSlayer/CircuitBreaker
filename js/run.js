@@ -3,7 +3,7 @@
 'use strict';
 const Run = (() => {
   const node = typeof module !== 'undefined', D = node ? require('./duel.js') : Duel, R = node ? require('./rivals.js') : { RIVALS, BOSSES };
-  const NIGHT = [{ hp: 5, pool: ['DIM'] }, { hp: 6, pool: ['FLICK', 'AMPER'] }, { hp: 6, pool: ['CAGE'] }, { hp: 7, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 7, pool: ['TWIN'] }, { hp: 7, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 9, pool: ['ARC'] }];
+  const NIGHT = [{ hp: 5, pool: ['DIM'] }, { hp: 7, pool: ['FLICK', 'AMPER'] }, { hp: 7, pool: ['CAGE'] }, { hp: 8, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 8, pool: ['TWIN'] }, { hp: 9, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 10, pool: ['ARC'] }];
   const DAILY = [{ hp: 6, pool: ['DIM', 'FLICK', 'AMPER'] }, { hp: 6, pool: ['VERA', 'GLINT', 'NIXIE'] }, { hp: 7, pool: ['CAGE', 'TWIN'] }];
   const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 6;
   const SHOP = { WHISPER: 3000, HONOR: 6000, BAIT: 10000, DARE: 16000 }; // rewards you buy once with what you walked away with; after that a night offers them
@@ -50,6 +50,7 @@ const Run = (() => {
   function take(run, i) { run.perks.push(run.offer[i]); run.offer = null; run.step = 'path'; run.id = next(run); return run; }
   function leave(run) { run.over = 'left'; run.step = 'over'; run.offer = null; return run; }
   const score = (run) => run.day ? run.at * 100 + run.left * 10 : run.over === 'lost' ? 0 : pot(run.at) * (run.hard ? 2 : 1);
-  return { create, plan, pot, deal, dress, rival, sit, settle, take, leave, score, dayKey, PERKS, SHOP, HP };
+  const luck = (seed) => rng(seed, 0);
+  return { create, luck, plan, pot, deal, dress, rival, sit, settle, take, leave, score, dayKey, PERKS, SHOP, HP };
 })();
 if (typeof module !== 'undefined') module.exports = Run;

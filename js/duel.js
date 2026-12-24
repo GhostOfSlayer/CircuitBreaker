@@ -8,7 +8,7 @@
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
-  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85;
+  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85, FADE = 0.7;
   function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
     return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'), bait: perks.includes('BAIT'), honor: perks.includes('HONOR'), dare: perks.includes('DARE'),
       last: '', row: 0, liar: rule === 'PAIR' ? seed >>> 7 & 1 : 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
@@ -46,11 +46,21 @@ const Duel = (() => {
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
     if (d.honor && d.turn === 0 && !r.lie && self === live && d.hp[0] > 0 && d.hp[0] < d.max[0]) { d.hp[0] = d.max[0]; r.healed = true; } // you told the truth and were not believed
-    d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (live) d.put[d.turn]++; if (d.turn === 0) d.lied = r.lie;
+    if (d.turn === 0) { d.lied = r.lie; d.word = word(d).map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); }
+    d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (live) d.put[d.turn]++;
     d.mirror = false; d.lever = null; d.rounds++; d.turn = 1 - d.turn; d.phase = 'hide';
     if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.winner = d.hp[0] > 0 ? 0 : d.hp[1] > 0 ? 1 : r.who === 0 ? 1 : 0; }
     return r;
   }
+
+  // How much a rival believes you, 0 to 1. It starts from its character (who.trust) and moves with what your word was worth;
+  // the last times weigh most. The player is shown the mood: 0 believes you, 1 is not sure, 2 does not believe you.
+  const word = (d) => d.word || [d.seen[0] - d.lies[0], d.lies[0]]; // [truths, lies], fading. A duel saved before 19.6 has none
+  function faith(d, who) { const [t, l] = word(d), a = who.trust === 'learn' ? 0.5 : who.trust, k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9); }
+  const mood = (d, who) => { const f = faith(d, who); return f >= 0.6 ? 0 : f <= 0.4 ? 2 : 1; };
+  // The luck of one decision of a rival (k = which). It depends only on the duel and the round, so everyone who plays the
+  // same Daily the same way meets the same moves, and reloading the page changes nothing.
+  function luck(d, k) { const x = { seed: (d.seed ^ Math.imul(d.rounds * 4 + k + 1, 0x9E3779B1)) >>> 0, n: 0 }; return () => dice(x); }
 
   // ---- how a rival plays (the fields are explained in rivals.js) ----
   const clamp = (x, a = 0.05, b = 0.95) => Math.max(a, Math.min(b, x));
@@ -81,14 +91,14 @@ const Duel = (() => {
     if (known === undefined && can('MIRROR') && me > foe && d.rail >= foe) return 'MIRROR';
     return '';
   }
-  // true = the rival pulls. It weighs your word by what it thinks of you, how often you put current in, and its own nerve.
+  // true = the rival pulls. It weighs your word by how much it believes you, how often you put current in, and its own nerve.
   function rivalPulls(d, who, rnd = Math.random) {
     if (d.known !== undefined) return !d.known;
-    const c = d.lever.claim, p = clamp((d.put[0] + 2 * fair(d.rail)) / (d.seen[0] + 2)), l = clamp(who.trust === 'learn' ? (d.lies[0] + 1) / (d.seen[0] + 2) : 1 - who.trust, 0.1, 0.9);
+    const c = d.lever.claim, p = clamp((d.put[0] + 2 * fair(d.rail)) / (d.seen[0] + 2)), l = 1 - faith(d, who);
     const live = c ? p * (1 - l) / (p * (1 - l) + (1 - p) * l) : p * l / (p * l + (1 - p) * (1 - l));
     const gain = (1 - live) * 3.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
     return rnd() < 1 / (1 + Math.exp(-gain * who.wit * 1.6));
   }
-  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, canUse, use, canPush, pull, dice, rivalHides, rivalAid, rivalPulls };
+  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, canUse, use, canPush, pull, dice, faith, mood, luck, rivalHides, rivalAid, rivalPulls };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;

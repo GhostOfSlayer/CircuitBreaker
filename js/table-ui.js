@@ -43,29 +43,29 @@ const Table = (() => {
 
   // ---- you hide ----
   async function iHide() {
-    ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass();
+    const m = solo() ? Duel.mood(d, who) : -1; ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass(m === 2 && 'doubt'); if (m >= 0) ui.say = quote(T(who.mood[m]));
     for (;;) {
-      ui.mode = 'hide'; ui.msg = o.lesson && d.rounds === 1 ? T(TEXT.l2) : T(TEXT.mHide, foe()); render();
+      ui.mode = 'hide'; ui.msg = o.lesson && d.rounds === 1 ? T(TEXT.l2) : m < 0 ? T(TEXT.mHide, foe()) : T(TEXT.mTrust, foe(), m); render();
       const k = await choice(); if (k === 'use') { await useMine(); continue; } if (k !== 'live' && k !== 'dead') continue;
       const live = k === 'live'; ui.mode = 'say'; ui.live = live; ui.look = 0; ui.msg = T(TEXT.mSay, foe(), live); Sound.clunk(); render();
       let c; do { c = await choice(); if (c[0] === 'f') { ui.look = +c[1]; render(); } } while (c[0] === 'f'); if (c === 'back') continue;
       const claim = c === 'say1', extra = o.pvp || o.net ? { look: ui.look } : {};
       if (o.net) { const s = await Net.seal(live); extra.salt = s.salt; o.net.send({ t: 'H', c: s.c, claim, look: ui.look }); }
-      Duel.hide(d, live, claim, extra); save(); ui.mode = 'wait'; Sound.speak(1.2); return;
+      Duel.hide(d, live, claim, extra); save(); ui.mode = 'wait'; ui.say = ''; fxClass(); Sound.speak(1.2); return;
     }
   }
   async function lampAnswers() {
     ui.mode = 'wait'; ui.msg = T(TEXT.mThinks, foe()); render(); await pause(1100); await lampAids();
-    const self = Duel.rivalPulls(d, who); ui.say = quote(T(self ? TEXT.sPull : TEXT.sPush)); ui.pose = self ? 'calm' : 'sly'; Sound.speak(who.f ? 1.4 : 1); render(); await pause(1100); return resolve(self);
+    const self = o.lesson && d.rounds === 1 ? !d.lever.claim : Duel.rivalPulls(d, who, Duel.luck(d, 2)); /* at the first table it believes you, as it says */ ui.say = quote(T(self ? TEXT.sPull : TEXT.sPush)); ui.pose = self ? 'calm' : 'sly'; Sound.speak(who.f ? 1.4 : 1); render(); await pause(1100); return resolve(self);
   }
   async function lampAids() {
-    for (let id; (id = Duel.rivalAid(d, who));) { if (id === 'TESTER') d.known = d.lever.live; Duel.use(d, 1, id); Sound.use(); Sound.setHum(d.rail); ui.msg = T(TEXT.usedBy, foe(), id); render(); await pause(1300); }
+    const luck = Duel.luck(d, 1); for (let id; (id = Duel.rivalAid(d, who, luck));) { if (id === 'TESTER') d.known = d.lever.live; Duel.use(d, 1, id); Sound.use(); Sound.setHum(d.rail); ui.msg = T(TEXT.usedBy, foe(), id); render(); await pause(1300); }
   }
 
   // ---- the lamp hides, you answer ----
   async function lampHides() {
     ui.mode = 'wait'; ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; ui.msg = T(TEXT.mBends, foe()); fxClass('dim'); render(); await pause(900); await lampAids();
-    if (o.lesson && d.rounds === 0) Duel.hide(d, true, false, { sign: true }); else if (o.lesson && d.rounds === 2) Duel.hide(d, false, false, { sign: false }); else Duel.rivalHides(d, who);
+    if (o.lesson && d.rounds === 0) Duel.hide(d, true, false, { sign: true }); else if (o.lesson && d.rounds === 2) Duel.hide(d, false, false, { sign: false }); else Duel.rivalHides(d, who, Duel.luck(d, 0));
     Sound.clunk(); await pause(700); fxClass();
     save(); await think(); speak(); render(); await pause(1100, false);
   }
@@ -153,12 +153,12 @@ const Table = (() => {
   const rumour = () => T(TEXT.rumour, who.sign, d.hint);
 
   // ---- drawing ----
-  const bulbs = (hp, max) => `<span class="bulbs" role="img" aria-label="${T(lives(Math.max(0, hp)))}">${Array.from({ length: max }, (_, i) => `<i class="${i < hp ? 'on' : ''}"></i>`).join('')}</span>`;
+  const bulbs = (hp, max) => `<span class="bulbs${max > 7 ? ' many' : ''}" role="img" aria-label="${T(lives(Math.max(0, hp)))}">${Array.from({ length: max }, (_, i) => `<i class="${i < hp ? 'on' : ''}"></i>`).join('')}</span>`;
   function render() {
     const s = ui.show || d, th = 1 - me, name = foe().name;
     $('name').textContent = name; $('tag').textContent = solo() ? T(who.tag) : ''; $('hp1').innerHTML = bulbs(s.hp[th], d.max[th]) + (s.fuse[th] ? `<em>${T(TEXT.fuseOn)}</em>` : '') + (s.bag[th].length ? `<em>+${s.bag[th].length}</em>` : '');
     $('note').textContent = solo() ? [d.hint ? rumour() : '', noteLine() || (who.law ? T(who.law) : '')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
-    for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2));
+    for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode));
     $('number').hidden = !ui.number; $('number').textContent = ui.number;
     const src = art(who.id, ui.pose), off = art(who.id, 'off'); if ($('face').getAttribute('src') !== src) $('face').src = src; if ($('dark').getAttribute('src') !== off) $('dark').src = off;
     $('stage').dataset.rail = s.rail; $('railT').textContent = s.rail ? T(TEXT.rail, s.rail) : '';
