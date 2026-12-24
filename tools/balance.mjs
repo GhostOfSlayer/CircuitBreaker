@@ -13,6 +13,13 @@ function like(l, w, lied, mean, live) {
   const lie = l.claim !== live; if (w.sign === 'copy') return lie === (lied === (mean === 'lie')) ? w.hit : 1 - w.hit;
   const on = w.sign === 'number' ? l.number % 2 === 1 : l.sign, q = (mean === 'live' ? live : mean === 'truth' ? !lie : lie) ? w.hit : w.slip; return (lie ? w.lie : 1 - w.lie) * (on ? q : 1 - q);
 }
+// How ARC hides.  arcnat: lets its light be.   arcmix: any lever, any word, any light.   arc: picks what the lamp will get wrong, and minds what it holds.
+function arcHides(d, w, how) {
+  const all = []; for (const live of [true, false]) for (const claim of [true, false]) for (const look of [0, 1]) if (D.canShow(d, live, claim, look) && (how !== 'arcnat' || look === D.natural(live, claim))) {
+    const m = D.mood(d, w, look), believed = [0.85, 0.5, 0.15][m], pulls = claim ? 1 - believed : believed, worth = live ? (2 * pulls - 1) * d.rail : 1 - 2 * pulls; all.push([worth + (look === D.natural(live, claim) ? 0.9 : 0) * (d.light.hold < d.light.max) + rnd() * 0.3, live, claim, look]);
+  }
+  const x = how === 'arcmix' ? all[rnd() * all.length | 0] : all.sort((p, q) => q[0] - p[0])[0]; D.show(d, x[1], x[2], x[3]);
+}
 export function play(d, w, answer = 'eyes', hides = 'mix') {
   const know = Object.fromEntries(means(w).map((m) => [m, answer === 'eyes' ? +(m === w.mean) : d.hint && w.sign !== 'pair' && (d.hint === m) === (means(w).length > 2) ? 0 : 1])); let left = d.hint === 'left' ? 1 : d.hint === 'right' ? 0 : 0.5; // TWIN: how likely the left one is the honest one, from what was seen
   const read = () => {
@@ -26,6 +33,7 @@ export function play(d, w, answer = 'eyes', hides = 'mix') {
   for (let g = 0; d.phase !== 'over' && g < 500; g++) {
     if (D.actor(d) === 1) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else end(D.rivalPulls(d, w)); delete d.known; continue; }
     if (answer !== 'coin') for (const id of ['CELL', d.rail > 2 ? 'FUSE' : '', d.hp[0] <= d.rail ? 'GROUND' : '']) D.use(d, 0, id);
+    if (d.phase === 'hide' && d.light) { arcHides(d, w, hides); continue; }
     if (d.phase === 'hide') { const live = hides === 'live' || hides === 'cheat' || hides !== 'dead' && rnd() < fair(d.rail), m = D.mood(d, w), reads = hides === 'read' || hides === 'cheat'; D.hide(d, live, (reads && m !== 1 ? m === 2 : rnd() < 0.5) ? live : !live); continue; }
     let live = answer === 'push' ? 1 : answer === 'word' ? (d.lever.claim ? 0.7 : 0.4) : read(); if (answer !== 'coin' && live > 0.1 && live < 0.9 && D.use(d, 0, 'TESTER')) live = d.lever.live ? 1 : 0;
     if (live > 0.8 && answer !== 'push') D.use(d, 0, 'SURGE');

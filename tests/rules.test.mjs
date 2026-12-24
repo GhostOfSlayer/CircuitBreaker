@@ -107,3 +107,14 @@ test('every lamp has three things to say, every sign a hint and a meaning', () =
   for (const w of [...RIVALS, ...BOSSES]) { assert.equal(w.mood.length, 3); assert.equal(w.tale.length, 3); for (const x of [...w.mood, ...w.tale]) assert.ok(x.length === 2 && x[0] && x[1]); }
   assert.equal(Run.rival(Run.create({ hard: 1 })).blind, true); assert.equal(Run.rival(Run.create()).blind, undefined);
 });
+test('as ARC your light trembles when you lie, and showing the opposite costs a hold', () => {
+  const d = D.create({ hp: [12, 9], turn: 0, floor: 3, light: { hold: 1 } }), w = rivalById('DIM'); assert.deepEqual([D.mood(d, w, 0), D.mood(d, w, 1)], [0, 2], 'at first everyone believes the calm light and not the trembling one');
+  assert.ok(D.show(d, true, false, 0)); assert.equal(d.light.hold, 0); assert.deepEqual([d.lever.live, d.lever.claim], [true, false]); D.pull(d, true); assert.equal(d.hp[1], 6); assert.ok(D.mood(d, w, 0) > 0, 'a calm lie is remembered'); assert.equal(D.mood(d, w, 1), 2, 'but only for the calm light');
+  d.turn = 0; assert.equal(D.show(d, true, false, 0), false, 'nothing left to spend'); assert.ok(D.show(d, true, false, 1)); assert.equal(d.light.hold, 1);
+  assert.equal(D.create().light, undefined);
+});
+test("ARC's night: one set of lives, the city pays for more, NYX comes last, and reading and hiding are what win", () => {
+  const night = (seed, how) => { const run = Run.create({ arc: true, ...(seed === undefined ? {} : { seed }) }); while (run.step !== 'over') { if (run.step === 'reward') { const hp = run.hp, city = run.city, i = run.hp <= 5 && city ? 0 : 1; const p = run.offer[i]; Run.take(run, i); if (p === 'DRAIN') assert.deepEqual([run.hp, run.city], [Math.min(12, hp + 4), city - 1]); continue; } const at = run.hp, d = Run.sit(run); assert.deepEqual([d.hp[0], d.max[0], d.rail], [at, 12, 3]); if (how) play(d, Run.rival(run), ...how); else { d.phase = 'over'; d.winner = 0; } Run.settle(run); } return run; };
+  for (let s = 0; s < 200; s++) { const r = night(s); assert.equal(r.over, 'won'); assert.equal(new Set(r.beat).size, 7); assert.deepEqual([r.beat[0], r.beat[6]], ['DIM', 'NYX']); }
+  const rate = (how) => { let n = 0; for (let i = 0; i < 500; i++) n += night(undefined, how).over === 'won'; return n / 500; }; const good = rate(['learn', 'arc']); assert.ok(good > 0.3 && good < 0.7, `${good}`); assert.ok(rate(['learn', 'arcnat']) < 0.1); assert.ok(rate(['coin', 'arcmix']) < 0.05);
+});

@@ -20,7 +20,7 @@ const Table = (() => {
   const claimText = (c) => T(c ? TEXT.sLive : TEXT.sDead);
 
   function open(opts) {
-    close(); o = opts; d = o.duel; who = o.lesson ? { ...o.who, hit: 1, slip: 0 } : o.who; /* the first lamp keeps its word about its light */ me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; d.page = d.page || blank(); /* older saves have none */ if (solo()) { page(who.id); keep(); } Feedback.log.length = 0;
+    close(); o = opts; d = o.duel; who = o.lesson ? { ...o.who, hit: 1, slip: 0 } : o.who; /* the first lamp keeps its word about its light */ me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; d.page = d.page || blank(); /* older saves have none */ if (solo() && (!d.light || who.id === 'NYX')) { page(who.id); keep(); } Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
     fxClass(); Sound.start(); Sound.setHum(d.rail); render(); play();
@@ -34,7 +34,7 @@ const Table = (() => {
       if (a === me) await (d.phase === 'hide' ? iHide() : iAnswer()); else await (o.net ? friend() : d.phase === 'hide' ? lampHides() : lampAnswers());
       if (t !== token) return;
     }
-    const won = d.winner === me; if (solo() && !d.told) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
+    const won = d.winner === me; if (solo() && !d.told && (!d.light || who.id === 'NYX')) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
     Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
     if (solo()) ui.say = quote(line(won ? who.lose : who.win));
     if (won) ui.pose = 'off'; ui.mode = 'wait'; render(); await pause(1900); o.done({ won, winner: d.winner });
@@ -43,6 +43,7 @@ const Table = (() => {
 
   // ---- you hide ----
   async function iHide() {
+    if (d.light) return arcHide();
     const m = solo() ? Duel.mood(d, who) : -1; ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass(m === 2 && 'doubt'); if (m >= 0) ui.say = quote(T(who.mood[m]));
     for (;;) {
       ui.mode = 'hide'; ui.msg = o.lesson && d.rounds === 1 ? T(TEXT.l2) : m < 0 ? T(TEXT.mHide, foe()) : T(TEXT.mTrust, foe(), m); render();
@@ -52,6 +53,18 @@ const Table = (() => {
       const claim = c === 'say1', extra = o.pvp || o.net ? { look: ui.look } : {};
       if (o.net) { const s = await Net.seal(live); extra.salt = s.salt; o.net.send({ t: 'H', c: s.c, claim, look: ui.look }); }
       Duel.hide(d, live, claim, extra); save(); ui.mode = 'wait'; ui.say = ''; fxClass(); Sound.speak(1.2); return;
+    }
+  }
+  // You are ARC: your light gives you away, unless you spend a hold to show the opposite.
+  async function arcHide() {
+    ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass(); const m = (k) => Duel.mood(d, who, k), hold = d.light.hold;
+    for (;;) {
+      ui.mode = 'hide'; ui.say = ''; ui.msg = T(TEXT.mArc, foe(), m(0), m(1)); render();
+      const k = await choice(); if (k === 'use') { await useMine(); continue; } if (k !== 'live' && k !== 'dead') continue;
+      const live = k === 'live'; ui.mode = 'say'; ui.live = live; ui.look = 0; Sound.clunk(); let c;
+      do { ui.say = quote(T(who.mood[m(ui.look)])); ui.msg = T(TEXT.mArcSay, foe(), live, ui.look, m(ui.look)); render(); c = await choice(); if (c[0] === 'f') ui.look = +c[1]; } while (c[0] === 'f'); if (c === 'back') continue;
+      if (!Duel.show(d, live, c === 'say1', ui.look)) continue; save(); ui.mode = 'wait'; ui.say = ''; Sound.speak(0.7); Feedback.move(`arc ${ui.look} ${hold}`);
+      if (ui.look) { Sound.flicker(); document.body.classList.add('mine'); setTimeout(() => document.body.classList.remove('mine'), 800); } return;
     }
   }
   async function lampAnswers() {
@@ -165,11 +178,12 @@ const Table = (() => {
     const src = art(who.id, ui.pose), off = art(who.id, 'off'); if ($('face').getAttribute('src') !== src) $('face').src = src; if ($('dark').getAttribute('src') !== off) $('dark').src = off;
     $('stage').dataset.rail = s.rail; $('railT').textContent = s.rail ? T(TEXT.rail, s.rail) : '';
     const lv = $('lever'); if (lv.dataset.at !== ui.lever) { lv.dataset.at = ui.lever; lv.style.setProperty('--f', FRAME[ui.lever]); }
-    $('hp0').innerHTML = `<b>${o.pvp ? T(TEXT.player, me + 1) : T(TEXT.you)}</b>${bulbs(s.hp[me], d.max[me])}${s.fuse[me] ? `<em>${T(TEXT.fuseOn)}</em>` : ''}`; $('table').style.setProperty('--me', Math.max(0, s.hp[me]) / d.max[me]);
+    $('hp0').innerHTML = `<b>${o.pvp ? T(TEXT.player, me + 1) : d.light ? 'ARC' : T(TEXT.you)}</b>${bulbs(s.hp[me], d.max[me])}${d.light ? `<em class="hold">${T(TEXT.hold, d.light.hold, d.light.max)}</em>` : ''}${s.fuse[me] ? `<em>${T(TEXT.fuseOn)}</em>` : ''}`; $('table').style.setProperty('--me', Math.max(0, s.hp[me]) / d.max[me]);
     $('msg').innerHTML = ui.item ? `<b>${T(TEXT.aids[ui.item][0])}.</b> ${T(TEXT.aids[ui.item][1])}` : ui.msg; $('leave').setAttribute('aria-label', T(TEXT.home)); $('turn').textContent = T(TEXT.turn); $('menu').setAttribute('aria-label', T(TEXT.paused));
     const B = (k, text, cls = '', off_ = false, sub = '') => `<button class="${cls}" data-do="${k}" ${off_ ? 'disabled' : ''}>${text}${sub ? `<small>${sub}</small>` : ''}</button>`, first = o.lesson && d.rounds === 0, barred = !Duel.canPush(d, me);
     $('acts').innerHTML = ui.item ? B('cancel', T(TEXT.cancel)) + B('use', T(TEXT.use), 'hot', !Duel.canUse(d, me, ui.item))
       : ui.mode === 'hide' ? B('live', T(TEXT.bLive), 'hot') + B('dead', T(TEXT.bDead), '', false, T(TEXT.bDeadSub))
+      : ui.mode === 'say' && d.light ? `<div class="looks"><span>${T(TEXT.look)}</span>${[0, 2].map((x, i) => `<button data-do="f${i}" aria-pressed="${ui.look === i}">${T(TEXT.looks[x])}</button>`).join('')}</div>` + [true, false].map((c) => B(c ? 'say1' : 'say0', T(c ? TEXT.bSayLive : TEXT.bSayDead), c ? 'hot' : '', !Duel.canShow(d, ui.live, c, ui.look), T(TEXT.holdSub, c !== ui.live, Duel.natural(ui.live, c) === ui.look))).join('') + `<button class="plain" data-do="back">${T(TEXT.back)}</button>`
       : ui.mode === 'say' ? (o.pvp || o.net ? `<div class="looks"><span>${T(TEXT.look)}</span>${TEXT.looks.map((x, i) => `<button data-do="f${i}" aria-pressed="${ui.look === i}">${T(x)}</button>`).join('')}</div>` : '') + B('say1', T(TEXT.bSayLive), 'hot') + B('say0', T(TEXT.bSayDead)) + `<button class="plain" data-do="back">${T(TEXT.back)}</button>`
       : ui.mode === 'pull' ? B('me', T(TEXT.bMe), '', first) + B('you', T(TEXT.bYou), first ? 'hot guide' : 'hot', barred, T(barred ? TEXT.barred : TEXT.bYouSub)) : '';
     const mine = s.bag[me], can = ['hide', 'pull'].includes(ui.mode); $('bag').hidden = !mine.length || ui.mode === 'say';

@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-19.8.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-19.9.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
@@ -33,6 +33,7 @@ When you hide, the lamp shows whether it believes you. It remembers your lies: e
 ## Modes
 
 - **The night:** seven lamps, three of them bosses. The pot grows with every win. Leave with it and spend it in the shop, or stay and risk it all. Winning opens the hard night.
+- **ARC's night:** you are the boss. Seven lamps come for you and read your light. Opens once you beat CAGE.
 - **Friend online:** send a link. No account.
 - **Same phone:** two players pass it over.
 - **Daily:** three lamps that make the same moves for everyone, one scored try.

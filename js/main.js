@@ -4,7 +4,7 @@ const App = (() => {
   let screen = 'home', playing = '', run = null, handlers = null;
   const bank = () => store.get('bank', { coins: 0, own: [] }); // what you walked away with and have not spent, and what you bought
   const best = () => store.get('top', { pot: 0, won: false }), today = () => Run.dayKey(), dayLog = () => { const l = store.get('dday', {}); return l.day === today() ? l : { day: today(), score: null }; };
-  const slot = (r) => r.day ? 'dailyrun' : 'night', keep = (r) => store.set(slot(r), r), saved = (k) => { const r = store.get(k); return r && r.v === 3 && r.step !== 'over' ? r : null; };
+  const slot = (r) => r.arc ? 'siege' : r.day ? 'dailyrun' : 'night', keep = (r) => store.set(slot(r), r), saved = (k) => { const r = store.get(k); return r && r.v === 3 && r.step !== 'over' ? r : null; };
   // Days in a row with a scored Daily. It is alive while the last one was today or the day before.
   const before = (day) => { const [y, m, d] = day.split('-').map(Number); return Run.dayKey(new Date(y, m - 1, d - 1)); }, streak = () => { const s = store.get('streak'); return s && [today(), before(today())].includes(s.day) ? s.n : 0; };
   // What a lamp has told you so far, oldest first. `t` counts the nights in which it went out.
@@ -26,6 +26,8 @@ const App = (() => {
     if (!online()) return goHome();
     box(`<h2>${T(TEXT.goT)}</h2><p>${T(TEXT.goP)}</p><button class="main" data-do="close">${T(TEXT.goNo)}</button><button class="plain" data-do="home">${T(TEXT.goYes)}</button>`, null, { home: () => goHome() }, true);
   }
+  // CAGE's key opens ARC's night.
+  const keyed = () => best().won || Boolean(Table.notes.CAGE?.w), held = () => store.get('siegetop', { at: 0, city: 0 });
   function goHome(pop = true) { Table.close(); Net.close(); closeBox(); run = null; playing = ''; if (pop && history.state && history.state.in) { screen = 'home'; history.back(); } home(); }
   function box(html, go, more = {}, closable = false) { const b = $('box'); handlers = { go, ...more, closable }; b.innerHTML = html; if (!b.open) b.showModal(); b.scrollTop = 0; const f = b.querySelector('.main') || b.querySelector('button'); if (f) f.focus(); }
   function closeBox() { handlers = null; if ($('box').open) $('box').close(); }
@@ -42,12 +44,12 @@ const App = (() => {
     show('home'); document.title = `CIRCUIT BREAKER v${APP_VERSION}`; const r = saved('night'), log = dayLog(), top = best();
     $('home').innerHTML = `<div class="hero${top.won ? ' stars' : ''}" aria-hidden="true">${top.won ? starry(45, 70, 0) : ''}<img class="l" src="${Table.art('VERA', top.won ? 'off' : 'calm')}" alt=""><img class="r" src="${Table.art('AMPER', top.won ? 'off' : 'calm')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
       <nav>${!learned() && !r ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.score(r))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
-      <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, [log.score === null ? streak() > 1 ? '' : T(TEXT.dailySub) : T(TEXT.dailyDone, log.score), streak() > 1 ? T(TEXT.streak, streak()) : ''].filter(Boolean).join(' · '))}${btn('list', TEXT.list, T(TEXT.listSub))}</div>${learned() || bank().coins ? btn('shop', TEXT.shop, T(TEXT.shopSub, num(bank().coins), top.pot ? num(top.pot) : '')) : ''}</nav>
+      <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, [log.score === null ? streak() > 1 ? '' : T(TEXT.dailySub) : T(TEXT.dailyDone, log.score), streak() > 1 ? T(TEXT.streak, streak()) : ''].filter(Boolean).join(' · '))}${btn('list', TEXT.list, T(TEXT.listSub))}</div>${learned() || bank().coins ? `<div class="${keyed() ? 'pair' : 'one'}">${btn('shop', TEXT.shop, T(TEXT.shopSub, num(bank().coins), top.pot && !keyed() ? num(top.pot) : ''))}${keyed() ? btn('arc', TEXT.arc, T(TEXT.arcSub, saved('siege') ? saved('siege').at + 1 : 0, held().at)) : ''}</div>` : ''}</nav>
       <div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
   }
   $('home').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; Sound.start(); Sound.tick();
-    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, daily, pvp, online: () => host(), list, shop: () => shop(), feedback, install, settings: () => Settings.open(),
+    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, arc: siege, daily, pvp, online: () => host(), list, shop: () => shop(), feedback, install, settings: () => Settings.open(),
       how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
   };
   $('leave').onclick = leave;
@@ -70,22 +72,43 @@ const App = (() => {
     if (!run) { run = Run.create({ day: today() }); run.practice = log.score !== null || Boolean(log.begun); if (!run.practice) { store.set('dday', { ...log, begun: true }); Analytics.send('daily_start'); } keep(run); }
     step();
   }
+  function siege() {
+    playing = 'arc'; run = saved('siege'); if (!run) { run = Run.create({ arc: true }); keep(run); Analytics.send('arc_start'); }
+    step();
+  }
   function step() {
     if (run.step === 'over') return over();
     if (run.step !== 'duel') return path();
     const r = run; show('table');
     Table.open({ duel: run.duel, who: Run.rival(run), lesson: !learned() && !run.day && run.at === 0, save: () => { if (run === r) keep(run); }, done: () => {
-      if (run !== r) return; const w = Run.rival(run); if (!run.day) store.set('learned', true); /* the Daily does not teach: the first night still must */ Table.close(); Run.settle(run); keep(run); if (!run.day && run.over !== 'lost') { const p = Table.notes[w.id]; p.t = (p.t || 0) + 1; store.set('notes', Table.notes); }
-      if (run.over === 'lost' && !run.day) Analytics.send(`night_end_${run.at + 1}`); if (w.boss && run.over !== 'lost') Analytics.once('boss_' + w.id.toLowerCase()); step();
+      if (run !== r) return; const w = Run.rival(run); if (!run.day && !run.arc) store.set('learned', true); /* the Daily does not teach: the first night still must */ Table.close(); Run.settle(run); keep(run); if (!run.day && run.over !== 'lost' && (!run.arc || w.id === 'NYX')) { const p = Table.notes[w.id]; p.t = (p.t || 0) + 1; store.set('notes', Table.notes); }
+      if (run.over === 'lost' && !run.day && !run.arc) Analytics.send(`night_end_${run.at + 1}`); if (w.boss && run.over !== 'lost') Analytics.once('boss_' + w.id.toLowerCase()); step();
     } });
   }
   const trail = () => `<ol class="trail">${Run.plan(run).map((p, i) => { const boss = p.pool.every((id) => rivalById(id).boss), id = run.beat[i]; return `<li class="${i === run.at ? 'now' : ''}${boss ? ' boss' : ''}">${id ? `<img src="${Table.art(id, 'off')}" alt="${id}">` : i + 1}</li>`; }).join('')}</ol>`;
   const kept = () => run.perks.length ? `<h3>${T(TEXT.kept)}</h3><ul class="notes">${run.perks.map((p) => `<li><b>${T(TEXT.perks[p][0])}</b> ${T(TEXT.perks[p][1])}</li>`).join('')}</ul>` : '';
+  // The city: seven districts, lit or dark. Above a dark one there is a star.
+  const cityRow = () => `<p class="city" role="img" aria-label="${T(TEXT.districts, run.city)}">${Array.from({ length: 7 }, (_, i) => `<i class="${i < run.city ? 'on' : ''}"></i>`).join('')}</p><p class="stat">${T(TEXT.arcLives, run.hp)} · ${T(TEXT.hold, run.hold, run.hold)}<br>${T(TEXT.districts, run.city)}</p>`;
+  const arcCard = (p) => TEXT.arcCards[p] ? TEXT.arcCards[p].map((x) => T(x)) : [T(TEXT.aids[p][0]), T(TEXT.arcAid, T(TEXT.aids[p][1]))];
+  function arcPath(bar) {
+    const w = Run.rival(run), done = run.step === 'reward';
+    $('path').innerHTML = done ? `${bar}<h2>${T(TEXT.beatT, names(rivalById(run.beat.at(-1))))}</h2>${trail()}${cityRow()}<h3>${T(TEXT.arcTake)}</h3><div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${arcCard(p)[0]}</b><small>${arcCard(p)[1]}</small></button>`).join('')}</div>`
+      : `${bar}<h2>${T(TEXT.tableT, run.at + 1, 7)}</h2>${trail()}${run.at ? cityRow() : T(TEXT.arcP).map((x) => `<p class="law">${x}</p>`).join('')}<div class="face siege${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : ''}${run.at ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>`;
+  }
+  function arcOver() {
+    const r = run, won = r.over === 'won', b = held(), w = Run.rival(r), gain = Run.score(r), money = bank(), extra = [won ? T(TEXT.arcWonP, r.city) : w.id === 'NYX' ? T(TEXT.arcNight) : T(TEXT.arcHeld, r.at)];
+    if (won) { extra.push(quote(T(lastTale('NYX'))), T(TEXT.districts, r.city)); Analytics.send('arc_won'); } else if (w.sign !== 'copy') extra.push(`${w.name}: ${T(TEXT.meant, w.sign, w.mean)}`);
+    if (r.at > b.at || r.at === b.at && won && r.city > b.city) { store.set('siegetop', { at: r.at, city: won ? r.city : 0 }); if (r.at) extra.push(T(TEXT.newBest)); }
+    if (gain) { money.coins += gain; store.set('bank', money); extra.push(T(TEXT.banked, num(money.coins))); }
+    store.set('siege', null);
+    box(`<h2>${won ? T(TEXT.arcWon) : T(TEXT.arcLost, names(w))}</h2>${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${r.at ? `<button class="plain" data-do="share">${T(TEXT.share)}</button>` : ''}${homeBtn()}`, siege, { home: () => goHome(), share: (_, el) => share(T(TEXT.shareArc, r.at, r.city, won), 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
+  }
   function path() {
     show('path'); const n = Run.plan(run).length, now = num(Run.score(run)), bar = `<div class="top"><button class="plain" data-do="home">${T(TEXT.home)}</button></div>`;
+    if (run.arc) return arcPath(bar);
     if (run.step === 'reward') {
       const w = names(rivalById(run.beat.at(-1)));
-      $('path').innerHTML = `${bar}<h2>${T(TEXT.beatT, w)}</h2>${trail()}${run.day ? '' : `${run.at === 1 && (Table.notes.DIM?.t || 1) === 1 ? `<p>${T(TEXT.city)}</p>` : ''}<p class="tale">${quote(T(lastTale(run.beat.at(-1))))}</p>`}${run.day ? `<p>${T(TEXT.pick)}</p>` : `<div class="pot"><small>${T(TEXT.potNow)}</small><b>${now}</b></div>`}
+      $('path').innerHTML = `${bar}<h2>${T(TEXT.beatT, w)}</h2>${trail()}${run.day ? '' : `${run.at === 1 && (Table.notes.DIM?.t || 1) === 1 ? `<p>${T(TEXT.city)}</p>` : ''}<p class="tale">${quote(T(lastTale(run.beat.at(-1))))}</p>${run.beat.at(-1) === 'CAGE' && (Table.notes.CAGE?.t || 1) === 1 ? `<p>${T(TEXT.arcKey)}</p>` : ''}`}${run.day ? `<p>${T(TEXT.pick)}</p>` : `<div class="pot"><small>${T(TEXT.potNow)}</small><b>${now}</b></div>`}
         ${run.day ? '' : `<h3>${T(TEXT.stay)}</h3>`}<div class="cards">${run.offer.filter(Boolean).map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.pot(run.at + 1) * (run.hard ? 2 : 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
       return;
     }
@@ -103,6 +126,7 @@ const App = (() => {
     $('path').innerHTML = `<div class="end stars">${starry(70, 62, 1)}<img src="${Table.art('ARC', 'off')}" alt=""><h2>${T(TEXT.endT)}</h2><p class="tale">${quote(T(lastTale('ARC')))}</p>${T(TEXT.endP).map((x) => `<p>${x}</p>`).join('')}<button class="main" data-do="ended">${T(TEXT.endGo)}</button></div>`;
   }
   function over() {
+    if (run.arc) return arcOver();
     const r = run, score = Run.score(r), b = best(); let title, extra = [];
     if (r.day) { title = T(TEXT.dailyT); if (r.practice) extra.push(T(TEXT.practice)); else { store.set('dday', { day: r.day, score, begun: true }); const s = store.get('streak'), n = s && s.day === before(r.day) ? s.n + 1 : 1; store.set('streak', { day: r.day, n }); if (n > 1) extra.push(T(TEXT.streak, n)); } }
     else {
@@ -128,9 +152,9 @@ const App = (() => {
   }
 
   // ---- single lamps ----
-  const all = () => [...RIVALS, ...BOSSES];
+  const all = () => [...RIVALS, ...BOSSES, ...(Table.notes.NYX ? [GUEST] : [])];
   function list() {
-    box(`<h2>${T(TEXT.list)}</h2><div class="cards">${all().map((w, i) => { const p = Table.notes[w.id], met = Boolean(p); return `<button class="card" data-do="pick" data-v="${i}" ${met ? '' : 'disabled'}><img src="${Table.art(w.id, met ? 'calm' : 'off')}" alt=""><span><b>${met ? w.name : '???'}</b><small>${met ? `${T(TEXT.record, p.w, p.l)} ${w.law ? T(w.law) : ''}${tales(w.id).map((x) => `<br><i>${quote(T(x))}</i>`).join('')}` : T(TEXT.locked)}</small></span></button>`; }).join('')}</div><button class="plain" data-do="back">${T(TEXT.back)}</button>`, null, { pick: (i) => { closeBox(); single(all()[i]); }, back: () => goHome() }, true);
+    box(`<h2>${T(TEXT.list)}</h2><div class="cards">${all().map((w, i) => { const p = Table.notes[w.id], met = Boolean(p); return `<button class="card" data-do="pick" data-v="${i}" ${met && w !== GUEST ? '' : 'disabled'}><img src="${Table.art(w.id, met ? 'calm' : 'off')}" alt=""><span><b>${met ? w.name : '???'}</b><small>${met ? `${T(TEXT.record, p.w, p.l)} ${w.law && w !== GUEST ? T(w.law) : ''}${tales(w.id).map((x) => `<br><i>${quote(T(x))}</i>`).join('')}` : T(TEXT.locked)}</small></span></button>`; }).join('')}</div><button class="plain" data-do="back">${T(TEXT.back)}</button>`, null, { pick: (i) => { closeBox(); single(all()[i]); }, back: () => goHome() }, true);
   }
   function single(lamp) {
     const w = Run.dress(lamp, Run.deal(Math.random() * 2 ** 32 >>> 0));
