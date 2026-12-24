@@ -1,6 +1,6 @@
 """Blender (bpy) helpers and materials shared by the scripts here. All pictures of the game come from these files:
   pip install bpy pillow numpy
-  python tools/render/lamps.py 30      9 lamps in 4 poses, about 15 minutes on 4 cores (name some to do only those)
+  python tools/render/lamps.py 72      9 lamps in 4 poses, about 40 minutes on 4 cores (name some to do only those)
   python tools/render/machine.py 40    lever, rail, room, buttons and frames, about 5 minutes
   python tools/render/pack.py          adds the glow and writes assets/ and the icons
 Raw pictures go to RENDER_OUT, or /tmp/lamp-renders."""

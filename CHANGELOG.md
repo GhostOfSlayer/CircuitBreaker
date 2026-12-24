@@ -1,3 +1,12 @@
+# CHANGELOG — CIRCUIT BREAKER v19.8.0 (Dressed to lie)
+
+- **All nine lamps are drawn anew**, larger and in more detail. The face is a glowing coil of wire inside clear glass with real reflections, and the glass cracks when the current hits.
+- **Each has its own clothes:** DIM a wool scarf and a patched coat, FLICK a pinstripe suit and a card in his hat, AMPER riveted steel with a pressure gauge, VERA a fur and pearls, GLINT a jacket of small mirrors, NIXIE a lab coat with a small display, CAGE leather and a padlock, TWIN one coat in two colours, ARC a crown with current jumping between its points.
+- VERA's smile is easier to tell from her calm face: her eyes change too.
+- The rules, the numbers and the saves are the same. Cache `circuit-breaker-v19-8-0`; assets `?v=19.8.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.7.0 (One more night)
 
 - **"It believes you" can be trusted.** A lamp that believes you does what your word asks for about 85% of the time or more, and one that does not mostly does the opposite. DIM used to follow a believed "it is dead" only 64% of the time.
