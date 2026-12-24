@@ -150,3 +150,18 @@ test('days in a row with a Daily are counted, and a missed day starts again', as
     await p.click('[data-do=daily]'); await playOn(p); assert.equal(await p.evaluate(() => store.get('streak').n), now); assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); clean(p);
   }
 });
+test("ARC's night: CAGE's key opens it, your light is read, it survives a reload and a backup, and other modes stay as they were", async () => {
+  const g = await launch();
+  try {
+    let p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true' } }); assert.equal(await p.locator('#home [data-do=arc]').count(), 0, 'locked until CAGE is out');
+    p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-notes': '{"CAGE":{"w":1,"l":0,"t":1}}' } });
+    await p.click('#home [data-do=arc]'); await p.click('#path [data-do=sit]'); await p.waitForFunction(() => Table.mode === 'pull'); await p.click('#acts [data-do=me]'); await p.waitForFunction(() => Table.mode === 'hide');
+    await p.evaluate(() => { Table.duel.hp[1] = Table.duel.max[1] = 12; });
+    await p.click('#acts [data-do=live]'); assert.match(await p.innerText('#acts [data-do=say0]'), /ψέμα, −1/); await p.click('#acts [data-do=f1]'); assert.match(await p.innerText('#acts [data-do=say0]'), /ψέμα, \+1/); await p.click('#acts [data-do=f0]'); await p.click('#acts [data-do=say0]');
+    assert.equal(await p.evaluate(() => Table.duel.light.hold), 1); assert.ok(await p.evaluate(() => Backup.valid('siege', store.get('siege'))));
+    await p.reload(); assert.match(await p.innerText('#home [data-do=arc]'), /τραπέζι 1/); await p.click('#home [data-do=arc]'); await p.waitForFunction(() => ['pull', 'hide'].includes(Table.mode) && Table.duel.rounds > 1); assert.equal(await p.evaluate(() => App.run.arc), true);
+    await p.evaluate(() => { const r = Run.create({ arc: true, seed: 3 }); Object.assign(r, { beat: ['DIM', 'FLICK', 'AMPER', 'VERA', 'NIXIE', 'GLINT'], at: 6, id: 'NYX', city: 4, hold: 4, seen: [[1, 2], [1, 0]] }); const d = Run.sit(r); d.hp[1] = 1; d.turn = 0; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]');
+    for (let i = 0; i < 60 && !await p.locator('#box[open]').count(); i++) { await p.evaluate(() => { const d = Table.duel; if (d.hp[0] < 12) d.hp[0] = 12; const m = Table.mode; const b = document.querySelector(m === 'hide' ? '#acts [data-do=dead]' : m === 'say' ? '#acts [data-do=say0]' : m === 'pull' ? (d.lever.live ? '#acts [data-do=you]' : '#acts [data-do=me]') : 'x'); if (b) b.click(); }); await p.waitForTimeout(60); }
+    assert.match(await p.innerText('#box h2'), /μένει αναμμένη/); const s = await p.evaluate(() => [store.get('siegetop'), store.get('siege'), store.get('bank').coins, store.get('notes').DIM]); assert.deepEqual(s, [{ at: 7, city: 4 }, null, 7 * 300 + 4 * 700, undefined]); assert.deepEqual(p.errors, []);
+  } finally { await g.close(); }
+});

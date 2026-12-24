@@ -1,3 +1,13 @@
+# CHANGELOG — CIRCUIT BREAKER v19.9.0 (ARC's night)
+
+- **ARC's night, a new mode: you are the boss.** Seven lamps come to put you out, one after the other, and your lives do not fill up between tables. It opens once you have beaten CAGE, from the home screen.
+- **Now they read you.** When you lie your light trembles. Showing the opposite costs control, letting it be gives some back, and every lamp remembers what your light meant.
+- **The city pays.** After each table you can take power from a district for more lives. The districts that still have light at the end are your score.
+- **NYX, a tenth lamp**, waits at the last table. She has already heard what your light meant at the one before.
+- ARC's night has its own save, is in the backup, and leaves the night, the daily and the notes on the lamps as they were. Cache `circuit-breaker-v19-9-0`; assets `?v=19.9.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.8.0 (Dressed to lie)
 
 - **All nine lamps are drawn anew**, larger and in more detail. The face is a glowing coil of wire inside clear glass with real reflections, and the glass cracks when the current hits.

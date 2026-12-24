@@ -1,4 +1,4 @@
-# The nine lamps, each in four poses: calm, sly, hurt, off. See common.py. `python lamps.py 72 FLICK` renders one lamp;
+# The ten lamps, each in four poses: calm, sly, hurt, off. See common.py. `python lamps.py 72 FLICK` renders one lamp;
 # POSES="calm off" and PX=420 in the environment make quick tries. Every lit pose also gets an NAME-pose.E.png: only the glowing wire, for pack.py.
 from common import *
 import common, numpy as np
@@ -99,7 +99,7 @@ def stitch(p,off,s=1,step=.10):
         tube(np.array(pts),.009,thread,1)
 def face(kind,mouth,hz,sz,bz,y=-.12,cr=1):
     off=POSE=='off'; hurt=POSE=='hurt'; m=dead if off else tungH if hurt else tung
-    if POSE=='sly': mouth=[(-.66,.27),(-.40,-.20),(.40,-.20),(.66,.27)]; kind={'lash':'lashsly','round':'half','arc':'slit','bar':'slit'}.get(kind,kind)
+    if POSE=='sly': mouth=[(-.66,.27),(-.40,-.20),(.40,-.20),(.66,.27)]; kind={'lash':'lashsly','round':'half','arc':'slit','bar':'slit','sleep':'slit'}.get(kind,kind)
     if hurt: kind='x'; mouth=[(-.55,-.1),(-.37,.15),(-.18,-.15),(0,.15),(.18,-.15),(.37,.15),(.55,-.1)]
     if off: kind='x'; mouth=[(-.42,-.14),(-.15,.08),(.15,.08),(.42,-.14)]
     P=lambda pts:np.array([(x*sz,y,hz+z*sz) for x,z in pts]); c=lambda pts,R=.05,it=4:coil(P(smooth(pts,it)),m,R*sz*cr,.019*sz)
@@ -111,6 +111,7 @@ def face(kind,mouth,hz,sz,bz,y=-.12,cr=1):
         if kind=='lashsly': [thin([(x+s*(.05+k*.11),.13+k*.09),(x+s*(.12+k*.13),.27+k*.10)]) for k in(0,1,2)]
         if kind=='lash': c([(x-.27,.17),(x-.12,-.03),(x+.12,-.03),(x+.27,.17)],.032); [thin([(x+k*.105,.035+abs(k)*.045),(x+k*.19,-.20+abs(k)*.075)],.024) for k in(-2,-1,0,1,2)]
         if kind=='arc': c([(x-.25,.02),(x-.14,.36),(x+.14,.36),(x+.25,.02)])
+        if kind=='sleep': c([(x-.25,.22),(x-.13,-.03),(x+.13,-.03),(x+.25,.22)])
         if kind=='round': coil(P([(x+.2*math.cos(t*math.pi/20),.16+.2*math.sin(t*math.pi/20)) for t in range(41)]),m,.042*sz,.018*sz)
         if kind=='half': c([(x-.25,.21),(x+.25,.21)],.045,0); c([(x-.21,.15),(x-.13,-.10),(x+.13,-.10),(x+.21,.15)],.036)
         if kind=='coil': tube(P([(x+math.cos(t*.22)*(.03+t*.0032),.14+math.sin(t*.22)*(.03+t*.0032)) for t in range(68)]),.028*sz,m)
@@ -339,14 +340,30 @@ def ARC():
 wool=cloth('wool',(.028,.085,.085),None,26,.9,.95,None,.8); knit=cloth('knit',(.42,.34,.22),None,20,.6,.95); scarfM=cloth('scarfM',(.42,.014,.016),None,70,.9,.95,None,.1); horn=simple('horn',(.09,.04,.02),0,.25,.6); plaid=cloth('plaid',(.32,.13,.04),(.6,.45,.25),40)
 night=cloth('night',(.010,.014,.040),None,110,.9,.7,(.35,.45,1),.6); tan=cloth('tan',(.42,.21,.075),None,90,.9,.6,None,.3); silver=simple('silver',(.62,.65,.70),1,.30); lab=cloth('lab',(.035,.12,.115),None,60,.5,.8,None,.5)
 leather=cloth('leather',(.13,.045,.018),None,24,.05,.42,None,.8); strap=cloth('strap',(.035,.016,.010),None,24,.05,.38,None,.3); rust=cloth('rust',(.30,.10,.03),None,60); coatL=cloth('coatL',(.17,.045,.025),(.42,.20,.10),42); coatR=cloth('coatR',(.022,.075,.085),(.10,.26,.26),42); tealR=cloth('tealR',(.02,.24,.24),None,80,.3,.45,None,.05)
+cape=cloth('cape',(.012,.018,.060),None,110,1,.7,(.30,.42,1),.8); starM=mat('starM',(1,.90,.68),em=2.6)
 robe=cloth('robe',(.075,.005,.022),None,110,1,.7,(1,.25,.35),.9); ivoryB=cloth('ivoryB',(.62,.56,.46))
+def NYX():   # comes to turn ARC off when the player is ARC: a night light in a hooded cape
+    global SX
+    SX=.88; torso(cape); seams(cape); random.seed(9)
+    for s in(-1,1): patch([(.06,-2.05),(.05,-3.2),(.02,-4.75)],[(1.55,-2.25),(1.75,-3.2),(1.45,-4.75)],cape,.08,.05,12,24,.09,s,3)
+    hood=[(1.15,-2.15),(1.62,-1.55),(1.86,-.5),(1.88,.6),(1.66,1.6),(1.15,2.35),(.5,2.78),(0,2.92)]
+    lathe(hood,cape,y=.42,a0=62,a1=298,thick=.12,sub=2)
+    for s in(-1,1): h=smooth(hood,3); a=math.radians(62); tube(np.stack([s*np.sin(a)*h[:,0],.42-np.cos(a)*h[:,0],h[:,1]],1),.055,gold)
+    for _ in range(46):   # stars sewn on the cape
+        x,z=random.uniform(-2.3,2.3),random.uniform(-4.6,-2.55)
+        if abs(x)<.35 or abs(x)>np.interp(z,_z,_r)*SX*.9: continue
+        r_=random.choice([.022,.03,.045]); ball(x,front(x,z)-(.20 if abs(x)<1.5 else .02),z,r_,starM)
+    for _ in range(26):   # and inside the hood, behind the glass
+        a,k=math.radians(random.uniform(100,260)),random.uniform(.25,.93); q=smooth(hood,3); r_,z=q[int(k*(len(q)-1))]; ball(math.sin(a)*(r_-.16),.42-math.cos(a)*(r_-.16),z,random.choice([.018,.026,.036]),starM)
+    t=np.radians(np.linspace(35,325,60)); w=np.sin(np.linspace(0,math.pi,60)); tube(np.stack([.03+np.sin(t)*.24,0*t-1.42,-2.42-np.cos(t)*.24],1)[:, :],.085,gold,6,.12+.88*w)   # the clasp is a thin moon
+    bulb([(r_*.86,h*.86-.18) for r_,h in PEAR],'sleep',[(-.26,.06),(-.1,-.07),(.1,-.07),(.26,.06)],hz=.45,sz=1.10,crack=((.55,.9),1))
 def LIFE():   # the small bulb that stands for a life on screen
     lathe(PEAR,mat('bulbg',(1,.97,.92),0,.02,trans=1),y=.1,sub=2)
     for q in range(4): lathe([(.59,-2.12+q*.17),(.67,-2.05+q*.17),(.59,-1.97+q*.17)],brass,y=.1)
     fil=mat('fil',(1,.33,.04),em=9); cable([(-.3,.1,-1.2),(-.55,0,.4),(-.3,0,1.0),(-.15,0,.5),(0,0,1.0),(.15,0,.5),(.3,0,1.0),(.55,0,.4),(.3,.1,-1.2)],.10,bolt if POSE=='off' else fil)
     if POSE!='off': light(0,-1.2,.7,90,HOT,.4); ball(0,.1,.7,.55,fil)
 want_p=(os.environ.get('POSES') or 'calm sly hurt off').split(); PX=int(os.environ.get('PX','840')); os.makedirs(OUT+'/lamps',exist_ok=True)
-for n in only or 'DIM FLICK AMPER VERA GLINT NIXIE CAGE TWIN ARC LIFE'.split():
+for n in only or 'DIM FLICK AMPER VERA GLINT NIXIE CAGE TWIN ARC NYX LIFE'.split():
     for POSE in want_p:
         SX=1.; clear(); random.seed(4); globals()[n](); sc.render.film_transparent=True; sc.cycles.samples=S; sc.cycles.use_denoising=True
         if n=='LIFE': shot(f'lamps/LIFE-{POSE}',0,.05,3.4,4.7,90,.4); continue

@@ -5,19 +5,24 @@
 // If it was dead, the rail climbs by one, whoever pulled gets an aid, and whoever was read wrong loses a life: the one who
 // said "You pull" for nothing, or the hider whose dead lever was pulled with "I pull". So leaving it dead is a risk too.
 // Then the other side hides.
+// When the player is ARC (light), its own light gives it away: it trembles when it lies and stays calm when it does not.
+// Showing the opposite takes one hold; letting it be gives one back. The rival learns what each light has meant so far.
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
-  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85, FADE = 0.7, FIRM = 0.85;
-  function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
+  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85, FADE = 0.7, FIRM = 0.85, SHOWS = [0.76, 0.2]; // SHOWS: what everyone believes of ARC's calm and of its trembling light, before they learn more
+  function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], light = null, seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
     return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'), bait: perks.includes('BAIT'), honor: perks.includes('HONOR'), dare: perks.includes('DARE'),
-      last: '', row: 0, liar: rule === 'PAIR' ? seed >>> 7 & 1 : 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
+      last: '', row: 0, liar: rule === 'PAIR' ? seed >>> 7 & 1 : 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0, ...(light ? { light: { hold: light.hold, max: light.hold, seen: (light.seen || [[0, 0], [0, 0]]).map((x) => x.slice()) } } : {}) };
   }
   // The duel's own dice, so that two phones with the same seed always draw the same aids.
   function dice(d) { let a = d.seed + Math.imul(++d.n, 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
   const actor = (d) => d.phase === 'hide' ? d.turn : 1 - d.turn; // whose decision it is
   // live = null when only the other phone knows (online). extra = how it is told: { sign, face, number }
   function hide(d, live, claim, extra = {}) { if (d.phase !== 'hide') return false; d.lever = { live, claim, ...extra }; d.phase = 'pull'; return true; }
+  // ARC's light: 0 calm, 1 trembling.
+  const natural = (live, claim) => +(live !== claim), canShow = (d, live, claim, look) => look === natural(live, claim) || d.light.hold > 0;
+  function show(d, live, claim, look) { if (d.phase !== 'hide' || !canShow(d, live, claim, look)) return false; d.light.hold = look === natural(live, claim) ? Math.min(d.light.max, d.light.hold + 1) : d.light.hold - 1; return hide(d, live, claim, { light: look }); }
   function canUse(d, side, id) {
     if (d.phase === 'over' || actor(d) !== side || !d.bag[side].includes(id)) return false;
     return id === 'TESTER' ? d.phase === 'pull' : id === 'FUSE' ? !d.fuse[side] : id === 'SURGE' ? d.rail < MAX : id === 'GROUND' ? d.rail > d.floor : id === 'CELL' ? d.hp[side] < d.max[side] : !d.mirror;
@@ -31,7 +36,7 @@ const Duel = (() => {
   // CAGE does not let the player answer "You pull" twice in a row.
   const canPush = (d, side) => !(d.rule === 'BARS' && side === 0 && d.last === 'push');
   function pull(d, self) { // self = the one who answers pulls
-    const by = actor(d), who = self ? by : 1 - by, { live, claim } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, wrong: false, caught: false, healed: false, aid: '', mirrored: d.mirror };
+    const by = actor(d), who = self ? by : 1 - by, { live, claim, light } = d.lever, rail = d.rail, lost = [0, 0], r = { by, hider: d.turn, who, live, claim, lie: live !== claim, rail, lost, fused: false, spared: false, wrong: false, caught: false, healed: false, aid: '', mirrored: d.mirror };
     if (by === 0) { d.last = self ? 'pull' : 'push'; d.row = self ? 0 : (d.row || 0) + 1; } // a duel saved before 19.3 has no row
     const hurt = (s, k) => { let n = Math.min(d.hp[s], k); if (s === 0 && d.spare && n >= d.hp[0]) { n = d.hp[0] - 1; d.spare = false; r.spared = true; } lost[s] = n; d.hp[s] -= n; };
     const trap = d.bait && d.turn === 0 && r.lie ? 2 : 0; // your lie was believed
@@ -46,7 +51,7 @@ const Duel = (() => {
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
     if (d.honor && d.turn === 0 && !r.lie && self === live && d.hp[0] > 0 && d.hp[0] < d.max[0]) { d.hp[0] = d.max[0]; r.healed = true; } // you told the truth and were not believed
-    if (d.turn === 0) { d.lied = r.lie; d.word = word(d).map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); }
+    if (d.turn === 0) { d.lied = r.lie; d.word = word(d).map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); if (d.light) d.light.seen[light] = d.light.seen[light].map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); }
     d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (live) d.put[d.turn]++;
     d.mirror = false; d.lever = null; d.rounds++; d.turn = 1 - d.turn; d.phase = 'hide';
     if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.winner = d.hp[0] > 0 ? 0 : d.hp[1] > 0 ? 1 : r.who === 0 ? 1 : 0; }
@@ -56,8 +61,11 @@ const Duel = (() => {
   // How much a rival believes you, 0 to 1. It starts from its character (who.trust) and moves with what your word was worth;
   // the last times weigh most. The player is shown the mood: 0 believes you, 1 is not sure, 2 does not believe you.
   const word = (d) => d.word || [d.seen[0] - d.lies[0], d.lies[0]]; // [truths, lies], fading. A duel saved before 19.6 has none
-  function faith(d, who) { const [t, l] = word(d), a = who.trust === 'learn' ? 0.5 : who.trust, k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9); }
-  const mood = (d, who) => { const f = faith(d, who); return f >= 0.67 ? 0 : f <= 0.33 ? 2 : 1; };
+  function faith(d, who, look = d.lever ? d.lever.light : 0) {
+    if (d.light) { const [t, l] = d.light.seen[look], a = SHOWS[look] + (who.trust === 'learn' ? 0 : (who.trust - 0.5) * 0.2), k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9); }
+    const [t, l] = word(d), a = who.trust === 'learn' ? 0.5 : who.trust, k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9);
+  }
+  const mood = (d, who, look) => { const f = faith(d, who, look); return f >= 0.67 ? 0 : f <= 0.33 ? 2 : 1; };
   // The luck of one decision of a rival (k = which). It depends only on the duel and the round, so everyone who plays the
   // same Daily the same way meets the same moves, and reloading the page changes nothing.
   function luck(d, k) { const x = { seed: (d.seed ^ Math.imul(d.rounds * 4 + k + 1, 0x9E3779B1)) >>> 0, n: 0 }; return () => dice(x); }
@@ -101,6 +109,6 @@ const Duel = (() => {
     const pulls = 1 / (1 + Math.exp(-gain * who.wit * 1.6)), m = mood(d, who), goes = c ? 1 - pulls : pulls, follows = m === 0 ? Math.max(goes, FIRM) : m === 2 ? Math.min(goes, 1 - FIRM) : goes;
     return rnd() < (c ? 1 - follows : follows);
   }
-  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, canUse, use, canPush, pull, dice, faith, mood, luck, rivalHides, rivalAid, rivalPulls };
+  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, natural, canShow, show, canUse, use, canPush, pull, dice, faith, mood, luck, rivalHides, rivalAid, rivalPulls };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;
