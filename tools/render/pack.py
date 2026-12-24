@@ -1,6 +1,7 @@
-# Turns the renders of parts.py, lamps.py and machine.py into the small pictures in assets/. Run it last (`pack.py ui` skips the lamps).
+# Turns the renders of parts.py, lamps.py and machine.py into the small pictures in assets/. Run it last (`pack.py ui` skips the lamps, `pack.py lamps` does only them).
 from PIL import Image,ImageFilter,ImageChops,ImageEnhance
 import os,sys
+import numpy as np
 P=os.environ.get('RENDER_OUT','/tmp/lamp-renders')+'/'; ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/'); O=ROOT+'ui/'; LAMPS=ROOT+'lamps/'
 for d in (O,LAMPS): os.makedirs(d,exist_ok=True)
 def bloom(i,r=(5,22),k=1.0,pre=None):
@@ -17,12 +18,21 @@ def lv(i,g,s=1.0):
 def save(i,n,q=82): i.save(O+n+'.webp',quality=q,method=6)
 
 op=lambda n: Image.open(P+n+'.png').convert('RGBA')
-# lamps: 9 characters, 4 poses
-for f in sorted(os.listdir(P+'lamps')) if 'ui' not in sys.argv else []:
-    n=f[:-4]; i=lv(Image.open(P+'lamps/'+f).convert('RGBA'),.86)
-    if n.startswith('LIFE'): continue
-    if not n.endswith('off'): i=bloom(i,(5,20),1.0 if not n.endswith('hurt') else 1.7)
-    i.save(LAMPS+n+'.webp',quality=80,method=6)
+# lamps: 9 characters, 4 poses. NAME-pose.E.png holds only the glowing wire; its light is spread here, and the wire stays sharp on top.
+def spread(m,r,f):   # wide blurs are done on a small copy
+    h,w=m.shape; i=Image.fromarray((m*255).astype('uint8')); return np.asarray(i.resize((w//f,h//f),Image.BOX).filter(ImageFilter.GaussianBlur(r/f)).resize((w,h),Image.BICUBIC),np.float32)[...,None]/255
+def lamp(n,W=760):
+    i=Image.open(P+f'lamps/{n}.png').convert('RGBA'); a=i.getchannel('A'); calm=a.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.6)); k=Image.composite(calm,a,calm.point(lambda v:255 if 2<v<120 else 0)); i.putalpha(k)   # clean glass: less grain, half the bytes
+    p=np.asarray(i,np.float32)/255; rgb,al=p[...,:3]**.86,p[...,3:]; s=i.width/840
+    if not n.endswith('off'):
+        e=np.asarray(Image.open(P+f'lamps/{n}.E.png').convert('RGBA'),np.float32)/255; m=e[...,3]; c=lambda *v:np.array(v,np.float32)
+        g=np.clip((spread(m,3*s,1)*c(1,.45,.12)*.5+spread(m,11*s,2)*c(1,.38,.08)*.85+spread(m,48*s,4)*c(1,.36,.07)*.95)*(1.45 if n.endswith('hurt') else 1),0,1)
+        w=m[...,None]; o=1-(1-rgb*al)*(1-g); o=o*(1-w)+np.maximum(o,np.clip(e[...,:3]*1.12+.1,0,1))*w; al=np.clip(np.maximum(np.maximum(al,g.max(2,keepdims=True)),w),0,1); rgb=o/np.maximum(al,1e-3)
+    q=Image.fromarray((np.clip(np.concatenate([rgb,al],2),0,1)*255+.5).astype('uint8'),'RGBA'); q.resize((W,round(q.height*W/q.width)),Image.LANCZOS).save(LAMPS+n+'.webp',quality=72,alpha_quality=80,method=6)
+if 'ui' not in sys.argv:
+    for f in sorted(os.listdir(P+'lamps')):
+        if f.count('.')==1 and not f.startswith('LIFE'): lamp(f[:-4])
+if 'lamps' in sys.argv: sys.exit()
 w,h=Image.open(P+'lamps/LIFE-off.png').size; s=Image.new('RGBA',(w*2,h)); s.paste(lv(Image.open(P+'lamps/LIFE-off.png').convert('RGBA'),.6),(0,0)); s.paste(bloom(Image.open(P+'lamps/LIFE-calm.png').convert('RGBA'),(3,9),1.2),(w,0)); save(s,'life',88)
 # the machine, its rail and its lever (nine frames: rest, 3 near, 3 far, near live, far live)
 G=.8; save(lv(op('base'),G),'machine',82)
@@ -37,6 +47,6 @@ i=lv(op('hole'),.9); m=Image.new('L',i.size,0); m.paste(255,(9,9,i.width-9,i.hei
 for n in('red','dark'): save(lv(op(f'b-{n}'),.6 if n=='red' else .68,1.15),'btn-'+n,80)
 save(lv(op('plaque'),.95),'plaque',72)
 # app icons: a grinning lamp
-f=bloom(lv(Image.open(P+'lamps/FLICK-sly.png').convert('RGBA'),.8),(5,20),1.0)
+f=Image.open(LAMPS+'FLICK-sly.webp').convert('RGBA').resize((560,623),Image.LANCZOS)
 def icon(n,z,k): b=Image.new('RGB',(560,560),(9,26,31)); g=Image.new('L',(560,560),0); g.paste(150,(140,150,420,430)); b.paste((150,60,12),(0,0),g.filter(ImageFilter.GaussianBlur(70))); j=f.resize((int(560*k),int(623*k)),Image.LANCZOS); b.paste(j,((560-j.width)//2,int(280-j.height*.40)),j); b.resize((z,z),Image.LANCZOS).save(ROOT+'../'+n+'.png',optimize=True)
 icon('icon-192',192,1.18); icon('icon-512',512,1.18); icon('icon-512-maskable',512,.95); icon('apple-touch-icon',180,1.15)
