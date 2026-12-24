@@ -69,7 +69,7 @@ const App = (() => {
     if (run.step !== 'duel') return path();
     const r = run; show('table');
     Table.open({ duel: run.duel, who: Run.rival(run), lesson: !learned() && !run.day && run.at === 0, save: () => { if (run === r) keep(run); }, done: () => {
-      if (run !== r) return; const w = Run.rival(run); store.set('learned', true); Table.close(); Run.settle(run); keep(run);
+      if (run !== r) return; const w = Run.rival(run); if (!run.day) store.set('learned', true); /* the Daily does not teach: the first night still must */ Table.close(); Run.settle(run); keep(run);
       if (run.over === 'lost' && !run.day) Analytics.send(`night_end_${run.at + 1}`); if (w.boss && run.over !== 'lost') Analytics.once('boss_' + w.id.toLowerCase()); step();
     } });
   }
@@ -99,7 +99,7 @@ const App = (() => {
     }
     const gain = r.practice ? 0 : score, money = bank(); if (gain) { money.coins += gain; store.set('bank', money); extra.push(T(TEXT.banked, num(money.coins))); }
     store.set(slot(r), null); const marks = Run.plan(r).map((_, i) => i < r.at ? '💡' : '✖').join(''), text = r.day ? T(TEXT.shareDaily, r.day, score, marks) : T(TEXT.shareNight, num(score), r.over === 'won');
-    box(`<h2>${title}</h2>${r.day ? `<p class="score">${T(TEXT.points, score)}</p>` : r.over !== 'won' ? '' : `<p class="score">${num(score)}</p>`}${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${gain ? `<nav><button data-do="shop">${T(TEXT.shop)}</button></nav>` : ''}${r.over === 'lost' && !r.day ? '' : `<button class="plain" data-do="share">${T(TEXT.share)}</button>`}${homeBtn()}`, () => r.day ? daily() : newNight(), { home: () => goHome(), shop: () => shop(), share: (_, el) => share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
+    box(`<h2>${title}</h2>${r.day ? `<p class="score">${T(TEXT.points, score)}</p>` : r.over !== 'won' ? '' : `<p class="score">${num(score)}</p>`}${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${gain ? `<nav><button data-do="shop">${T(TEXT.shop)}</button></nav>` : ''}${r.practice || r.over === 'lost' && !r.day ? '' : `<button class="plain" data-do="share">${T(TEXT.share)}</button>`}${homeBtn()}`, () => r.day ? daily() : newNight(), { home: () => goHome(), shop: () => shop(), share: (_, el) => share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
   }
   async function share(text, url, el) {
     if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

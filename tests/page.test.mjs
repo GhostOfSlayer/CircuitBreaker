@@ -118,3 +118,14 @@ test('TWIN shows whether they swapped when current ran, and the notes keep it', 
   const p = await g.open({ w: 360, ls: { ...learned, 'panel-night': JSON.stringify(run) } }); await p.click('[data-do=cont]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); await p.evaluate(() => { window.said = []; new MutationObserver(() => said.push($('msg').textContent)).observe($('msg'), { childList: true, characterData: true, subtree: true }); Table.duel.lever.live = true; Table.duel.fuse = [false, false]; });
   await p.click('#acts [data-do=me]'); await p.waitForSelector('#acts [data-do=live]'); assert.ok(await p.evaluate(() => said.some((t) => /Μάλλον (δεν )?άλλαξαν/.test(t)))); assert.match(await p.innerText('#note'), /Τελευταία αλήθεια.*Μετά έτρεξε ρεύμα/s); assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); await fits(p); clean(p);
 });
+test('the Daily does not use up the first table that teaches, and a replay is not shared as the score', async () => {
+  const p = await g.open(); await p.click('[data-do=daily]'); await playOn(p); await p.click('#box [data-go]'); await playOn(p); assert.match(await p.innerText('#box'), /επανάληψη/); assert.equal(await p.locator('#box [data-do=share]').count(), 0);
+  await p.click('#box [data-do=home]'); await p.click('[data-do=night]'); await p.waitForSelector('#acts [data-do=you]'); assert.match(await p.innerText('#msg'), /τρεμόπαιξε/); clean(p);
+});
+test('closing the game keeps a slow lamp slow, and counts a finished duel once', async () => {
+  const run = { v: 3, seed: 1, day: '', hard: 0, at: 2, perks: [], beat: ['DIM', 'FLICK'], bag: [], left: 3, step: 'path', id: 'CAGE', duel: null, offer: null, over: '', own: [], signs: { CAGE: ['slow', 'lie'] } };
+  const p = await g.open({ ls: { ...learned, 'panel-night': JSON.stringify(run) } }); await p.click('[data-do=cont]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); await p.reload();
+  await p.evaluate(() => { window.said = []; new MutationObserver(() => said.push($('say').textContent)).observe($('say'), { childList: true }); }); await p.click('[data-do=cont]'); await p.waitForSelector('#acts [data-do=me]'); assert.equal(await p.evaluate(() => said[0]), '…');
+  const q = await g.open({ speed: 1, ls: { ...learned, 'panel-night': JSON.stringify(run) } }); await q.evaluate(() => { const r = store.get('night'); Run.sit(r); r.duel.phase = 'over'; r.duel.winner = 0; store.set('night', r); });
+  for (let i = 0; i < 2; i++) { await q.reload(); await q.click('[data-do=cont]'); await q.waitForFunction(() => Table.notes.CAGE); } assert.equal(await q.evaluate(() => store.get('notes').CAGE.w), 1); clean(p); clean(q);
+});
