@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/readme/hero.jpg" alt="CIRCUIT BREAKER: a grinning light bulb in a bowler hat" width="100%">
+<img src="assets/readme/hero.jpg" alt="CIRCUIT BREAKER: a grinning light bulb with a card in its hat" width="100%">
 
 # CIRCUIT BREAKER
 
