@@ -1,3 +1,15 @@
+# CHANGELOG — CIRCUIT BREAKER v19.5.1 (Fixes from a full test)
+
+- **Offline, the machine, the lever, the danger lights and the lives are drawn again.** They were stored but not found.
+- On a slow connection, a new version no longer starts with a script of the old one.
+- Playing the Daily first no longer skips the first table that teaches.
+- A lamp that gives itself away by taking long still does so when you close the game and come back.
+- A win or loss is counted once, even if you close the game in the last two seconds.
+- A replay of the Daily can no longer be shared as if it were the scored one.
+- Rules, lamps and saves unchanged. Cache `circuit-breaker-v19-5-1`; assets `?v=19.5.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.5.0 (Time to read them)
 
 - **Time to work a sign out.** Everyone has more lives. A lamp's sign is never wrong the first two times, and shows by the second.

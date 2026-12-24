@@ -9,11 +9,11 @@ import { chromium } from 'playwright';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
-// files(url) may return a replacement body, to stand in for another version of the site.
+// files(url) may return (or promise) a replacement body, to stand in for another version of the site.
 export async function launch(files = () => null) {
   const server = http.createServer(async (q, s) => {
     let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html';
-    const swap = files(f), body = swap !== null ? swap : await readFile(path.join(ROOT, f)).catch(() => undefined);
+    const swap = await files(f), body = swap !== null ? swap : await readFile(path.join(ROOT, f)).catch(() => undefined);
     s.writeHead(body === undefined ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); s.end(body);
   });
   await new Promise((r) => server.listen(0, r));

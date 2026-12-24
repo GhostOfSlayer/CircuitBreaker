@@ -44,3 +44,11 @@ test('nothing of the first games is left in the files that players download', as
   for (const f of files) assert.doesNotMatch(await read(f), /KNOX|MIRA|ECHO|VEX|WARDEN|MIMIC|OVERSEER|shotgun|assets\/(art|sfx)/, f);
   assert.deepEqual((await readdir(path.join(ROOT, 'assets'))).sort(), ['lamps', 'readme', 'ui']);
 });
+test('offline the machine and the lives are drawn, and a slow new version never runs with old scripts', async () => {
+  let next = false; const g = await launch(async (f) => { if (!next || !/\.(html|js)$/.test(f)) return null; if (f === '/js/core.js') await new Promise((r) => setTimeout(r, 4500)); return (await read(f.slice(1))).replace(/(\?v=|VERSION = ')[\d.]+/g, '$199.0.0'); });
+  try {
+    const p = await g.open({ sw: 'allow', speed: 1, ls: { 'panel-learned': 'true' } }); await p.waitForFunction(() => navigator.serviceWorker.controller); await p.waitForFunction(async () => (await caches.keys()).length === 1 && navigator.serviceWorker.controller.state === 'activated');
+    await p.context().setOffline(true); assert.deepEqual(await p.evaluate(() => Promise.all(['machine', 'lever', 'life', 'hole', 'rail-1'].map((x) => fetch(`./assets/ui/${x}.webp`, { cache: 'no-store' }).then((r) => r.ok, () => false)))), Array(5).fill(true));
+    await p.context().setOffline(false); next = true; await p.reload(); assert.equal(await p.evaluate(() => APP_VERSION), '99.0.0'); assert.deepEqual(p.errors, []);
+  } finally { await g.close(); }
+});

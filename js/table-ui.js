@@ -34,8 +34,9 @@ const Table = (() => {
       if (a === me) await (d.phase === 'hide' ? iHide() : iAnswer()); else await (o.net ? friend() : d.phase === 'hide' ? lampHides() : lampAnswers());
       if (t !== token) return;
     }
-    save(); const won = d.winner === me; Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
-    if (solo()) { page(who.id)[won ? 'w' : 'l']++; keep(); ui.say = quote(line(won ? who.lose : who.win)); }
+    const won = d.winner === me; if (solo() && !d.told) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
+    Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
+    if (solo()) ui.say = quote(line(won ? who.lose : who.win));
     if (won) ui.pose = 'off'; ui.mode = 'wait'; render(); await pause(1900); o.done({ won, winner: d.winner });
   }
   function handOver(side) { return new Promise((r) => { ui.msg = ''; render(); App.box(`<h2>${T(TEXT.pass, side + 1)}</h2><p>${T(TEXT.passP)}</p><button class="main" data-go>${T(TEXT.ready)}</button>`, () => { me = side; ui.say = ''; render(); r(); }); }); }
@@ -66,9 +67,10 @@ const Table = (() => {
     ui.mode = 'wait'; ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; ui.msg = T(TEXT.mBends, foe()); fxClass('dim'); render(); await pause(900); await lampAids();
     if (o.lesson && d.rounds === 0) Duel.hide(d, true, false, { sign: true }); else if (o.lesson && d.rounds === 2) Duel.hide(d, false, false, { sign: false }); else Duel.rivalHides(d, who);
     Sound.clunk(); await pause(700); fxClass();
-    if (who.sign === 'slow') { ui.say = '…'; render(); await pause(d.lever.sign ? 2600 : 700, false); }
-    speak(); save(); render(); await pause(1100, false);
+    save(); await think(); speak(); render(); await pause(1100, false);
   }
+  // A lamp whose sign is that it takes long to speak.
+  async function think() { if (who.sign === 'slow' && solo()) { ui.say = '…'; render(); await pause(d.lever.sign ? 2600 : 700, false); } }
   // Says the claim and, with it, gives the sign.
   function speak() {
     const l = d.lever, s = l.sign, look = l.look; ui.say = quote(claimText(l.claim)); ui.say2 = who.sign === 'pair' && solo() ? quote(claimText(!l.claim)) : ''; ui.number = l.number || ''; Sound.speak(who.f ? 1.4 : who.boss ? 0.7 : 1);
@@ -77,7 +79,7 @@ const Table = (() => {
     if (s && who.sign === 'glow') { fxClass('surge'); Sound.glow(); }
   }
   async function iAnswer() {
-    if (o.pvp || !ui.say) { ui.pose = 'calm'; speak(); } // also after a reload
+    if (o.pvp || !ui.say) { ui.pose = 'calm'; await think(); speak(); } // also after a reload
     if (d.lever.tested) ui.known = d.lever.live;
     for (;;) {
       ui.mode = 'pull'; const l = o.lesson; if (l && d.rounds === 0) fxClass('flick', 'loop'); // the first tell repeats until you answer
