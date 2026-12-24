@@ -1,4 +1,4 @@
-# Turns the renders of parts.py, lamps.py and machine.py into the small pictures in assets/. Run it last (`pack.py ui` skips the lamps, `pack.py lamps` does only them).
+# Turns the renders of parts.py, lamps.py and machine.py into the small pictures in assets/. Run it last (`pack.py ui` skips the lamps, `pack.py lamps` does only them and the app icons).
 from PIL import Image,ImageFilter,ImageChops,ImageEnhance
 import os,sys
 import numpy as np
@@ -32,6 +32,10 @@ def lamp(n,W=760):
 if 'ui' not in sys.argv:
     for f in sorted(os.listdir(P+'lamps')):
         if f.count('.')==1 and not f.startswith('LIFE'): lamp(f[:-4])
+# app icons: a grinning lamp
+f=Image.open(LAMPS+'FLICK-sly.webp').convert('RGBA').resize((560,623),Image.LANCZOS)
+def icon(n,z,k): b=Image.new('RGB',(560,560),(9,26,31)); g=Image.new('L',(560,560),0); g.paste(150,(140,150,420,430)); b.paste((150,60,12),(0,0),g.filter(ImageFilter.GaussianBlur(70))); j=f.resize((int(560*k),int(623*k)),Image.LANCZOS); b.paste(j,((560-j.width)//2,int(280-j.height*.40)),j); b.resize((z,z),Image.LANCZOS).save(ROOT+'../'+n+'.png',optimize=True)
+icon('icon-192',192,1.18); icon('icon-512',512,1.18); icon('icon-512-maskable',512,.95); icon('apple-touch-icon',180,1.15)
 if 'lamps' in sys.argv: sys.exit()
 w,h=Image.open(P+'lamps/LIFE-off.png').size; s=Image.new('RGBA',(w*2,h)); s.paste(lv(Image.open(P+'lamps/LIFE-off.png').convert('RGBA'),.6),(0,0)); s.paste(bloom(Image.open(P+'lamps/LIFE-calm.png').convert('RGBA'),(3,9),1.2),(w,0)); save(s,'life',88)
 # the machine, its rail and its lever (nine frames: rest, 3 near, 3 far, near live, far live)
@@ -46,7 +50,3 @@ t=op('plaque').convert('RGB').crop((60,60,420,420)).resize((720,720),Image.LANCZ
 i=lv(op('hole'),.9); m=Image.new('L',i.size,0); m.paste(255,(9,9,i.width-9,i.height-9)); i.putalpha(m.filter(ImageFilter.GaussianBlur(4))); save(i,'hole',80)
 for n in('red','dark'): save(lv(op(f'b-{n}'),.6 if n=='red' else .68,1.15),'btn-'+n,80)
 save(lv(op('plaque'),.95),'plaque',72)
-# app icons: a grinning lamp
-f=Image.open(LAMPS+'FLICK-sly.webp').convert('RGBA').resize((560,623),Image.LANCZOS)
-def icon(n,z,k): b=Image.new('RGB',(560,560),(9,26,31)); g=Image.new('L',(560,560),0); g.paste(150,(140,150,420,430)); b.paste((150,60,12),(0,0),g.filter(ImageFilter.GaussianBlur(70))); j=f.resize((int(560*k),int(623*k)),Image.LANCZOS); b.paste(j,((560-j.width)//2,int(280-j.height*.40)),j); b.resize((z,z),Image.LANCZOS).save(ROOT+'../'+n+'.png',optimize=True)
-icon('icon-192',192,1.18); icon('icon-512',512,1.18); icon('icon-512-maskable',512,.95); icon('apple-touch-icon',180,1.15)
