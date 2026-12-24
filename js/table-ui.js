@@ -150,6 +150,8 @@ const Table = (() => {
     const p = d.page; if (who.sign === 'pair' && (p.n || (p.ran || []).length)) { const n = (p.ran || []).length, t = (p.ran || []).filter(Boolean).length; return [p.left < 0 ? '' : T(TEXT.nPair, p.left), n ? T(TEXT.nRan, t, n - t) : ''].filter(Boolean).join(' '); } if (!p.n) return ''; if (who.sign === 'copy') return p.a[0] + p.a[2] ? T(TEXT.nCopy, ...p.a) : ''; if (who.sign === 'number') return T(TEXT.nNumber, p.L.slice(-5).join(' '), p.T.slice(-5).join(' '));
     const off = p.n - p.on; return [p.on ? T(TEXT.nSign, who.sign, p.on, p.onLies, p.onLive) : '', off ? T(TEXT.nCalm, off, p.lies - p.onLies, p.live - p.onLive) : ''].filter(Boolean).join(' · ');
   }
+  // Which sign to look for, never what it means. TWIN and ARC say it in their rule; on a hard night you are on your own.
+  const watch = (w) => w.sign === 'pair' || w.id === 'ARC' || w.blind ? '' : T(TEXT.watch, w.sign);
   const rumour = () => T(TEXT.rumour, who.sign, d.hint);
 
   // ---- drawing ----
@@ -157,7 +159,7 @@ const Table = (() => {
   function render() {
     const s = ui.show || d, th = 1 - me, name = foe().name;
     $('name').textContent = name; $('tag').textContent = solo() ? T(who.tag) : ''; $('hp1').innerHTML = bulbs(s.hp[th], d.max[th]) + (s.fuse[th] ? `<em>${T(TEXT.fuseOn)}</em>` : '') + (s.bag[th].length ? `<em>+${s.bag[th].length}</em>` : '');
-    $('note').textContent = solo() ? [d.hint ? rumour() : '', noteLine() || (who.law ? T(who.law) : '')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
+    $('note').textContent = solo() ? [d.hint ? rumour() : '', noteLine() || [who.law ? T(who.law) : '', watch(who)].filter(Boolean).join(' ')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
     for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode));
     $('number').hidden = !ui.number; $('number').textContent = ui.number;
     const src = art(who.id, ui.pose), off = art(who.id, 'off'); if ($('face').getAttribute('src') !== src) $('face').src = src; if ($('dark').getAttribute('src') !== off) $('dark').src = off;
@@ -180,6 +182,6 @@ const Table = (() => {
   };
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu')) skip(); });
   function close() { token++; skip = decide = null; Sound.setHum(1, false); document.body.classList.remove('hush', 'hit', 'flash'); }
-  return { open, close, art, noteLine, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
+  return { open, close, art, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();

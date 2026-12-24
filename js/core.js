@@ -1,7 +1,7 @@
 // CircuitBreaker: version, saving, language and small helpers.
 // Classic scripts: every file in js/ shares one top-level scope, in the order index.html loads them.
 'use strict';
-const APP_VERSION = '19.6.0';
+const APP_VERSION = '19.7.0';
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Everything this game saves starts with "panel-".

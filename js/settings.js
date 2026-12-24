@@ -2,7 +2,7 @@
 'use strict';
 const Backup = {
   FORMAT: 'circuitbreaker-save', KEPT: 'cb_kept19', MAX: 100000,
-  SETTINGS: ['lang', 'sound', 'prefs', 'mylamp', 'news19'], PROGRESS: ['top', 'night', 'dailyrun', 'dday', 'notes', 'learned', 'bank'],
+  SETTINGS: ['lang', 'sound', 'prefs', 'mylamp', 'news19'], PROGRESS: ['top', 'night', 'dailyrun', 'dday', 'notes', 'learned', 'bank', 'streak'],
   OLD: /^(circuit_breaker_save|cb13_|cb_save_backup$)/, // what the first games left behind
   data() { const out = {}; for (const k of [...this.SETTINGS, ...this.PROGRESS]) { const v = store.get(k); if (v !== null) out[k] = v; } return out; },
   text() { return JSON.stringify({ format: this.FORMAT, v: 19, app: APP_VERSION, exported: new Date().toISOString(), data: this.data() }); },
@@ -17,10 +17,11 @@ const Backup = {
     const list = (x, ok, max = 20) => Array.isArray(x) && x.length <= max && x.every(ok), two = (x, ok) => list(x, ok, 2) && x.length === 2, lamp = (x) => Boolean(rivalById(x)), perk = (x) => Run.PERKS.includes(x) || Object.keys(Run.SHOP).includes(x), bought = (x) => list(x, (p) => typeof p === 'string' && Object.keys(Run.SHOP).includes(p), 4), aids = (x) => list(x, (a) => Duel.AIDS.includes(a), Duel.BAG);
     const duel = (d) => obj(d) && d.v === 2 && two(d.hp, Number.isFinite) && two(d.max, (n) => int(n, 99)) && int(d.rail, Duel.MAX) && ['hide', 'pull', 'over'].includes(d.phase) && int(d.turn, 1) && two(d.bag, aids) && two(d.fuse, (f) => typeof f === 'boolean') && ['seen', 'lies'].every((f) => two(d[f], num)) && (d.hint === undefined || ['lie', 'truth', 'live', 'left', 'right'].includes(d.hint)) && (d.page === undefined || obj(d.page) && ['n', 'lies', 'live', 'on', 'onLies', 'onLive'].every((f) => num(d.page[f])) && list(d.page.a, num, 4) && list(d.page.L, num, 99) && list(d.page.T, num, 99) && (d.page.ran === undefined || list(d.page.ran, num, 9))) && (d.put === undefined || two(d.put, num)) && (d.word === undefined || two(d.word, num)) && (d.phase !== 'pull' || obj(d.lever));
     const run = (r) => obj(r) && r.v === 3 && num(r.seed) && typeof r.day === 'string' && int(r.at, r.day ? 3 : 7) && list(r.perks, perk) && list(r.beat, lamp) && aids(r.bag) && num(r.left) && ['path', 'reward', 'duel', 'over'].includes(r.step) && lamp(r.id) && (r.own === undefined || bought(r.own)) && (!r.signs || obj(r.signs) && Object.entries(r.signs).every(([id, s]) => lamp(id) && two(s, (x) => typeof x === 'string') && ['flicker', 'smile', 'glow', 'slow', 'copy', 'number'].includes(s[0]) && ['lie', 'truth', 'live'].includes(s[1]))) && (r.step === 'duel' ? duel(r.duel) : r.duel === null) && (r.step === 'reward' ? list(r.offer, (p) => p === null || perk(p), 3) && r.beat.length > 0 : true);
-    const page = ([id, p]) => lamp(id) && obj(p) && ['w', 'l'].every((f) => num(p[f]));
+    const page = ([id, p]) => lamp(id) && obj(p) && ['w', 'l'].every((f) => num(p[f])) && (p.t === undefined || num(p.t));
     const rules = {
       lang: (x) => x === 'el' || x === 'en', sound: (x) => typeof x === 'boolean', news19: (x) => typeof x === 'boolean', learned: (x) => typeof x === 'boolean', mylamp: lamp, prefs: obj,
       top: (x) => obj(x) && num(x.pot) && typeof x.won === 'boolean', dday: (x) => obj(x) && typeof x.day === 'string' && (x.score === null || num(x.score)),
+      streak: (x) => obj(x) && typeof x.day === 'string' && num(x.n),
       bank: (x) => obj(x) && num(x.coins) && bought(x.own),
       notes: (x) => obj(x) && Object.entries(x).every(page), night: run, dailyrun: run
     };
