@@ -9,7 +9,7 @@ const fits = async (p) => { const bad = await p.evaluate(() => { if (App.screen 
 
 test('a new player learns at the first table: the first lie is caught, and the night goes on', async () => {
   const p = await g.open(); await p.click('[data-do=night]'); await p.waitForSelector('#acts [data-do=you]'); assert.match(await p.innerText('#msg'), /τρεμόπαιξε/); assert.ok(await p.isDisabled('#acts [data-do=me]'));
-  await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 4); await p.click('[data-do=dead]'); await p.click('[data-do=say1]');
+  await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 3); await p.click('[data-do=dead]'); await p.click('[data-do=say1]');
   const end = await playOn(p, () => fits(p)); assert.ok(end); assert.ok(await p.evaluate(() => store.get('learned') && Table.notes.DIM.w + Table.notes.DIM.l > 0)); clean(p);
 });
 for (const locale of ['el-GR', 'en-GB']) test(`the night, the Daily, every lamp and one phone for two, in ${locale}`, async () => {
@@ -130,11 +130,23 @@ test('closing the game keeps a slow lamp slow, and counts a finished duel once',
   for (let i = 0; i < 2; i++) { await q.reload(); await q.click('[data-do=cont]'); await q.waitForFunction(() => Table.notes.CAGE); } assert.equal(await q.evaluate(() => store.get('notes').CAGE.w), 1); clean(p); clean(q);
 });
 test('the lamp says whether it believes you, the first one falls for your lie, and each tells its part of the story', async () => {
-  const p = await g.open(); await p.click('[data-do=night]'); await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#msg'), /σε πιστεύει/); await p.click('[data-do=live]'); await p.click('[data-do=say0]'); await p.waitForSelector('#acts [data-do=me]:not([disabled])'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 3);
+  const p = await g.open(); await p.click('[data-do=night]'); await p.click('#acts [data-do=you]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#msg'), /σε πιστεύει/); await p.click('[data-do=live]'); await p.click('[data-do=say0]'); await p.waitForSelector('#acts [data-do=me]:not([disabled])'); assert.equal(await p.evaluate(() => Table.duel.hp[1]), 2);
   await p.click('#acts [data-do=me]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#msg'), /δεν ξέρει αν σε πιστεύει/); assert.ok(await p.isVisible('#say')); assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined);
   await p.evaluate(() => { const r = App.run; r.duel.phase = 'over'; r.duel.winner = 0; store.set('night', r); }); await p.reload(); await p.click('[data-do=cont]'); await p.waitForSelector('.tale'); assert.match(await p.innerText('#path'), /εκατό χρόνια[\s\S]*Εκατό χρόνια ανάβω/); await p.click('#path [data-do=home]'); await p.click('[data-do=list]'); assert.match(await p.innerText('#box'), /Εκατό χρόνια ανάβω/); clean(p);
 });
 test('two phones see the same first moves in the Daily', async () => {
   const play = async () => { const p = await g.open({ ls: learned }), log = []; await p.click('[data-do=daily]'); await p.click('[data-do=sit]'); for (let i = 0; i < 2; i++) { await p.waitForSelector('#acts [data-do=me]:not([disabled])'); log.push(await p.evaluate(() => [App.run.id, Table.duel.lever, Table.duel.hp, Table.duel.bag])); await p.evaluate(() => document.querySelector('#acts [data-do=me]').click()); await p.waitForSelector('#acts [data-do=live]'); await p.click('[data-do=dead]'); await p.click('[data-do=say0]'); } clean(p); return log; };
   const [a, b] = await Promise.all([play(), play()]); assert.deepEqual(a, b);
+});
+test('a night tells which sign to watch, a loss what it meant, and a lamp says something new the next time', async () => {
+  const p = await g.open({ ls: { ...learned, 'panel-notes': '{"DIM":{"w":1,"l":0,"t":1}}' } }), end = async (winner) => { await p.evaluate((w) => { const r = App.run; if (r.step === 'path') Run.sit(r); r.duel.phase = 'over'; r.duel.winner = w; store.set('night', r); }, winner); await p.reload(); await p.click('[data-do=cont]'); };
+  await p.click('[data-do=night]'); assert.match(await p.innerText('#path'), /Πρόσεξε αν/); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); assert.match(await p.innerText('#note'), /Κάτι σημαίνει/); await fits(p);
+  await end(0); await p.waitForSelector('.tale'); assert.match(await p.innerText('#path'), /μαύρο και ήσυχο/); assert.doesNotMatch(await p.innerText('#path'), /ήρθες να τη σβήσεις/); await p.click('[data-do=take]'); await end(1); await p.waitForSelector('#box[open]'); assert.match(await p.innerText('#box'), /σήμαινε (ψέμα|αλήθεια|ρεύμα)/);
+  assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); clean(p);
+});
+test('days in a row with a Daily are counted, and a missed day starts again', async () => {
+  for (const [ago, was, now] of [[1, 3, 4], [2, 3, 1]]) {
+    const p = await g.open({ ls: learned }); await p.evaluate(([ago, n]) => { const d = new Date(); d.setDate(d.getDate() - ago); store.set('streak', { day: Run.dayKey(d), n }); }, [ago, was]); await p.reload(); assert.equal(/Σερί 3/.test(await p.innerText('[data-do=daily]')), ago === 1);
+    await p.click('[data-do=daily]'); await playOn(p); assert.equal(await p.evaluate(() => store.get('streak').n), now); assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); clean(p);
+  }
 });

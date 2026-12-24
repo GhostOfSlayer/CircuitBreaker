@@ -8,7 +8,7 @@
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
-  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85, FADE = 0.7;
+  const MAX = 5, BAG = 4, AIDS = ['TESTER', 'FUSE', 'SURGE', 'GROUND', 'CELL', 'MIRROR'], TWITCH = 0.85, FADE = 0.7, FIRM = 0.85;
   function create({ hp = [5, 5], turn = 1, floor = 1, rule = '', bag = [[], []], perks = [], seed = Math.random() * 2 ** 32 >>> 0 } = {}) {
     return { v: 2, hp: hp.slice(), max: hp.slice(), rail: floor, floor, rule, turn, phase: 'hide', lever: null, bag: bag.map((b) => b.slice(0, BAG)), fuse: [false, false], mirror: false, spare: perks.includes('SPARE'), over3: perks.includes('OVERLOAD'), bait: perks.includes('BAIT'), honor: perks.includes('HONOR'), dare: perks.includes('DARE'),
       last: '', row: 0, liar: rule === 'PAIR' ? seed >>> 7 & 1 : 0, seen: [0, 0], lies: [0, 0], put: [0, 0], lied: false, rounds: 0, winner: -1, seed, n: 0 };
@@ -57,7 +57,7 @@ const Duel = (() => {
   // the last times weigh most. The player is shown the mood: 0 believes you, 1 is not sure, 2 does not believe you.
   const word = (d) => d.word || [d.seen[0] - d.lies[0], d.lies[0]]; // [truths, lies], fading. A duel saved before 19.6 has none
   function faith(d, who) { const [t, l] = word(d), a = who.trust === 'learn' ? 0.5 : who.trust, k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9); }
-  const mood = (d, who) => { const f = faith(d, who); return f >= 0.6 ? 0 : f <= 0.4 ? 2 : 1; };
+  const mood = (d, who) => { const f = faith(d, who); return f >= 0.67 ? 0 : f <= 0.33 ? 2 : 1; };
   // The luck of one decision of a rival (k = which). It depends only on the duel and the round, so everyone who plays the
   // same Daily the same way meets the same moves, and reloading the page changes nothing.
   function luck(d, k) { const x = { seed: (d.seed ^ Math.imul(d.rounds * 4 + k + 1, 0x9E3779B1)) >>> 0, n: 0 }; return () => dice(x); }
@@ -97,7 +97,9 @@ const Duel = (() => {
     const c = d.lever.claim, p = clamp((d.put[0] + 2 * fair(d.rail)) / (d.seen[0] + 2)), l = 1 - faith(d, who);
     const live = c ? p * (1 - l) / (p * (1 - l) + (1 - p) * l) : p * l / (p * l + (1 - p) * (1 - l));
     const gain = (1 - live) * 3.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
-    return rnd() < 1 / (1 + Math.exp(-gain * who.wit * 1.6));
+    // What it showed you must hold: it does what a believed word asks for, and mostly the opposite of a doubted one.
+    const pulls = 1 / (1 + Math.exp(-gain * who.wit * 1.6)), m = mood(d, who), goes = c ? 1 - pulls : pulls, follows = m === 0 ? Math.max(goes, FIRM) : m === 2 ? Math.min(goes, 1 - FIRM) : goes;
+    return rnd() < (c ? 1 - follows : follows);
   }
   return { MAX, BAG, AIDS, TWITCH, create, actor, hide, canUse, use, canPush, pull, dice, faith, mood, luck, rivalHides, rivalAid, rivalPulls };
 })();

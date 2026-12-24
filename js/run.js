@@ -3,7 +3,7 @@
 'use strict';
 const Run = (() => {
   const node = typeof module !== 'undefined', D = node ? require('./duel.js') : Duel, R = node ? require('./rivals.js') : { RIVALS, BOSSES };
-  const NIGHT = [{ hp: 5, pool: ['DIM'] }, { hp: 7, pool: ['FLICK', 'AMPER'] }, { hp: 7, pool: ['CAGE'] }, { hp: 8, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 8, pool: ['TWIN'] }, { hp: 9, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 10, pool: ['ARC'] }];
+  const NIGHT = [{ hp: 4, pool: ['DIM'] }, { hp: 7, pool: ['FLICK', 'AMPER'] }, { hp: 7, pool: ['CAGE'] }, { hp: 10, pool: ['AMPER', 'VERA', 'FLICK'] }, { hp: 9, pool: ['TWIN'] }, { hp: 11, pool: ['GLINT', 'NIXIE', 'VERA'] }, { hp: 12, pool: ['ARC'] }];
   const DAILY = [{ hp: 6, pool: ['DIM', 'FLICK', 'AMPER'] }, { hp: 6, pool: ['VERA', 'GLINT', 'NIXIE'] }, { hp: 7, pool: ['CAGE', 'TWIN'] }];
   const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 6;
   const SHOP = { WHISPER: 3000, HONOR: 6000, BAIT: 10000, DARE: 16000 }; // rewards you buy once with what you walked away with; after that a night offers them
@@ -29,7 +29,7 @@ const Run = (() => {
   }
   function next(run) { const r = rng(run.seed, run.at * 2), pool = plan(run)[run.at].pool.filter((id) => !run.beat.includes(id)); return pool[r() * pool.length | 0]; }
   // The hard night: signs are easier to miss and easier to fake, and every rival has one more life.
-  const rival = (run) => { const b = dress([...R.RIVALS, ...R.BOSSES].find((x) => x.id === run.id), run.signs); return run.hard ? { ...b, hit: b.sign === 'pair' ? 1 : b.hit - 0.1, slip: b.sign === 'pair' ? 0 : b.slip + 0.1, wit: b.wit + 0.3 } : b; };
+  const rival = (run) => { const b = dress([...R.RIVALS, ...R.BOSSES].find((x) => x.id === run.id), run.signs); return run.hard ? { ...b, blind: true, hit: b.sign === 'pair' ? 1 : b.hit - 0.1, slip: b.sign === 'pair' ? 0 : b.slip + 0.1, wit: b.wit + 0.3 } : b; };
   function sit(run) {
     const w = rival(run), r = rng(run.seed, run.at * 2 + 90), has = (p) => run.perks.includes(p), mine = HP + run.perks.filter((p) => p === 'BODY').length, theirs = plan(run)[run.at].hp + run.hard;
     const bag = [...(has('LENS') ? ['TESTER'] : []), ...(has('FUSED') ? ['FUSE'] : []), ...(has('POCKET') ? [D.AIDS[r() * 6 | 0]] : []), ...run.bag]; // a full bag drops what was carried over, never what was promised

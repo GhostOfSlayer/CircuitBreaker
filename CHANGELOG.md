@@ -1,3 +1,15 @@
+# CHANGELOG — CIRCUIT BREAKER v19.7.0 (One more night)
+
+- **"It believes you" can be trusted.** A lamp that believes you does what your word asks for about 85% of the time or more, and one that does not mostly does the opposite. DIM used to follow a believed "it is dead" only 64% of the time.
+- **A softer second night.** Each table tells you which sign to watch for, never what it means. The hard night does not. DIM has 4 lives.
+- **A loss teaches.** It tells you what the sign meant.
+- **The story moves on:** every lamp has three things to say, a new one each time you put it out in a night, and the lamps page keeps them. The opening line is said once. How far you got changes what the city does. After the ending, the home screen is a night sky.
+- **Days in a row** with a Daily are counted.
+- It takes a little more to be fully believed or fully doubted, and the last four rivals have 1 or 2 more lives. In simulated nights a player who learns the signs wins about 40%, one who also reads trust about 63%.
+- An unfinished night goes on. Records stay. Cache `circuit-breaker-v19-7-0`; assets `?v=19.7.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.6.0 (It knows when you lie)
 
 - **A lamp shows whether it believes you** while you hide: in words, in its light and in the panel. It starts from its character, every lie that comes out lowers it and every truth raises it, the last ones most. A lamp that believes you mostly does what your word suggests. So you can earn trust and spend it on one big lie.
