@@ -97,7 +97,7 @@ const App = (() => {
   }
   function arcOver() {
     const r = run, won = r.over === 'won', b = held(), w = Run.rival(r), gain = Run.score(r), money = bank(), extra = [won ? T(TEXT.arcWonP, r.city) : w.id === 'NYX' ? T(TEXT.arcNight) : T(TEXT.arcHeld, r.at)];
-    if (won) { extra.push(quote(T(lastTale('NYX'))), T(TEXT.districts, r.city)); Analytics.send('arc_won'); } else if (w.sign !== 'copy') extra.push(`${w.name}: ${T(TEXT.meant, w.sign, w.mean)}`);
+    if (won) { extra.push(quote(T(lastTale('NYX'))), T(TEXT.districts, r.city)); Analytics.send('arc_won'); } else extra.push(`${w.name}: ${T(TEXT.meant, w.sign, w.mean)}`); // GLINT too: you lost, but you learn why
     if (r.at > b.at || r.at === b.at && won && r.city > b.city) { store.set('siegetop', { at: r.at, city: won ? r.city : 0 }); if (r.at) extra.push(T(TEXT.newBest)); }
     if (gain) { money.coins += gain; store.set('bank', money); extra.push(T(TEXT.banked, num(money.coins))); }
     store.set('siege', null);
@@ -217,7 +217,7 @@ const App = (() => {
   function start() {
     Lang.init(); Prefs.init(); Sound.on = store.get('sound', true) !== false; if (history.state && history.state.in) history.replaceState(null, '');
     const secret = Net.asked(), mode = new URLSearchParams(location.search).get('mode'); if (secret || mode) history.replaceState(null, '', location.pathname);
-    home(); if (secret) return guest(secret);
+    home(); new Image().src = './assets/ui/plaque.webp'; /* the plate behind every dialog and card: the first one must not wait for it */ if (secret) return guest(secret);
     let before = false; try { before = Object.keys(localStorage).some((k) => /^(circuit_breaker_save|panel-(done|book|best|run)$)/.test(k)); } catch { /* private mode */ }
     if (before && !store.get('news19')) { store.set('news19', true); box(`<h2>${T(TEXT.news)}</h2><p>${T(TEXT.newsP)}</p><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true); } else if (mode === '1v1') pvp(); else if (mode === 'daily' && learned()) daily();
   }

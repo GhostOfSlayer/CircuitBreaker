@@ -1,3 +1,12 @@
+# CHANGELOG — CIRCUIT BREAKER v19.9.1 (Fixes from a full test)
+
+- On a slow connection, the first dialog no longer shows its text over the text behind it, and reward cards have their plate from the start.
+- In ARC's night, on phones, ARC's lives no longer cover his name when a fuse is on.
+- Losing to GLINT in ARC's night tells you what gave him away, as with every other lamp.
+- Rules, lamps and saves unchanged. Cache `circuit-breaker-v19-9-1`; assets `?v=19.9.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.9.0 (ARC's night)
 
 - **ARC's night, a new mode: you are the boss.** Seven lamps come to put you out, one after the other, and your lives do not fill up between tables. It opens once you have beaten CAGE, from the home screen.
