@@ -1,3 +1,14 @@
+# CHANGELOG — CIRCUIT BREAKER v19.6.0 (It knows when you lie)
+
+- **A lamp shows whether it believes you** while you hide: in words, in its light and in the panel. It starts from its character, every lie that comes out lowers it and every truth raises it, the last ones most. A lamp that believes you mostly does what your word suggests. So you can earn trust and spend it on one big lie.
+- At the first table DIM believes your first word, so the first lie works.
+- **The Daily is the same for everyone in its moves too:** play the same way and the lamps hide, answer and use aids the same way. Reloading the page no longer changes what a lamp decides.
+- **A story:** each lamp says something about the city when it goes out, the lamps page keeps what you heard, and the night has an ending.
+- Because reading trust helps, rivals after the first have 1 or 2 more lives. In simulated nights a player who learns the signs wins about 43%, one who also reads trust 62% (it was 54% before).
+- An unfinished night goes on. Records stay. Cache `circuit-breaker-v19-6-0`; assets `?v=19.6.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.5.1 (Fixes from a full test)
 
 - **Offline, the machine, the lever, the danger lights and the lives are drawn again.** They were stored but not found.

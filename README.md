@@ -8,7 +8,7 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-19.5.1-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-19.6.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
@@ -28,12 +28,14 @@ Free, in your browser, on phone or desktop, in Greek and English. No account, no
 
 Every lamp has a sign: it flickers, grins, glows, takes long. It may mean a lie, the truth or current, and it changes every night. The game takes notes; you find out what they mean.
 
+When you hide, the lamp shows whether it believes you. It remembers your lies: earn its trust, then spend it.
+
 ## Modes
 
 - **The night:** seven lamps, three of them bosses. The pot grows with every win. Leave with it and spend it in the shop, or stay and risk it all. Winning opens the hard night.
 - **Friend online:** send a link. No account.
 - **Same phone:** two players pass it over.
-- **Daily:** three lamps, the same for everyone, one scored try.
+- **Daily:** three lamps that make the same moves for everyone, one scored try.
 
 ## Code
 

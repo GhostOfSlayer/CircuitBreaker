@@ -2,8 +2,9 @@
 // How a player answers:
 //  coin: at random.   word: believes what is said.   learn: works out what the sign means as it plays.   eyes: knows it from the start.
 //  push: always "You pull".
-// How a player hides: mix: current about as often as is fair.   dead: never.   live: always.
-// No habit may beat mix, and reading (learn, eyes) must be what wins.
+// How a player hides: mix: current about as often as is fair, and lies half the time.   dead: never.   live: always.
+//  read: like mix, but lies when the lamp believes and tells the truth when it does not.   cheat: always current, and lies the same way.
+// No blind habit may beat mix, reading (learn, eyes) must be what wins, and cheat must not beat read.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), D = require('../js/duel.js'), R = require('../js/run.js'), { RIVALS, BOSSES } = require('../js/rivals.js'), rnd = Math.random;
 const fair = (rail) => 1.6 / (1.6 + rail), means = (w) => w.sign === 'copy' || w.sign === 'number' ? ['lie', 'truth'] : ['lie', 'truth', 'live'];
@@ -25,14 +26,14 @@ export function play(d, w, answer = 'eyes', hides = 'mix') {
   for (let g = 0; d.phase !== 'over' && g < 500; g++) {
     if (D.actor(d) === 1) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else end(D.rivalPulls(d, w)); delete d.known; continue; }
     if (answer !== 'coin') for (const id of ['CELL', d.rail > 2 ? 'FUSE' : '', d.hp[0] <= d.rail ? 'GROUND' : '']) D.use(d, 0, id);
-    if (d.phase === 'hide') { const live = hides === 'live' || hides === 'mix' && rnd() < fair(d.rail); D.hide(d, live, rnd() < 0.5 ? live : !live); continue; }
+    if (d.phase === 'hide') { const live = hides === 'live' || hides === 'cheat' || hides !== 'dead' && rnd() < fair(d.rail), m = D.mood(d, w), reads = hides === 'read' || hides === 'cheat'; D.hide(d, live, (reads && m !== 1 ? m === 2 : rnd() < 0.5) ? live : !live); continue; }
     let live = answer === 'push' ? 1 : answer === 'word' ? (d.lever.claim ? 0.7 : 0.4) : read(); if (answer !== 'coin' && live > 0.1 && live < 0.9 && D.use(d, 0, 'TESTER')) live = d.lever.live ? 1 : 0;
     if (live > 0.8 && answer !== 'push') D.use(d, 0, 'SURGE');
     end((answer === 'coin' ? rnd() < 0.5 : (1 - live) * 1.6 > live * d.rail) || !D.canPush(d, 0));
   }
   return d.winner === 0;
 }
-export const PLAYERS = [['push', 'dead'], ['coin', 'mix'], ['word', 'mix'], ['learn', 'dead'], ['learn', 'live'], ['learn', 'mix'], ['eyes', 'dead'], ['eyes', 'live'], ['eyes', 'mix']];
+export const PLAYERS = [['push', 'dead'], ['coin', 'mix'], ['word', 'mix'], ['learn', 'dead'], ['learn', 'live'], ['learn', 'mix'], ['learn', 'read'], ['learn', 'cheat'], ['word', 'read'], ['eyes', 'mix'], ['eyes', 'read']];
 if (process.argv[1].endsWith('balance.mjs')) {
   const N = +process.argv[2] || 3000, pct = (x) => (100 * x).toFixed(0).padStart(3) + '%', head = PLAYERS.map((k) => k.join('/').padStart(11)).join(''); let rounds = 0;
   console.log('one table'.padEnd(10) + head);

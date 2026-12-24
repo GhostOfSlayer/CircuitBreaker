@@ -92,3 +92,14 @@ test('leaving is right for a player who does not read the signs, staying for one
   const N = 2500, coins = (answer, stop) => { let c = 0; for (let i = 0; i < N; i++) { const run = Run.create({ seed: i * 31 }); while (run.step !== 'over') { if (run.step === 'reward') { if (run.at >= stop) Run.leave(run); else Run.take(run, 0); } else { play(Run.sit(run), Run.rival(run), answer); Run.settle(run); } } c += Run.score(run); } return c / N; };
   assert.ok(coins('word', 2) > coins('word', 9) * 1.3); assert.ok(coins('learn', 9) > coins('learn', 2) * 1.3);
 });
+test('a lamp shows how much it believes you, and acts on it', () => {
+  const mood = (w, words) => { const d = D.create({ hp: [99, 99], turn: 0 }); for (const lie of words) { D.hide(d, false, lie); D.pull(d, true); d.turn = 0; } return D.mood(d, w); }, dim = rivalById('DIM'), vera = rivalById('VERA');
+  assert.deepEqual([mood(dim, []), mood(dim, [true]), mood(dim, [true, true]), mood(dim, [true, true, false, false])], [0, 1, 2, 0]); assert.deepEqual([mood(vera, []), mood(vera, [false, false])], [2, 0], 'trust can be earned');
+  assert.equal(D.mood({ ...D.create(), word: undefined, seen: [4, 0], lies: [4, 0] }, dim), 2, 'a duel saved before 19.6');
+  for (const w of [...RIVALS, ...BOSSES]) { const seen = [0, 0, 0], did = [0, 0, 0]; for (let i = 0; i < 1500; i++) { const d = D.create({ hp: [9, 9], floor: w.floor, turn: 0 }); d.word = [[3, 0], [1, 1], [0, 3]][i % 3]; const m = D.mood(d, w), claim = i % 2 === 0; D.hide(d, true, claim); seen[m]++; did[m] += D.rivalPulls(d, w) === !claim; } assert.ok(did[0] / seen[0] > 0.65 && did[2] / seen[2] < 0.4, `${w.id} ${did} ${seen}`); }
+});
+test('the lamps of a Daily make the same moves for everyone who plays the same way', () => {
+  const run = (day) => { const r = Run.create({ day }), log = []; while (r.step !== 'over') { if (r.step === 'reward') { Run.take(r, 0); continue; } const d = Run.sit(r), w = Run.rival(r); while (d.phase !== 'over') { const a = D.actor(d); if (a === 1) { delete d.known; const luck = D.luck(d, 1); for (let id; (id = D.rivalAid(d, w, luck));) { D.use(d, 1, id); log.push(id); } } if (d.phase === 'hide') { if (a) D.rivalHides(d, w, D.luck(d, 0)); else D.hide(d, d.rounds % 3 === 0, d.rounds % 4 < 2); log.push({ ...d.lever }); } else { const self = a ? D.rivalPulls(d, w, D.luck(d, 2)) : d.rounds % 2 === 0 || !D.canPush(d, 0); D.pull(d, self); log.push(self); } } Run.settle(r); } return log; };
+  const logs = new Set(); for (let i = 1; i < 29; i++) { const day = `2027-02-${String(i).padStart(2, '0')}`; assert.deepEqual(run(day), run(day)); logs.add(JSON.stringify(run(day))); } assert.ok(logs.size > 25, 'and another day is another game');
+  let live = 0; for (let i = 0; i < 4000; i++) { const d = D.create({ seed: i * 7919 }); d.rounds = i % 9; live += D.luck(d, 0)() < 0.5; } assert.ok(Math.abs(live / 4000 - 0.5) < 0.04);
+});
