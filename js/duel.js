@@ -6,7 +6,8 @@
 // said "You pull" for nothing, or the hider whose dead lever was pulled with "I pull". So leaving it dead is a risk too.
 // Then the other side hides.
 // When the player is ARC (light), its own light gives it away: it trembles when it lies and stays calm when it does not.
-// Showing the opposite takes one hold; letting it be gives one back. The rival learns what each light has meant so far.
+// Showing the opposite takes one hold; letting it be gives one back. Each rival reads that light in its own way (faith), and
+// after a few live levers in a row it dares not pull, whatever ARC says, until it has met a dead one (wary).
 // Sides: 0 = the player (online: the host), 1 = the rival (online: the guest).
 'use strict';
 const Duel = (() => {
@@ -51,7 +52,7 @@ const Duel = (() => {
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
     if (d.honor && d.turn === 0 && !r.lie && self === live && d.hp[0] > 0 && d.hp[0] < d.max[0]) { d.hp[0] = d.max[0]; r.healed = true; } // you told the truth and were not believed
-    if (d.turn === 0) { d.lied = r.lie; d.word = word(d).map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); if (d.light) d.light.seen[light] = d.light.seen[light].map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); }
+    if (d.turn === 0) { d.row0 = live ? (d.row0 || 0) + 1 : 0; d.lied = r.lie; d.word = word(d).map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); if (d.light) d.light.seen[light] = d.light.seen[light].map((x, i) => x * FADE + (i === +r.lie ? 1 : 0)); if (d.light) { d.light.last = light; d.light.was = [0, 1].map((k) => k === light ? +r.lie : (d.light.was || [-1, -1])[k]); } }
     d.seen[d.turn]++; if (r.lie) d.lies[d.turn]++; if (live) d.put[d.turn]++;
     d.mirror = false; d.lever = null; d.rounds++; d.turn = 1 - d.turn; d.phase = 'hide';
     if (d.hp[0] <= 0 || d.hp[1] <= 0) { d.phase = 'over'; d.winner = d.hp[0] > 0 ? 0 : d.hp[1] > 0 ? 1 : r.who === 0 ? 1 : 0; }
@@ -62,10 +63,15 @@ const Duel = (() => {
   // the last times weigh most. The player is shown the mood: 0 believes you, 1 is not sure, 2 does not believe you.
   const word = (d) => d.word || [d.seen[0] - d.lies[0], d.lies[0]]; // [truths, lies], fading. A duel saved before 19.6 has none
   function faith(d, who, look = d.lever ? d.lever.light : 0) {
-    if (d.light) { const [t, l] = d.light.seen[look], a = SHOWS[look] + (who.trust === 'learn' ? 0 : (who.trust - 0.5) * 0.2), k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9); }
+    const how = d.light && who.arc ? who.arc[0] : '', sure = (yes) => yes ? 0.85 : 0.15;
+    if (how === 'last') { const w = (d.light.was || [-1, -1])[look]; return w < 0 ? 0.5 : sure(!w); } // the light means what it meant last time
+    if (how === 'count') return sure(look === d.seen[0] % 2); // believes the calm light one time, the trembling one the next
+    if (how === 'twice' && look === d.light.last) return sure(false); // the same light twice in a row
+    if (d.light && how !== 'word') { const [t, l] = d.light.seen[look], a = SHOWS[how === 'back' ? 1 - look : look] + (who.trust === 'learn' ? 0 : (who.trust - 0.5) * 0.2), k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9); }
     const [t, l] = word(d), a = who.trust === 'learn' ? 0.5 : who.trust, k = who.trust === 'learn' ? 1 : 1.5; return clamp((a * k + t) / (k + t + l), 0.1, 0.9);
   }
   const mood = (d, who, look) => { const f = faith(d, who, look); return f >= 0.67 ? 0 : f <= 0.33 ? 2 : 1; };
+  const wary = (d, who) => Boolean(d.light && who.arc && who.arc[1] && (d.row0 || 0) >= who.arc[1]);
   // The luck of one decision of a rival (k = which). It depends only on the duel and the round, so everyone who plays the
   // same Daily the same way meets the same moves, and reloading the page changes nothing.
   function luck(d, k) { const x = { seed: (d.seed ^ Math.imul(d.rounds * 4 + k + 1, 0x9E3779B1)) >>> 0, n: 0 }; return () => dice(x); }
@@ -102,6 +108,7 @@ const Duel = (() => {
   // true = the rival pulls. It weighs your word by how much it believes you, how often you put current in, and its own nerve.
   function rivalPulls(d, who, rnd = Math.random) {
     if (d.known !== undefined) return !d.known;
+    if (wary(d, who)) return rnd() > FIRM;
     const c = d.lever.claim, p = clamp((d.put[0] + 2 * fair(d.rail)) / (d.seen[0] + 2)), l = 1 - faith(d, who);
     const live = c ? p * (1 - l) / (p * (1 - l) + (1 - p) * l) : p * l / (p * l + (1 - p) * (1 - l));
     const gain = (1 - live) * 3.2 - live * 2 * d.rail + who.nerve - (d.hp[1] <= d.rail ? 0.3 : 0);
@@ -109,6 +116,6 @@ const Duel = (() => {
     const pulls = 1 / (1 + Math.exp(-gain * who.wit * 1.6)), m = mood(d, who), goes = c ? 1 - pulls : pulls, follows = m === 0 ? Math.max(goes, FIRM) : m === 2 ? Math.min(goes, 1 - FIRM) : goes;
     return rnd() < (c ? 1 - follows : follows);
   }
-  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, natural, canShow, show, canUse, use, canPush, pull, dice, faith, mood, luck, rivalHides, rivalAid, rivalPulls };
+  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, natural, canShow, show, canUse, use, canPush, pull, dice, faith, mood, wary, luck, rivalHides, rivalAid, rivalPulls };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;

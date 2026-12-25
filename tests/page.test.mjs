@@ -165,3 +165,19 @@ test("ARC's night: CAGE's key opens it, your light is read, it survives a reload
     assert.match(await p.innerText('#box h2'), /μένει αναμμένη/); const s = await p.evaluate(() => [store.get('siegetop'), store.get('siege'), store.get('bank').coins, store.get('notes').DIM]); assert.deepEqual(s, [{ at: 7, city: 4 }, null, 7 * 300 + 4 * 700, undefined]); assert.deepEqual(p.errors, []);
   } finally { await g.close(); }
 });
+test("ARC's own line stays readable with every badge on, and losing to GLINT tells why too", async () => {
+  for (const [w, text] of [[320, 'n'], [360, 'xl'], [390, 'n'], [431, 'xl']]) {
+    const p = await g.open({ w, h: 844, ls: { ...learned, 'panel-prefs': JSON.stringify({ text }), 'panel-notes': '{"CAGE":{"w":1,"l":0,"t":1}}' } });
+    await p.evaluate(() => { const r = Run.create({ arc: true, seed: 3 }); Object.assign(r, { beat: ['DIM', 'FLICK', 'AMPER'], at: 3, id: 'GLINT' }); const d = Run.sit(r); d.turn = 0; d.rail = 5; d.fuse = [true, true]; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#acts [data-do=live]');
+    const parts = await p.evaluate(() => [...$('hp0').children, $('railT')].filter((e) => e.offsetParent).map((e) => { const q = document.createRange(); q.selectNodeContents(e); return [e.getBoundingClientRect().left, Math.max(e.getBoundingClientRect().right, q.getBoundingClientRect().right)]; }));
+    parts.forEach((x, i) => assert.ok(!i || x[0] >= parts[i - 1][1] - 1, `${w} ${text} ${JSON.stringify(parts)}`));
+    await p.evaluate(() => { const r = App.run; r.duel.phase = 'over'; r.duel.winner = 1; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#box[open]'); assert.match(await p.innerText('#box'), /GLINT: Έλεγε συνήθως ψέμα μετά από/); clean(p); await p.context().close();
+  }
+});
+test("ARC's rules can be read again from the pause, from the top, and the first table fits a small phone", async () => {
+  const p = await g.open({ ls: { ...learned, 'panel-notes': '{"CAGE":{"w":1,"l":0,"t":1}}' } }); await p.click('#home [data-do=arc]'); assert.ok(await p.evaluate(() => document.querySelector('#path [data-do=sit]').getBoundingClientRect().bottom <= innerHeight));
+  await p.click('#path [data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); await p.click('#menu'); await p.click('#box [data-do=how]'); assert.match(await p.innerText('#box'), /DIM: Πιστεύει το φως σου/); assert.equal(await p.evaluate(() => $('box').scrollTop), 0); await p.click('#box [data-do=back]'); await p.click('#box [data-do=close]');
+  await p.evaluate(() => { const r = App.run, d = r.duel; d.phase = 'hide'; d.lever = null; d.turn = 0; d.row0 = 1; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#msg'), /φοβάται το ρεύμα/); await fits(p);
+  await p.evaluate(() => { const r = App.run; Object.assign(r, { at: 3, beat: ['DIM', 'FLICK', 'AMPER'], id: 'VERA' }); r.duel.phase = 'over'; r.duel.winner = 0; r.duel.hp = [8, 0]; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#path [data-do=take]'); assert.match(await p.innerText('#path'), /Πέφτει η τάση/); assert.ok(await p.evaluate(() => Backup.valid('siege', store.get('siege'))));
+  await p.click('#path [data-v="1"]'); assert.match(await p.innerText('#path'), /Συνοικίες με φως: 6 από 7/); clean(p);
+});

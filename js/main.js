@@ -29,7 +29,7 @@ const App = (() => {
   // CAGE's key opens ARC's night.
   const keyed = () => best().won || Boolean(Table.notes.CAGE?.w), held = () => store.get('siegetop', { at: 0, city: 0 });
   function goHome(pop = true) { Table.close(); Net.close(); closeBox(); run = null; playing = ''; if (pop && history.state && history.state.in) { screen = 'home'; history.back(); } home(); }
-  function box(html, go, more = {}, closable = false) { const b = $('box'); handlers = { go, ...more, closable }; b.innerHTML = html; if (!b.open) b.showModal(); b.scrollTop = 0; const f = b.querySelector('.main') || b.querySelector('button'); if (f) f.focus(); }
+  function box(html, go, more = {}, closable = false) { const b = $('box'); handlers = { go, ...more, closable }; b.innerHTML = html; if (!b.open) b.showModal(); b.scrollTop = 0; const f = b.querySelector('.main') || b.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   function closeBox() { handlers = null; if ($('box').open) $('box').close(); }
   $('box').addEventListener('cancel', (e) => { e.preventDefault(); if (handlers && handlers.closable) { if (handlers.back) handlers.back(); else closeBox(); } });
   // A second press of Esc or of the phone's back button closes a dialog without asking: one that must be answered comes back.
@@ -56,7 +56,7 @@ const App = (() => {
   // Pause: the table waits while a dialog is open. Settings here leave out what would reload the page or change language mid-sentence.
   function menu() {
     box(`<h2>${T(TEXT.paused)}</h2><button class="main" data-do="close">${T(TEXT.resume)}</button><nav><button data-do="how">${T(TEXT.how)}</button><button data-do="settings">${T(TEXT.set)}</button></nav>${homeBtn()}`, null, {
-      how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="back">${T(TEXT.back)}</button>`, null, { back: menu }, true),
+      how: () => box(`<h2>${T(TEXT.how)}</h2>${run && run.arc ? `<p>${T(TEXT.arcP)[1]}</p><p>${T(TEXT.wary)}</p><p>${Run.rival(run).name}: ${T(TEXT.reads[run.id])}</p>` : ''}<ul>${T(TEXT.howP)}</ul><button class="main" data-do="back">${T(TEXT.back)}</button>`, null, { back: menu }, true),
       settings: () => Settings.open('', menu), home: leave }, true);
   }
   $('menu').onclick = () => { Sound.start(); Sound.tick(); menu(); };
@@ -92,12 +92,12 @@ const App = (() => {
   const arcCard = (p) => TEXT.arcCards[p] ? TEXT.arcCards[p].map((x) => T(x)) : [T(TEXT.aids[p][0]), T(TEXT.arcAid, T(TEXT.aids[p][1]))];
   function arcPath(bar) {
     const w = Run.rival(run), done = run.step === 'reward';
-    $('path').innerHTML = done ? `${bar}<h2>${T(TEXT.beatT, names(rivalById(run.beat.at(-1))))}</h2>${trail()}${cityRow()}<h3>${T(TEXT.arcTake)}</h3><div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${arcCard(p)[0]}</b><small>${arcCard(p)[1]}</small></button>`).join('')}</div>`
-      : `${bar}<h2>${T(TEXT.tableT, run.at + 1, 7)}</h2>${trail()}${run.at ? cityRow() : T(TEXT.arcP).map((x) => `<p class="law">${x}</p>`).join('')}<div class="face siege${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : ''}${run.at ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>`;
+    $('path').innerHTML = done ? `${bar}<h2>${T(TEXT.beatT, names(rivalById(run.beat.at(-1))))}</h2>${trail()}${cityRow()}<h3>${T(run.offer.includes('DARK') ? TEXT.arcLow : TEXT.arcTake)}</h3><div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${arcCard(p)[0]}</b><small>${arcCard(p)[1]}</small></button>`).join('')}</div>`
+      : `${bar}<h2>${T(TEXT.tableT, run.at + 1, 7)}</h2>${trail()}${run.at ? cityRow() : T(TEXT.arcP).map((x) => `<p class="law">${x}</p>`).join('')}<div class="face siege${run.at ? '' : ' first'}${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div><p class="law">${T(TEXT.reads[w.id])}</p>${run.at ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>`;
   }
   function arcOver() {
     const r = run, won = r.over === 'won', b = held(), w = Run.rival(r), gain = Run.score(r), money = bank(), extra = [won ? T(TEXT.arcWonP, r.city) : w.id === 'NYX' ? T(TEXT.arcNight) : T(TEXT.arcHeld, r.at)];
-    if (won) { extra.push(quote(T(lastTale('NYX'))), T(TEXT.districts, r.city)); Analytics.send('arc_won'); } else if (w.sign !== 'copy') extra.push(`${w.name}: ${T(TEXT.meant, w.sign, w.mean)}`);
+    if (won) { extra.push(quote(T(lastTale('NYX'))), T(TEXT.districts, r.city)); Analytics.send('arc_won'); } else extra.push(`${w.name}: ${T(TEXT.meant, w.sign, w.mean)}`); // GLINT too: you lost, but you learn why
     if (r.at > b.at || r.at === b.at && won && r.city > b.city) { store.set('siegetop', { at: r.at, city: won ? r.city : 0 }); if (r.at) extra.push(T(TEXT.newBest)); }
     if (gain) { money.coins += gain; store.set('bank', money); extra.push(T(TEXT.banked, num(money.coins))); }
     store.set('siege', null);
@@ -217,7 +217,7 @@ const App = (() => {
   function start() {
     Lang.init(); Prefs.init(); Sound.on = store.get('sound', true) !== false; if (history.state && history.state.in) history.replaceState(null, '');
     const secret = Net.asked(), mode = new URLSearchParams(location.search).get('mode'); if (secret || mode) history.replaceState(null, '', location.pathname);
-    home(); if (secret) return guest(secret);
+    home(); new Image().src = './assets/ui/plaque.webp'; /* the plate behind every dialog and card: the first one must not wait for it */ if (secret) return guest(secret);
     let before = false; try { before = Object.keys(localStorage).some((k) => /^(circuit_breaker_save|panel-(done|book|best|run)$)/.test(k)); } catch { /* private mode */ }
     if (before && !store.get('news19')) { store.set('news19', true); box(`<h2>${T(TEXT.news)}</h2><p>${T(TEXT.newsP)}</p><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true); } else if (mode === '1v1') pvp(); else if (mode === 'daily' && learned()) daily();
   }

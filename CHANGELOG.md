@@ -1,3 +1,15 @@
+# CHANGELOG — CIRCUIT BREAKER v19.10.0 (Seven ways to read you)
+
+- **In ARC's night every lamp reads you in its own way.** DIM believes your light. FLICK bets against it. AMPER only weighs your word. VERA does not believe the same light twice. GLINT expects what each light meant last time. NIXIE turns it around every other time. NYX remembers the table before. You are told how before you sit down.
+- **A dead lever is worth something to ARC.** After two live levers in a row most lamps dare not pull until they meet a dead one. DIM is afraid after one, FLICK never.
+- **The power fails after the fourth table:** give 3 of your own lives, or let a district go dark.
+- **ARC's rules are in the pause menu**, under "How to play".
+- **CAGE has 6 lives, not 7.** He was harder than the tables after him.
+- Fixed: on a slow connection the first dialog showed its text over the text behind it. On phones ARC's lives covered his name when a fuse was on. Losing to GLINT as ARC did not tell what gave him away. On small phones a long dialog opened scrolled to its end.
+- Unfinished nights go on. Records stay. Cache `circuit-breaker-v19-10-0`; assets `?v=19.10.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.9.0 (ARC's night)
 
 - **ARC's night, a new mode: you are the boss.** Seven lamps come to put you out, one after the other, and your lives do not fill up between tables. It opens once you have beaten CAGE, from the home screen.
