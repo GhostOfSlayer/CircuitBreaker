@@ -35,6 +35,7 @@ export async function launch(files = () => null) {
 export const tap = (page, stay = true) => page.evaluate((stay) => {
   const all = (s) => [...document.querySelectorAll(s)].filter((x) => !x.disabled && x.offsetParent), pick = (a) => a[Math.random() * a.length | 0], hit = (el) => { if (el) el.click(); return el ? el.dataset.do || 'aid' : ''; };
   if (document.querySelector('#box').open) { const h = document.querySelector('#box h2').textContent; return document.querySelector('#box [data-go], #box [data-do=more]') ? 'box:' + h : ''; }
+  const end = all('#path [data-do=ended]')[0]; if (end) return hit(end); // the whole night was won
   if (App.screen === 'path') return hit(stay ? pick(all('#path [data-do=take], #path [data-do=sit]')) : all('#path [data-do=leave]')[0] || all('#path [data-do=sit]')[0]);
   const aids = all('#bag button'), use = all('#acts [data-do=use]')[0]; if (use) return hit(use); if (all('#acts [data-do=cancel]')[0]) return hit(all('#acts [data-do=cancel]')[0]);
   if (aids.length && Math.random() < 0.35) return hit(pick(aids)); return hit(pick(all('#acts button')));

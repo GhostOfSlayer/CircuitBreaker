@@ -5,7 +5,7 @@ import { launch, playOn, tap, relay } from './harness.mjs';
 let g; before(async () => { g = await launch(); }); after(() => g.close());
 const learned = { 'panel-learned': 'true', 'panel-news19': 'true' }, clean = (p) => assert.deepEqual(p.errors, []);
 // Nothing on the table may be cut off, and the buttons must be on screen.
-const fits = async (p) => { const bad = await p.evaluate(() => { if (App.screen !== 'table' || $('box').open) return ''; const o = [], H = innerHeight; for (const b of document.querySelectorAll('#desk button, #name, #tag, .say')) { if (!b.offsetParent) continue; const r = b.getBoundingClientRect(); if (r.bottom > H + 1 || r.right > innerWidth + 1 || r.left < -1 || b.scrollWidth > b.clientWidth + 2) o.push(b.textContent); } return o.join(', '); }); assert.equal(bad, ''); };
+const fits = async (p) => { const bad = await p.evaluate(() => { if (App.screen !== 'table' || $('box').open) return ''; const o = [], H = innerHeight; for (const a of document.getAnimations()) if (a.animationName === 'hit') a.finish(); /* measure the layout, not the shake of a strike */ for (const b of document.querySelectorAll('#desk button, #name, #tag, .say')) { if (!b.offsetParent) continue; const r = b.getBoundingClientRect(); if (r.bottom > H + 1 || r.right > innerWidth + 1 || r.left < -1 || b.scrollWidth > b.clientWidth + 2) o.push(b.textContent); } return o.join(', '); }); assert.equal(bad, ''); };
 
 test('a new player learns at the first table: the first lie is caught, and the night goes on', async () => {
   const p = await g.open(); await p.click('[data-do=night]'); await p.waitForSelector('#acts [data-do=you]'); assert.match(await p.innerText('#msg'), /τρεμόπαιξε/); assert.ok(await p.isDisabled('#acts [data-do=me]'));
