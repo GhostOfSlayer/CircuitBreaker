@@ -34,6 +34,7 @@ export function play(d, w, answer = 'eyes', hides = 'mix') {
     if (w.sign === 'pair') { if (r.hider === 1) left = r.lie ? 0 : 1; if (r.live) { const s = r.twitch ? D.TWITCH : 1 - D.TWITCH; left = left * (1 - s) + (1 - left) * s; } } else if (r.hider === 1) for (const m in know) know[m] *= like(l, w, lied, m, r.live) + 1e-6;
   };
   for (let g = 0; d.phase !== 'over' && g < 500; g++) {
+    if (D.begs(d)) { D.mercy(d, d.hp[0] < 3); continue; } // a good player spares it only when in trouble
     if (D.actor(d) === 1) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else end(D.rivalPulls(d, w)); delete d.known; continue; }
     if (answer !== 'coin') for (const id of ['CELL', d.rail > 2 ? 'FUSE' : '', d.hp[0] <= d.rail ? 'GROUND' : '']) D.use(d, 0, id);
     if (d.phase === 'hide' && d.light) { arcHides(d, w, hides); continue; }
@@ -51,8 +52,8 @@ if (process.argv[1].endsWith('balance.mjs')) {
   console.log('one table'.padEnd(10) + head);
   for (const w of [...RIVALS, ...BOSSES]) console.log(w.id.padEnd(10) + PLAYERS.map((k) => { let n = 0; for (let i = 0; i < N; i++) { const d = D.create({ floor: w.floor, rule: w.rule }), m = means(w); n += play(d, w.sign === 'pair' ? w : { ...w, mean: m[i % m.length] }, ...k); rounds += d.rounds; } return pct(n / N).padStart(13); }).join(''));
   console.log('rounds per duel', (rounds / N / 9 / PLAYERS.length).toFixed(1));
-  for (const [name, o] of [['night', {}], ['hard', { hard: 1 }], ['daily', { day: 'x' }]]) { console.log(`\n${name}: chance to win each table, for those who get there, and the whole thing`); for (const k of PLAYERS) {
-    const got = Array(8).fill(0); for (let i = 0; i < N; i++) { const run = R.create(o.day ? { day: 'x' + i } : o); while (run.step !== 'over') { if (run.step === 'reward') { R.take(run, rnd() * run.offer.length | 0); continue; } play(R.sit(run), R.rival(run), ...k); R.settle(run); } got[run.at]++; }
+  for (const [name, o] of [['night', {}], ['bets', { bet: 1 }], ['hard', { hard: 1 }], ['daily', { day: 'x' }]]) { console.log(`\n${name}: chance to win each table, for those who get there, and the whole thing`); for (const k of PLAYERS) {
+    const got = Array(8).fill(0); for (let i = 0; i < N; i++) { const run = R.create(o.day ? { day: 'x' + i } : o); while (run.step !== 'over') { if (run.step === 'reward') { R.take(run, rnd() * run.offer.length | 0); continue; } play(R.sit(run, Boolean(o.bet)), R.rival(run), ...k); R.settle(run); } got[run.at]++; }
     let c = N; const n = o.day ? 3 : 7, out = []; for (let i = 0; i < n; i++) { const left = c - got[i]; out.push(pct(c ? left / c : 0)); c = left; } console.log(k.join('/').padEnd(11), out.join(' '), ' all', pct(c / N));
   } }
 }

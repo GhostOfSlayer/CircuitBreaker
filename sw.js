@@ -19,6 +19,7 @@ const CODE_FILES = [
   './js/life.js',
   './js/table-ui.js',
   './js/settings.js',
+  './js/card.js',
   './js/keys.js',
   './js/main.js'
 ];

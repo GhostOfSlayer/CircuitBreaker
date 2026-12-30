@@ -27,9 +27,13 @@ const Duel = (() => {
   // ARC's light: 0 calm, 1 trembling.
   const natural = (live, claim) => +(live !== claim), canShow = (d, live, claim, look) => look === natural(live, claim) || d.light.hold > 0;
   function show(d, live, claim, look) { if (d.phase !== 'hide' || !canShow(d, live, claim, look)) return false; d.light.hold = look === natural(live, claim) ? Math.min(d.light.max, d.light.hold + 1) : d.light.hold - 1; return hide(d, live, claim, { light: look }); }
+  const cut = (d) => d.rounds < (d.cut || 0); // a power cut: the danger does not rise in the first turns
+  // A lamp down to its last life may ask for mercy, once.
+  const begs = (d) => Boolean(d.mercy) && d.phase === 'hide' && d.hp[1] === 1 && d.rounds > 0;
+  function mercy(d, yes) { if (!begs(d)) return false; d.mercy = false; if (yes) { d.phase = 'over'; d.winner = 0; d.spared = true; } return true; }
   function canUse(d, side, id) {
     if (d.phase === 'over' || actor(d) !== side || !d.bag[side].includes(id)) return false;
-    return id === 'TESTER' ? d.phase === 'pull' : id === 'FUSE' ? !d.fuse[side] : id === 'SURGE' ? d.rail < MAX : id === 'GROUND' ? d.rail > d.floor : id === 'CELL' ? d.hp[side] < d.max[side] : !d.mirror;
+    return id === 'TESTER' ? d.phase === 'pull' : id === 'FUSE' ? !d.fuse[side] : id === 'SURGE' ? d.rail < MAX && !cut(d) : id === 'GROUND' ? d.rail > d.floor : id === 'CELL' ? d.hp[side] < d.max[side] : !d.mirror;
   }
   function use(d, side, id) {
     if (!canUse(d, side, id)) return false;
@@ -51,7 +55,7 @@ const Duel = (() => {
       }
       d.rail = d.floor; if (d.rule === 'PAIR') { const swap = dice(d) < 0.5; if (swap) d.liar = 1 - d.liar; r.twitch = dice(d) < (swap ? TWITCH : 1 - TWITCH); } // they mostly tremble when they swap
     } else {
-      d.rail = Math.min(MAX, rail + 1); const k = dice(d); if (self) { r.caught = true; hurt(1 - by, by === 0 && d.dare ? 2 : 1); } else { r.wrong = true; hurt(by, 1 + trap); }
+      d.rail = cut(d) ? rail : Math.min(MAX, rail + 1); const k = dice(d); if (self) { r.caught = true; hurt(1 - by, by === 0 && d.dare ? 2 : 1); } else { r.wrong = true; hurt(by, 1 + trap); }
       if (d.bag[who].length < BAG) { r.aid = AIDS[k * AIDS.length | 0]; d.bag[who].push(r.aid); }
     }
     if (d.honor && d.turn === 0 && !r.lie && self === live && d.hp[0] > 0 && d.hp[0] < d.max[0]) { d.hp[0] = d.max[0]; r.healed = true; } // you told the truth and were not believed
@@ -126,6 +130,6 @@ const Duel = (() => {
     const pulls = 1 / (1 + Math.exp(-gain * who.wit * 1.6)), m = mood(d, who), goes = c ? 1 - pulls : pulls, follows = m === 0 ? Math.max(goes, FIRM) : m === 2 ? Math.min(goes, 1 - FIRM) : goes;
     return rnd() < (c ? 1 - follows : follows);
   }
-  return { MAX, BAG, AIDS, TWITCH, create, actor, hide, natural, canShow, show, canUse, use, canPush, pull, dice, faith, mood, wary, expects, luck, rivalHides, rivalAid, rivalPulls };
+  return { cut, begs, mercy, MAX, BAG, AIDS, TWITCH, create, actor, hide, natural, canShow, show, canUse, use, canPush, pull, dice, faith, mood, wary, expects, luck, rivalHides, rivalAid, rivalPulls };
 })();
 if (typeof module !== 'undefined') module.exports = Duel;

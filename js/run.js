@@ -12,6 +12,7 @@ const Run = (() => {
   const PERKS = ['BODY', 'LENS', 'FUSED', 'POCKET', 'OVERLOAD', 'SPARE'], HP = 6;
   const SHOP = { WHISPER: 3000, HONOR: 6000, BAIT: 10000, DARE: 16000 }; // rewards you buy once with what you walked away with; after that a night offers them
   const POT = [0, 1600, 2900, 4300, 5900, 7700, 9600, 12800]; // what you may leave with after so many wins. Each step adds less compared to what you risk: a player who wins 6 tables in 10 does best to leave after the second, one who reads the signs should stay
+  const EVENTS = ['OUTAGE', 'DOUBLE', 'MERCY'], CUT = 4, BET = { hp: 2, pot: 1500 }; // something rare happens at one table of most nights
   function rng(seed, salt) { let a = (seed ^ Math.imul(salt + 1, 0x9E3779B1)) >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const draw = (r, a) => a.splice(r() * a.length | 0, 1)[0];
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -29,30 +30,32 @@ const Run = (() => {
   function create({ seed = Math.random() * 2 ** 32 >>> 0, day = '', hard = 0, first = false, own = [], arc = false } = {}) {
     if (day) seed = hash('lamps ' + day);
     const run = { v: 3, seed, day, hard, at: 0, perks: [], beat: [], bag: [], left: 0, step: 'path', id: '', duel: null, offer: null, over: '', own: day ? [] : own.slice(), signs: first ? null : deal(seed) }; // the first night keeps the signs of rivals.js, which the first table teaches
+    if (!first && !day && !arc) { const r = rng(seed, 700), id = EVENTS[r() * 3 | 0], at = id === 'MERCY' ? [1, 3, 5][r() * 3 | 0] : 1 + (r() * 5 | 0); if (r() < 0.85) run.ev = { at, id }; }
     if (arc) Object.assign(run, { arc: true, own: [], hp: ARC.HP, city: ARC.CITY, hold: ARC.HOLD, seen: null });
     run.id = next(run); return run;
   }
   function next(run) { const r = rng(run.seed, run.at * 2), pool = plan(run)[run.at].pool.filter((id) => !run.beat.includes(id)); return pool[r() * pool.length | 0]; }
   // The hard night: signs are easier to miss and easier to fake, and every rival has one more life.
   const rival = (run) => { const b = dress([...R.RIVALS, ...R.BOSSES, R.GUEST].find((x) => x.id === run.id), run.signs); return run.hard ? { ...b, blind: true, hit: b.sign === 'pair' ? 1 : b.hit - 0.1, slip: b.sign === 'pair' ? 0 : b.slip + 0.1, wit: b.wit + 0.3 } : b; };
-  function sit(run) {
-    const w = rival(run), r = rng(run.seed, run.at * 2 + 90), has = (p) => run.perks.includes(p), mine = HP + run.perks.filter((p) => p === 'BODY').length, theirs = plan(run)[run.at].hp + run.hard;
+  const event = (run) => run.ev && run.ev.at === run.at ? run.ev.id : '';
+  function sit(run, bet = false) {
+    const w = rival(run), r = rng(run.seed, run.at * 2 + 90), has = (p) => run.perks.includes(p), mine = HP + run.perks.filter((p) => p === 'BODY').length, ev = event(run), theirs = plan(run)[run.at].hp + run.hard + (bet && ev === 'DOUBLE' ? BET.hp : 0); run.bet = bet && ev === 'DOUBLE';
     if (run.arc) { run.duel = D.create({ hp: [run.hp, theirs], floor: 3, light: { hold: run.hold, seen: w.id === 'NYX' ? run.seen : null }, bag: [run.bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.duel.max[0] = ARC.HP; run.step = 'duel'; return run.duel; }
     const bag = [...(has('LENS') ? ['TESTER'] : []), ...(has('FUSED') ? ['FUSE'] : []), ...(has('POCKET') ? [D.AIDS[r() * 6 | 0]] : []), ...run.bag]; // a full bag drops what was carried over, never what was promised
-    run.duel = D.create({ hp: [mine, theirs], floor: w.floor, rule: w.rule, perks: run.perks, bag: [bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.step = 'duel'; if (run.did) run.duel.did = run.did.map((x) => [x[0], x[1], 1]); // the lamps have told each other
+    run.duel = D.create({ hp: [mine, theirs], floor: w.floor, rule: w.rule, perks: run.perks, bag: [bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.step = 'duel'; if (ev === 'OUTAGE') run.duel.cut = CUT; if (ev === 'MERCY') run.duel.mercy = true; if (run.did) run.duel.did = run.did.map((x) => [x[0], x[1], 1]); // the lamps have told each other
     if (has('WHISPER')) { const not = ['lie', 'truth', 'live'].filter((m) => m !== w.mean); run.duel.hint = w.sign === 'pair' ? run.duel.liar ? 'left' : 'right' : w.sign === 'copy' || w.sign === 'number' ? w.mean : not[r() * 2 | 0]; } // the true meaning when there are two, a wrong one when there are three
     return run.duel;
   }
   function settle(run) {
     const d = run.duel; run.duel = null; if (d.did) run.did = d.did;
     if (d.winner !== 0) { run.over = 'lost'; run.step = 'over'; return run; }
-    run.beat.push(run.id); run.bag = d.bag[0].slice(); run.left += d.hp[0]; run.at++; if (run.arc) { run.hp = d.hp[0]; run.seen = d.light.seen; }
+    if (run.bet) run.extra = (run.extra || 0) + BET.pot; run.bet = false; if (d.spared) run.spared = [...(run.spared || []), run.id]; run.beat.push(run.id); run.bag = d.bag[0].slice(); run.left += d.hp[0]; run.at++; if (run.arc) { run.hp = d.hp[0]; run.seen = d.light.seen; }
     if (run.at === plan(run).length) { run.over = 'won'; run.step = 'over'; return run; }
     if (run.arc) { run.offer = run.at === ARC.LOW && run.city ? [...(run.hp > ARC.GIVE ? ['GIVE'] : []), 'DARK'] : [...(run.city ? ['DRAIN'] : []), ...(run.hold < 4 ? ['HOLD'] : []), D.AIDS[rng(run.seed, run.at * 2 + 1)() * 6 | 0]]; run.step = 'reward'; return run; }
     const r = rng(run.seed, run.at * 2 + 1), can = PERKS.filter((p) => p === 'BODY' ? run.perks.filter((x) => x === p).length < 2 : !run.perks.includes(p));
     const mine = (run.own || []).filter((p) => !run.perks.includes(p));
     // what you bought comes on top of the usual two
-    run.offer = [...(mine.length ? [draw(r, mine)] : []), ...(can.length > 1 ? [draw(r, can), draw(r, can)] : can)]; run.step = 'reward'; return run;
+    run.offer = [...(mine.length ? [draw(r, mine)] : []), ...(can.length > 1 ? [draw(r, can), draw(r, can)] : can)]; if (d.spared) run.offer = [run.offer.at(-1)]; run.step = 'reward'; return run;
   }
   function take(run, i) {
     const p = run.offer[i];
@@ -60,8 +63,9 @@ const Run = (() => {
     run.offer = null; run.step = 'path'; run.id = next(run); return run;
   }
   function leave(run) { run.over = 'left'; run.step = 'over'; run.offer = null; return run; }
-  const score = (run) => run.arc ? run.at * 300 + (run.over === 'won' ? run.city * 700 : 0) : run.day ? run.at * 100 + run.left * 10 : run.over === 'lost' ? 0 : pot(run.at) * (run.hard ? 2 : 1);
+  const worth = (run, at = run.at) => (pot(at) + (run.extra || 0)) * (run.hard ? 2 : 1); // what you may leave with after so many wins
+  const score = (run) => run.arc ? run.at * 300 + (run.over === 'won' ? run.city * 700 : 0) : run.day ? run.at * 100 + run.left * 10 : run.over === 'lost' ? 0 : worth(run);
   const luck = (seed) => rng(seed, 0);
-  return { create, luck, plan, pot, deal, dress, rival, sit, settle, take, leave, score, dayKey, PERKS, SHOP, HP, ARC };
+  return { create, event, worth, EVENTS, luck, plan, pot, deal, dress, rival, sit, settle, take, leave, score, dayKey, PERKS, SHOP, HP, ARC };
 })();
 if (typeof module !== 'undefined') module.exports = Run;

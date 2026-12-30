@@ -33,6 +33,7 @@ const Table = (() => {
     if (solo() && who.boss && !d.rounds && d.phase === 'hide') await enter();
     if (solo() && !d.rounds && d.phase === 'hide') { ui.say = quote(line(who.meet)); render(); await pause(1500); ui.say = ''; }
     while (d.phase !== 'over') {
+      if (solo() && Duel.begs(d)) { await beg(); if (t !== token) return; continue; }
       save(); const a = Duel.actor(d); ui.known = null; delete d.known; // what a tester showed holds for one lever only
       if (o.pvp && d.phase === 'pull') { ui.say = ''; await handOver(a); }
       if (a === me) await (d.phase === 'hide' ? iHide() : iAnswer()); else await (o.net ? friend() : d.phase === 'hide' ? lampHides() : lampAnswers());
@@ -40,8 +41,13 @@ const Table = (() => {
     }
     const won = d.winner === me; if (solo() && !d.told && (!d.light || who.id === 'NYX')) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
     Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
-    if (solo()) ui.say = quote(line(won ? who.lose : who.win));
-    ui.mode = 'wait'; if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(1900); o.done({ won, winner: d.winner });
+    if (solo()) ui.say = quote(d.spared ? T(TEXT.begThanks) : line(won ? who.lose : who.win));
+    ui.mode = 'wait'; if (d.spared) { render(); await pause(1900); return o.done({ won, winner: d.winner }); } if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(1900); o.done({ won, winner: d.winner });
+  }
+  // Down to its last life, this one asks to be left lit.
+  async function beg() {
+    save(); fxClass('doubt'); ui.pose = 'hurt'; ui.say = quote(T(who.f ? TEXT.begF : TEXT.beg)); ui.say2 = ''; ui.msg = T(TEXT.mBeg, foe()); ui.mode = 'beg'; Sound.flicker(); render();
+    let k; do { k = await choice(); } while (k !== 'spare' && k !== 'on'); Duel.mercy(d, k === 'spare'); Feedback.move('mercy ' + k); ui.mode = 'wait'; ui.say = ''; ui.pose = 'calm'; fxClass(); save(); render();
   }
   // Every boss has its own way in, and its own way out. With less motion the light still comes and goes, and the sounds stay.
   async function enter() {
@@ -159,6 +165,7 @@ const Table = (() => {
       ui.pose = 'calm'; ui.say = ''; ui.msg = T(r.twitch ? TEXT.rTwitch : TEXT.rStill); fxClass(r.twitch && 'flick'); if (r.twitch) Sound.flicker(); render(); await pause(1500);
     }
     document.body.classList.remove('hit', 'flash'); ui.show = null; ui.lever = 'rest'; ui.number = ''; ui.say = ''; Music.hush(false); Sound.setHum(d.rail); render();
+    if (d.cut && d.rounds === d.cut && d.phase !== 'over') { Sound.glow(); ui.msg = T(TEXT.cutEnd); render(); await pause(1500); }
   }
   function strike(r, hurtMe, hurtFoe) {
     const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
@@ -187,7 +194,7 @@ const Table = (() => {
   const bulbs = (hp, max) => `<span class="bulbs${max > 7 ? ' many' : ''}" role="img" aria-label="${T(lives(Math.max(0, hp)))}">${Array.from({ length: max }, (_, i) => `<i class="${i < hp ? 'on' : ''}"></i>`).join('')}</span>`;
   function render() {
     const s = ui.show || d, th = 1 - me, name = foe().name;
-    $('name').textContent = name; $('tag').textContent = solo() ? T(who.tag) : ''; $('hp1').innerHTML = bulbs(s.hp[th], d.max[th]) + (s.fuse[th] ? `<em>${T(TEXT.fuseOn)}</em>` : '') + (s.bag[th].length ? `<em>+${s.bag[th].length}</em>` : '');
+    $('name').textContent = name; $('tag').textContent = solo() ? T(who.tag) : o.score ? T(TEXT.scoreOf, ...o.score) : ''; $('table').classList.toggle('outage', Boolean(d.cut) && Duel.cut(d)); $('talk').hidden = !o.net; $('talk').textContent = T(TEXT.talk); if (!o.net) $('cheers').hidden = $('line').hidden = true; $('hp1').innerHTML = bulbs(s.hp[th], d.max[th]) + (s.fuse[th] ? `<em>${T(TEXT.fuseOn)}</em>` : '') + (s.bag[th].length ? `<em>+${s.bag[th].length}</em>` : '');
     $('note').textContent = d.light && ['hide', 'say'].includes(ui.mode) ? T(TEXT.reads[who.id]) : solo() ? [d.hint ? rumour() : '', noteLine() || [who.law ? T(who.law) : '', watch(who)].filter(Boolean).join(' ')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
     for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode)); $('say').classList.toggle('caught', Boolean(ui.caught) && ['hide', 'say'].includes(ui.mode));
     $('number').hidden = !ui.number; $('number').textContent = ui.number;
@@ -201,6 +208,7 @@ const Table = (() => {
       : ui.mode === 'hide' ? B('live', T(TEXT.bLive), 'hot') + B('dead', T(TEXT.bDead), '', false, T(TEXT.bDeadSub))
       : ui.mode === 'say' && d.light ? `<div class="looks"><span>${T(TEXT.look)}</span>${[0, 2].map((x, i) => `<button data-do="f${i}" aria-pressed="${ui.look === i}">${T(TEXT.looks[x])}</button>`).join('')}</div>` + [true, false].map((c) => B(c ? 'say1' : 'say0', T(c ? TEXT.bSayLive : TEXT.bSayDead), c ? 'hot' : '', !Duel.canShow(d, ui.live, c, ui.look), T(TEXT.holdSub, c !== ui.live, Duel.natural(ui.live, c) === ui.look))).join('') + `<button class="plain" data-do="back">${T(TEXT.back)}</button>`
       : ui.mode === 'say' ? (o.pvp || o.net ? `<div class="looks"><span>${T(TEXT.look)}</span>${TEXT.looks.map((x, i) => `<button data-do="f${i}" aria-pressed="${ui.look === i}">${T(x)}</button>`).join('')}</div>` : '') + B('say1', T(TEXT.bSayLive), 'hot') + B('say0', T(TEXT.bSayDead)) + `<button class="plain" data-do="back">${T(TEXT.back)}</button>`
+      : ui.mode === 'beg' ? B('spare', T(TEXT.bSpare)) + B('on', T(TEXT.bNoSpare), 'hot')
       : ui.mode === 'pull' ? B('me', T(TEXT.bMe), '', first) + B('you', T(TEXT.bYou), first ? 'hot guide' : 'hot', barred, T(barred ? TEXT.barred : TEXT.bYouSub)) : '';
     const mine = s.bag[me], can = ['hide', 'pull'].includes(ui.mode); $('bag').hidden = !mine.length || ui.mode === 'say';
     $('bag').innerHTML = mine.map((id, i) => `<button data-item="${id}" data-n="${i}" aria-pressed="${ui.item === id}" ${can ? '' : 'disabled'}>${T(TEXT.aids[id][0])}</button>`).join('');
@@ -210,8 +218,15 @@ const Table = (() => {
     if (k.item) { ui.item = ui.item === k.item ? '' : k.item; return render(); } if (k.do === 'cancel') { ui.item = ''; return render(); }
     const r = decide; decide = null; r(k.do);
   };
-  $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu')) skip(); });
-  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); $('veil').innerHTML = ''; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
-  return { open, close, art, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
+  // A quick word to the friend, from a fixed list, and the state of the line.
+  let cheered = 0, cheerOff = 0;
+  $('talk').onclick = () => { $('cheers').hidden = !$('cheers').hidden; $('cheers').innerHTML = TEXT.cheers.map((x, i) => `<button data-do="c${i}">${T(x)}</button>`).join(''); };
+  $('cheers').onclick = (e) => { const b = e.target.closest('button'); if (b) cheer(+b.dataset.do.slice(1)); $('cheers').hidden = true; };
+  function cheer(k) { if (!o || !o.net || Date.now() - cheered < 1200) return; cheered = Date.now(); o.net.cheer(k); bubble(k, true); }
+  function bubble(k, mine = false) { const x = TEXT.cheers[k]; if (!x) return; const b = $('box').open && document.querySelector('#said') || $('cheer'); b.classList.toggle('mine', mine); b.textContent = (b.id === 'said' ? `${T(mine ? TEXT.you : TEXT.friend)}: ` : '') + T(x); b.hidden = false; Sound.speak(mine ? 1.2 : 0.9); clearTimeout(cheerOff); cheerOff = setTimeout(() => { $('cheer').hidden = true; }, 2600); }
+  let lineOff = 0; function line_(x) { const l = $('line'), was = l.dataset.bad; clearTimeout(lineOff); if (x) { l.dataset.bad = '1'; l.textContent = x; l.hidden = false; } else if (was) { delete l.dataset.bad; l.textContent = T(TEXT.lineBack); lineOff = setTimeout(() => { l.hidden = true; }, 2200); } }
+  $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu, #talk, #cheers')) skip(); });
+  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); $('veil').innerHTML = ''; $('cheer').hidden = $('cheers').hidden = $('line').hidden = true; delete $('line').dataset.bad; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
+  return { open, close, art, cheer, bubble, line: line_, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();
