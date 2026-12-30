@@ -18,6 +18,7 @@ const CODE_FILES = [
   './js/fx.js',
   './js/table-ui.js',
   './js/settings.js',
+  './js/keys.js',
   './js/main.js'
 ];
 // Every lamp in assets/lamps/ and every machine part in assets/ui/.

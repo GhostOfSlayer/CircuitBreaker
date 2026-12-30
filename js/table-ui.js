@@ -146,7 +146,7 @@ const Table = (() => {
   }
   function strike(r, hurtMe, hurtFoe) {
     const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
-    const head = [f.left + f.width / 2, f.top + f.height * 0.42], low = [s.left + s.width / 2, innerHeight - 30], n = r.rail;
+    const head = [f.left + f.width / 2, f.top + f.height * 0.42], mine = $('hp0').getBoundingClientRect(), low = mine.left > s.right - 40 ? [mine.left + 30, mine.top + mine.height / 2] : [s.left + s.width / 2, innerHeight - 30], n = r.rail;
     for (const [hurt, end] of [[hurtMe || r.who === me && r.fused, low], [hurtFoe || r.who !== me && r.fused, head]]) if (hurt) { Fx.bolt([base, ball, end], n + 1, 0.7); Fx.bolt([base, ball, end], n, 0.5); setTimeout(() => Fx.bolt([base, ball, end], n, 0.4), 160); if (n > 2) for (const x of [-1, 1]) Fx.bolt([ball, [ball[0] + x * s.width * 0.3, ball[1] - 60], end], 1, 0.5); Fx.burst(...end, 14 + n * 9); }
     Fx.burst(...ball, 12); document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 170);
     if (hurtFoe) fxClass('recoil'); if (hurtMe) { document.body.classList.add('hit'); Prefs.buzz(50 + 60 * hurtMe); }
@@ -196,6 +196,6 @@ const Table = (() => {
   };
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu')) skip(); });
   function close() { token++; skip = decide = null; Sound.setHum(1, false); document.body.classList.remove('hush', 'hit', 'flash'); }
-  return { open, close, art, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
+  return { open, close, art, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();
