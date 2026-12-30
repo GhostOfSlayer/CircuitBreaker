@@ -1,6 +1,6 @@
 // CircuitBreaker: the lamps you play against. Every line of speech is [Greek, English].
 //  lie    how often it lies about the lever;  hot = how much more (or less) often than fair it puts current in
-//  sign   what gives it away. The player is never told, only shown what happened:
+//  sign   what gives it away. The player is told which sign to watch, and what it meant only after losing:
 //         'flicker' its light trembles, 'smile' it grins, 'glow' it glows, 'slow' it takes long to speak
 //         'number' the number it shows is odd;  'copy' it answers your own last word
 //         'pair' two lamps that contradict each other: one always lies, and they may swap when current runs

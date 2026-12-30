@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch, playOn, tap, relay } from './harness.mjs';
+import { SIZES, STATES, night } from '../tools/shots.mjs';
 let g; before(async () => { g = await launch(); }); after(() => g.close());
 const learned = { 'panel-learned': 'true', 'panel-news19': 'true' }, clean = (p) => assert.deepEqual(p.errors, []);
 // Nothing on the table may be cut off, and the buttons must be on screen.
@@ -180,4 +181,18 @@ test("ARC's rules can be read again from the pause, from the top, and the first 
   await p.evaluate(() => { const r = App.run, d = r.duel; d.phase = 'hide'; d.lever = null; d.turn = 0; d.row0 = 1; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#msg'), /φοβάται το ρεύμα/); await fits(p);
   await p.evaluate(() => { const r = App.run; Object.assign(r, { at: 3, beat: ['DIM', 'FLICK', 'AMPER'], id: 'VERA' }); r.duel.phase = 'over'; r.duel.winner = 0; r.duel.hp = [8, 0]; store.set('siege', r); }); await p.reload(); await p.click('#home [data-do=arc]'); await p.waitForSelector('#path [data-do=take]'); assert.match(await p.innerText('#path'), /Πέφτει η τάση/); assert.ok(await p.evaluate(() => Backup.valid('siege', store.get('siege'))));
   await p.click('#path [data-v="1"]'); assert.match(await p.innerText('#path'), /Συνοικίες με φως: 6 από 7/); clean(p);
+});
+
+// Where the glowing eyes and mouth are in the lamp's picture, as parts of it: [left, top, right, bottom].
+const FACE = { TWIN: [0.16, 0.34, 0.84, 0.51], AMPER: [0.29, 0.27, 0.7, 0.54], VERA: [0.25, 0.34, 0.75, 0.53], CAGE: [0.32, 0.28, 0.67, 0.51], ARC: [0.33, 0.28, 0.68, 0.53] }, face = (id) => FACE[id] || [0.3, 0.28, 0.7, 0.52];
+for (const text of ['n', 'l']) test(`the lever and the speech never cover a face, and the buttons are on screen from 480 pixels up, with ${text === 'n' ? 'normal' : 'large'} letters`, async () => {
+  const bad = []; await Promise.all([[...SIZES, [360, 480]].slice(0, 4), [...SIZES, [360, 480]].slice(4)].map(async (sizes) => { for (const [w, h] of sizes) { const p = await g.open({ w, h, ls: { ...learned, 'panel-prefs': JSON.stringify({ text }), 'panel-night': JSON.stringify(night('DIM')) } }); await STATES.answer(p); // every lamp takes the seat in turn and says everything it knows
+    bad.push(...await p.evaluate(async ({ all, size }) => { const out = [], R = (x) => x.getBoundingClientRect(), hits = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; document.head.append(Object.assign(document.createElement('style'), { textContent: '*{animation:none!important}' }));
+      for (const [id, f] of Object.entries(all)) for (const lang of [0, 1]) { const w = rivalById(id); $('note').textContent = w.law ? w.law[lang] : ''; $('note').hidden = !w.law; const l = R($('lamp')), F = { left: l.left + l.width * f[0], top: l.top + l.height * f[1], right: l.left + l.width * f[2], bottom: l.top + l.height * f[3] }, v = R($('lever')), short = getComputedStyle($('lever')).backgroundImage.includes('short'), ball = { left: v.left + v.width * 0.4, right: v.left + v.width * 0.6, top: v.top + v.height * (short ? 0.19 : 0.01), bottom: v.bottom };
+        if (l.height < 75) out.push(`${size} ${id} is tiny: ${l.height | 0}`); if (hits(ball, F)) out.push(`${size} ${id} lever`); for (const b of document.querySelectorAll('#desk button')) if (R(b).bottom > innerHeight + 1) out.push(`${size} ${id} ${b.textContent}`);
+        for (const [mood, lines] of [[1, w.mood], [0, [...w.meet, ...w.hurt, ...w.smug, ...w.win, ...w.lose]]]) for (const x of lines) { const s = $('say'); s.hidden = false; s.className = 'say' + (mood ? ' mood' : ''); s.textContent = '«' + x[lang] + '»'; const b = R(s); if (hits(b, F)) out.push(`${size} ${id} ${x[lang]}`); if (b.right > innerWidth || b.bottom > R($('stage')).bottom) out.push(`${size} ${id} cut: ${x[lang]}`); } } return out; }, { all: Object.fromEntries(['DIM', 'FLICK', 'AMPER', 'VERA', 'GLINT', 'NIXIE', 'CAGE', 'TWIN', 'ARC', 'NYX'].map((id) => [id, face(id)])), size: `${w}x${h}` })); clean(p); await p.context().close(); } })); assert.deepEqual([...new Set(bad)], []);
+});
+test('the first load stays under 1 MB', async () => {
+  const p = await g.open({ q: '?fresh' }); await p.waitForFunction(() => document.readyState === 'complete' && [...document.images].every((i) => i.complete)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
+  const kb = await p.evaluate(() => performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation')).reduce((n, e) => n + e.encodedBodySize, 0) / 1024); assert.ok(kb > 300 && kb < 1000, `${kb | 0} KB`); clean(p);
 });

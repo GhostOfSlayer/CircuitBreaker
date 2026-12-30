@@ -195,7 +195,7 @@ const App = (() => {
     if (more) { more.disabled = true; $('onState').textContent = T(TEXT.onLeft); return; }
     room.told = true; room.playing = false; Table.close(); box(`<h2>${T(TEXT.onLeft)}</h2><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
   }
-  // The host's first word is the seed. Both phones then run the same duel; whoever lost last time hides first.
+  // The host's first word is the seed. Both phones then run the same duel; they take turns at hiding first.
   async function begin(room, me, round = 0) {
     room.began = true;
     if (me === 0 && !round) room.send({ t: 'S', seed: Math.random() * 2 ** 32 >>> 0 }); if (!round) room.seed = me ? (await room.next()).seed : room.log[0].seed;

@@ -1,5 +1,5 @@
 // CircuitBreaker: Privacy-friendly usage counts (GoatCounter). Nothing personal is sent.
-// Classic script: shares top-level names with the other js/ files (see js/README.md).
+// Classic script: shares top-level names with the other js/ files (see README.md).
 'use strict';
 
 // GoatCounter (https://www.goatcounter.com) counts page opens and named events without

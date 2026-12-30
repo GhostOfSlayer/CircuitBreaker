@@ -19,7 +19,7 @@ const Duel = (() => {
   // The duel's own dice, so that two phones with the same seed always draw the same aids.
   function dice(d) { let a = d.seed + Math.imul(++d.n, 0x6D2B79F5) | 0; a = Math.imul(a ^ a >>> 15, 1 | a); a = a + Math.imul(a ^ a >>> 7, 61 | a) ^ a; return ((a ^ a >>> 14) >>> 0) / 4294967296; }
   const actor = (d) => d.phase === 'hide' ? d.turn : 1 - d.turn; // whose decision it is
-  // live = null when only the other phone knows (online). extra = how it is told: { sign, face, number }
+  // live = null when only the other phone knows (online). extra = how it is told: { sign, number } by a lamp, { look } by a friend, { light } by ARC
   function hide(d, live, claim, extra = {}) { if (d.phase !== 'hide') return false; d.lever = { live, claim, ...extra }; d.phase = 'pull'; return true; }
   // ARC's light: 0 calm, 1 trembling.
   const natural = (live, claim) => +(live !== claim), canShow = (d, live, claim, look) => look === natural(live, claim) || d.light.hold > 0;

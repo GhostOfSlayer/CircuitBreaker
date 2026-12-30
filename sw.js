@@ -65,6 +65,7 @@ const ART_FILES = [
   './assets/ui/btn-dark.webp',
   './assets/ui/btn-red.webp',
   './assets/ui/hole.webp',
+  './assets/ui/lever-short.webp',
   './assets/ui/lever.webp',
   './assets/ui/life.webp',
   './assets/ui/machine.webp',

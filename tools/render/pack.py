@@ -1,4 +1,4 @@
-# Turns the renders of parts.py, lamps.py and machine.py into the small pictures in assets/. Run it last (`pack.py ui` skips the lamps, `pack.py lamps` does only them and the app icons).
+# Turns the renders of lamps.py and machine.py into the small pictures in assets/. Then run short.py, for the short lever of low screens (`pack.py ui` skips the lamps, `pack.py lamps` does only them and the app icons).
 from PIL import Image,ImageFilter,ImageChops,ImageEnhance
 import os,sys
 import numpy as np
@@ -18,7 +18,7 @@ def lv(i,g,s=1.0):
 def save(i,n,q=82): i.save(O+n+'.webp',quality=q,method=6)
 
 op=lambda n: Image.open(P+n+'.png').convert('RGBA')
-# lamps: 9 characters, 4 poses. NAME-pose.E.png holds only the glowing wire; its light is spread here, and the wire stays sharp on top.
+# lamps: 10 characters, 4 poses. NAME-pose.E.png holds only the glowing wire; its light is spread here, and the wire stays sharp on top.
 def spread(m,r,f):   # wide blurs are done on a small copy
     h,w=m.shape; i=Image.fromarray((m*255).astype('uint8')); return np.asarray(i.resize((w//f,h//f),Image.BOX).filter(ImageFilter.GaussianBlur(r/f)).resize((w,h),Image.BICUBIC),np.float32)[...,None]/255
 def lamp(n,W=760):
