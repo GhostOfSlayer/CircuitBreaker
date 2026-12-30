@@ -20,12 +20,12 @@ test('on a wide window the room fills it, the panel is at the side, and nothing 
 test('a duel is played with the keyboard alone, and each button wears its key', async () => {
   const p = await g.open({ w: 1366, h: 650, ls: old() }); const key = (k) => p.keyboard.press(k);
   assert.equal(await p.getAttribute('#home nav .main', 'data-key'), '⏎'); await key('Enter'); await p.waitForFunction(() => App.screen !== 'home' || document.querySelector('#box').open);
-  let turns = 0, wins = 0;
-  for (let i = 0; i < 4000 && turns < 40 && wins < 2; i++) {
+  let turns = 0;
+  for (let i = 0; i < 4000 && turns < 40; i++) {
     const s = await p.evaluate(() => { const vis = (x) => x.offsetParent && !x.disabled; return { box: document.querySelector('#box').open, screen: App.screen, keys: [...document.querySelectorAll('#acts button, #box[open] button, #path button')].filter(vis).map((b) => b.dataset.key || '') }; });
     if (s.box) { await key('Enter'); await p.waitForTimeout(5); if (await p.evaluate(() => App.screen === 'home')) break; continue; }
     if (s.screen === 'home') break; if (!s.keys.length) { await p.waitForTimeout(3); continue; }
-    if (s.screen === 'path') { wins += 1; await key(s.keys.includes('⏎') ? 'Enter' : '1'); await p.waitForTimeout(5); continue; }
+    if (s.screen === 'path') { await key(s.keys.includes('⏎') ? 'Enter' : '1'); await p.waitForTimeout(5); continue; }
     turns++; const n = s.keys.find((k) => /^[1-9]$/.test(k)); await key(n || 'Enter'); await p.waitForTimeout(5);
   }
   assert.ok(turns > 3, 'turns ' + turns); assert.deepEqual(p.errors, []); await p.context().close();

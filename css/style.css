@@ -32,7 +32,7 @@ button:active:not(:disabled){transform:translateY(2px);filter:brightness(.8)}
 #stage>*{--w:min(100vw,460px);--lt:26px;--lh:calc(100% - var(--w)*.47 - 26px)}
 #stage{container-type:size;position:relative;flex:1;overflow:hidden;isolation:isolate;background:url(../assets/ui/room.webp) 50% 30%/cover}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 30%,#02070acc 100%);opacity:calc(1.15 - var(--me,1)*.75);transition:opacity .6s}
-#lamp{position:absolute;left:50%;top:var(--lt);height:var(--lh);aspect-ratio:560/623;transform:translateX(-50%);transform-origin:50% 100%}
+#lamp{position:absolute;left:50%;top:var(--lt);height:var(--lh);aspect-ratio:560/623;transform:translateX(-50%);transform-origin:50% 54%}
 #lamp::before{content:"";position:absolute;inset:-22% -30% 8%;background:radial-gradient(circle at 50% 47%,#ffb45ab8,#ff8a2a52 24%,#ff6a1018 46%,transparent 62%);transition:opacity .12s}.dim::before,.recoil::before{opacity:0}.doubt::before{opacity:.35}.doubt #face{filter:brightness(.8)}.surge::before{animation:halo 1.1s}@keyframes halo{25%,55%{transform:scale(1.35);filter:brightness(1.6)}}.flick::before{animation:tremF .75s steps(1) both}
 #lamp img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .16s}#face{animation:breathe 4.5s ease-in-out infinite alternate}@keyframes breathe{to{transform:translateY(3px) scale(1.012)}}
 #dark{opacity:0}.dim #dark{opacity:1}.dim #face{opacity:0}
@@ -58,7 +58,21 @@ button:active:not(:disabled){transform:translateY(2px);filter:brightness(.8)}
 #bag{display:flex;gap:4px;margin-top:4px}#bag button{flex:1;padding:4px 2px;font-size:min(calc(16px*var(--ts,1)),4.1vw);line-height:1.1}
 .guide{animation:guide .9s ease-in-out infinite alternate}@keyframes guide{to{filter:brightness(1.25) drop-shadow(0 0 10px var(--amber))}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-#stage{transition:filter .3s}.hush #stage{filter:brightness(.42)}.hush #desk{filter:brightness(.6)}
+#desk,#machine{transition:filter .4s}.hush #machine{filter:brightness(.3)}.hush #desk{filter:brightness(.5)}
+/* The wait before the lever: only the face stays lit, and it comes close. Its lower edge does not move, so the lever never covers it. */
+#veil{position:absolute;inset:0;background:#02070a;opacity:0;transition:opacity .45s;pointer-events:none}.hush #veil,.enter #veil,.leave #veil{opacity:.86}#lamp{transition:transform .5s cubic-bezier(.2,.7,.3,1)}.hush #lamp{transform:translateX(-50%) scale(1.14)}.hush #who,.hush .say{opacity:.35}
+.five #lamp{transform:translateX(-50%) scale(1.3);transition-duration:2.6s}.five #veil{opacity:.96}.five #machine{filter:brightness(.55)}.five #desk{filter:brightness(.7)}.blown #veil{opacity:.97;transition:none}.blown #machine,.blown #desk{filter:brightness(.12);transition:none}
+/* The living lamp (js/life.js): its portrait without eyes, and the eyes on their own. */
+#life{position:absolute;inset:0;animation:breathe 4.5s ease-in-out infinite alternate}#life:not([hidden])~#face{opacity:0}#lamp #face{transition:none}#life canvas{position:absolute;inset:0;width:100%;height:100%}#life i{position:absolute;transition:translate .16s ease-out,scale .06s linear}.doubt #life{filter:brightness(.8)}
+#life[data-rail="4"]{animation:nerves .34s ease-in-out infinite alternate}#life[data-rail="5"]{animation:nerves .2s ease-in-out infinite alternate}@keyframes nerves{0%{transform:translate(-.35%,0)}50%{transform:translate(.1%,.3%)}100%{transform:translate(.35%,-.1%)}}
+/* How each boss comes in and goes out. */
+.in-CAGE:not(.still){animation:drop 1.3s cubic-bezier(.5,0,.9,.5) both}@keyframes drop{0%{transform:translate(-50%,-125%)}34%{transform:translate(-50%,3%);animation-timing-function:ease-out}42%{transform:translate(-50%,-6%)}50%{transform:translate(-50%,1%)}56%{transform:translate(-50%,-2%)}62%,100%{transform:translate(-50%,0)}}.in-CAGE:not(.still) #dark{animation:lights 1.3s both}.in-CAGE::before{animation:rise 1.3s both}
+@keyframes lights{0%,70%{opacity:1}100%{opacity:0}}@keyframes rise{0%,60%{opacity:0}100%{opacity:1}}
+.out-CAGE:not(.still),.gone-CAGE{animation:slump 2.2s ease-in both}.gone-CAGE{animation-duration:.01s}@keyframes slump{0%{transform:translateX(-50%)}18%{transform:translateX(-50%) rotate(5deg)}36%{transform:translateX(-50%) rotate(-6deg)}60%{transform:translate(-50%,4%) rotate(3deg)}100%{transform:translate(-50%,15%) rotate(-7deg)}}.out-CAGE #dark{animation:fall 2.2s both}@keyframes fall{0%,55%{opacity:0}100%{opacity:1}}.out-CAGE::before{animation:fall 2.2s reverse both}
+.in-TWIN #dark{opacity:1;clip-path:inset(0 0 0 50%)}.in-TWIN #face{clip-path:inset(0 50% 0 0)}.in-TWIN:not(.still) #face{animation:fromL 1.1s cubic-bezier(.2,.8,.3,1) both}.in-TWIN:not(.still) #dark{animation:fromR 1.1s .18s cubic-bezier(.2,.8,.3,1) both}@keyframes fromL{from{transform:translate(-90%,10%) rotate(-14deg)}}@keyframes fromR{from{transform:translate(90%,10%) rotate(14deg)}}
+.out-TWIN #dark{animation:apart 2.2s steps(1) both}@keyframes apart{0%{opacity:0}5%{opacity:1;clip-path:inset(0 50% 0 0)}45%,100%{opacity:1;clip-path:inset(0)}}.out-TWIN::before{animation:fall 2.2s reverse both}
+.in-ARC #dark{animation:lights 2.2s both}.in-ARC:not(.still)::before{animation:power 2.2s both}@keyframes power{0%{opacity:0}16%{opacity:.5;transform:scale(.8)}24%{opacity:.1}38%{opacity:.8;transform:scale(1.1)}46%{opacity:.2}64%{opacity:1;transform:scale(1.6)}100%{opacity:1;transform:none}}
+.out-ARC #dark,.out-NYX #dark{animation:lights 2.2s reverse both}.out-ARC::before,.out-NYX::before{animation:rise 2.2s reverse both}.in-NYX #dark{animation:lights 2.2s ease-in both}.in-NYX::before{animation:rise 2.2s both}.gone-ARC::before,.gone-NYX::before,.gone-TWIN::before,.gone-CAGE::before{opacity:0}#veil>i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff6dc;box-shadow:0 0 6px #ffe9b0;animation:star 1.6s both}
 .flash::after{content:"";position:fixed;inset:0;background:#ffd9a0;opacity:.24;pointer-events:none;z-index:19}
 .hit #table{animation:hit .5s}@keyframes hit{12%{transform:translate(-12px,6px) rotate(-.6deg)}30%{transform:translate(10px,-7px) rotate(.5deg)}55%{transform:translate(-7px,4px)}78%{transform:translate(4px)}}
 
@@ -113,7 +127,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--dim);text-de
 .screen{max-width:none;background:var(--bg) var(--metal) 100% 0/460px auto}
 #table{flex-direction:row;background:none}
 #stage{background:none;overflow:visible}#stage>*{--w:min(100cqw,80cqh,860px);--lt:26px;--lh:calc(100% - var(--w)*.47 - 26px)}
-#stage::before{content:"";position:absolute;z-index:-1;inset:0 calc(var(--pan)*-1) 0 0;background:url(../assets/ui/room.webp) 50% 30%/cover}#stage::after{right:calc(var(--pan)*-1);background:radial-gradient(circle at 33% 45%,transparent 25%,#02070acc 85%)}
+#veil{right:calc(var(--pan)*-1)}#stage::before{content:"";position:absolute;z-index:-1;inset:0 calc(var(--pan)*-1) 0 0;background:url(../assets/ui/room.webp) 50% 30%/cover}#stage::after{right:calc(var(--pan)*-1);background:radial-gradient(circle at 33% 45%,transparent 25%,#02070acc 85%)}
 #machine::before,#machine::after{content:"";position:absolute;top:13.2%;height:5.6%;width:60vw;background:linear-gradient(#121b1c,#1f2e32 45%,#0e1b1f 62%,#070e0e)}#machine::before{right:99.9%}#machine::after{left:99.9%}
 #desk{flex:none;align-self:center;width:calc(var(--pan) - 24px);margin-right:24px;min-height:0;padding:16px 16px 14px;border-radius:8px;box-shadow:0 0 0 1px #3a5259,0 18px 60px #000d,inset 0 1px 0 #ffffff1f}.glass{margin:0 -4px 10px;padding-bottom:12px}#msg{min-height:78px}#acts{min-height:112px;align-content:start}
 #leave{right:calc(var(--pan)*-1 + 8px)}#menu{right:calc(var(--pan)*-1 + 54px)}
@@ -137,6 +151,6 @@ nav button{min-height:42px;padding:4px 14px}.foot button{min-height:44px}#home h
 .keys button[data-key]:not([data-key=""]){position:relative}.keys #menu[data-key]{position:absolute}.keys button[data-key]:not([data-key=""])::after{content:attr(data-key);position:absolute;top:-8px;right:5px;z-index:2;min-width:18px;padding:0 4px;border-radius:4px;background:#0a1517;box-shadow:0 0 0 1px #ffbe6a80;color:var(--amber);font:600 12px/17px Commissioner,sans-serif;text-align:center;text-shadow:none;pointer-events:none}.keys .foot button::after,.keys .plain::after{position:static!important;display:inline-block;margin-left:6px}.keys #menu::after{position:absolute!important;top:36px!important;right:9px!important;margin:0}
 .keys button:focus-visible,.pad button:focus{outline:3px solid var(--cur);outline-offset:2px}
 @media(min-width:700px) and (min-height:700px) and (max-aspect-ratio:11/10){body{background:linear-gradient(#030b0dbb,#030b0dee),url(../assets/ui/room.webp) 50% 30%/cover fixed}.screen{box-shadow:0 0 90px #000}}
-.calm *,.calm *::before,.calm *::after{transition:none!important}.calm *:not(#face):not(#dark):not(#lever){animation:none!important}.calm.flash::after,.calm .flash::after{opacity:.08}
+.calm *,.calm *::before,.calm *::after{transition:none!important}.calm *:not(#face):not(#dark):not(#lever){animation:none!important}.calm.flash::after,.calm .flash::after{opacity:.08}.calm #lamp:not(.flick):not(.surge) :is(#face,#dark){animation:none}.calm .hush #lamp{transform:translateX(-50%)}
 #note:empty{display:none}
 @media(max-width:759px){.keys .foot button::after,.keys .plain::after{display:none!important}}

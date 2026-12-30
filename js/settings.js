@@ -59,7 +59,7 @@ const Settings = (() => {
   // `from` = the pause menu, when opened at the table.
   function open(focus, from = null) {
     const onOff = [[true, TEXT.yes], [false, TEXT.no]];
-    App.box(`<h2>${T(TEXT.set)}</h2>${from ? '' : seg(TEXT.sLang, 'lang', Lang.code, [['el', ['Ελληνικά', 'Ελληνικά']], ['en', ['English', 'English']]])}${seg(TEXT.sSound, 'sound', Sound.on, onOff)}${slider(TEXT.sVol, 'vol')}${slider(TEXT.sHum, 'hum')}${'vibrate' in navigator ? seg(TEXT.sVib, 'vib', Prefs.vib, onOff) : ''}${seg(TEXT.sCalm, 'calm', Prefs.calm(), onOff)}${seg(TEXT.sText, 'text', Prefs.text, [['n', TEXT.tN], ['l', TEXT.tL], ['xl', TEXT.tXL]])}
+    App.box(`<h2>${T(TEXT.set)}</h2>${from ? '' : seg(TEXT.sLang, 'lang', Lang.code, [['el', ['Ελληνικά', 'Ελληνικά']], ['en', ['English', 'English']]])}${seg(TEXT.sSound, 'sound', Sound.on, onOff)}${slider(TEXT.sVol, 'vol')}${slider(TEXT.sMus, 'mus')}${slider(TEXT.sHum, 'hum')}${'vibrate' in navigator ? seg(TEXT.sVib, 'vib', Prefs.vib, onOff) : ''}${seg(TEXT.sCalm, 'calm', Prefs.calm(), onOff)}${seg(TEXT.sText, 'text', Prefs.text, [['n', TEXT.tN], ['l', TEXT.tL], ['xl', TEXT.tXL]])}
       ${from ? '' : `<nav><button data-do="backup">${T(TEXT.bk)}</button><button data-do="wipe">${T(TEXT.del)}</button><button data-do="update">${T(TEXT.up)}</button></nav><p id="upState" role="status"></p><h3>${T(TEXT.priv)}</h3><p class="tiny">${T(TEXT.privP)}</p>`}<button class="main" data-do="back">${T(from ? TEXT.back : TEXT.close)}</button>`, null, {
       pick: (v) => {
         const [k, x] = v.split(':'), was = $('box').scrollTop;
@@ -68,7 +68,7 @@ const Settings = (() => {
         open(`[data-v="${v}"]`, from); $('box').scrollTop = was;
       }, backup, wipe, update, back: from || (() => App.goHome())
     }, true);
-    for (const r of $('box').querySelectorAll('[data-pref]')) { r.oninput = () => { Prefs.set(r.dataset.pref, +r.value); Sound.level(); }; r.onchange = () => { const rest = () => { const at = App.screen === 'table'; Sound.setHum(at ? Table.duel.rail : 1, at); }; Sound.start(); rest(); if (r.dataset.pref === 'vol') Sound.use(); else Sound.preview(rest); }; }
+    for (const r of $('box').querySelectorAll('[data-pref]')) { r.oninput = () => { Prefs.set(r.dataset.pref, +r.value); Sound.level(); Music.level(); }; r.onchange = () => { const rest = () => { const at = App.screen === 'table'; Sound.setHum(at ? Table.duel.rail : 1, at); }; Sound.start(); rest(); if (r.dataset.pref === 'vol') Sound.use(); else if (r.dataset.pref !== 'mus') Sound.preview(rest); }; }
     const f = $('box').querySelector(focus || 'h2'); if (f && f.tagName === 'BUTTON') f.focus(); else { $('box').querySelector('button').focus(); $('box').scrollTop = 0; }
   }
 

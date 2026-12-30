@@ -10,7 +10,10 @@ const Table = (() => {
   const line = (a) => T(a[Math.random() * a.length | 0]);
   const foe = () => o.pvp ? { ...T(TEXT.seat, 2 - me), name: T(TEXT.player, 2 - me) } : o.net ? { ...T(TEXT.mate), name: T(TEXT.friend) } : { ...names(who), name: who.name };
   const solo = () => !o.net && !o.pvp;
-  const fxClass = (...c) => { $('lamp').className = c.filter(Boolean).join(' '); };
+  const fxClass = (...c) => { $('lamp').className = c.filter(Boolean).join(' '); alive(); };
+  // It looks around only while it is calm and shows no sign.
+  const alive = () => Life.set(App.screen === 'table' && ui.pose === 'calm' && !/dim|flick|surge|recoil|in-|out-/.test($('lamp').className), (ui.show || d).rail);
+  const starry = (n, h) => Array.from({ length: n }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * h}%;animation-delay:${(Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
   const sideways = matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)'); // the same words as in style.css
   // A wait that a tap can cut short. It holds while a dialog is open (the pause menu) or the phone lies on its side, and steps of a duel that is no longer on screen never continue.
   const pause = (ms, can = true) => new Promise((r) => { const t = token, at = Date.now(), end = () => { clearTimeout(k); if ($('box').open || sideways.matches) { k = setTimeout(end, 250); return; } skip = null; if (t === token) r(); }; let k = setTimeout(end, ms); skip = can ? () => { if (Date.now() - at > 250) end(); } : null; });
@@ -23,10 +26,11 @@ const Table = (() => {
     close(); o = opts; d = o.duel; who = o.lesson ? { ...o.who, hit: 1, slip: 0 } : o.who; /* the first lamp keeps its word about its light */ me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; d.page = d.page || blank(); /* older saves have none */ if (solo() && (!d.light || who.id === 'NYX')) { page(who.id); keep(); } Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
-    fxClass(); Sound.start(); Sound.setHum(d.rail); render(); play();
+    Life.load(who.id); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
   }
   async function play() {
     const t = token;
+    if (solo() && who.boss && !d.rounds && d.phase === 'hide') await enter();
     if (solo() && !d.rounds && d.phase === 'hide') { ui.say = quote(line(who.meet)); render(); await pause(1500); ui.say = ''; }
     while (d.phase !== 'over') {
       save(); const a = Duel.actor(d); ui.known = null; delete d.known; // what a tester showed holds for one lever only
@@ -37,7 +41,16 @@ const Table = (() => {
     const won = d.winner === me; if (solo() && !d.told && (!d.light || who.id === 'NYX')) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
     Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
     if (solo()) ui.say = quote(line(won ? who.lose : who.win));
-    if (won) ui.pose = 'off'; ui.mode = 'wait'; render(); await pause(1900); o.done({ won, winner: d.winner });
+    ui.mode = 'wait'; if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(1900); o.done({ won, winner: d.winner });
+  }
+  // Every boss has its own way in, and its own way out. With less motion the light still comes and goes, and the sounds stay.
+  async function enter() {
+    const still = Prefs.calm(), night = who.id === 'NYX'; if (night) $('veil').innerHTML = starry(46, 80); fxClass('in-' + who.id, still && 'still'); document.body.classList.add('enter'); Music.hush(true); Sound.boss(who.id); render(); if (who.id === 'TWIN') $('dark').src = art('TWIN');
+    await pause(still ? 900 : who.id === 'ARC' || night ? 2300 : 1500); document.body.classList.remove('enter'); fxClass(); Music.hush(false); render();
+  }
+  async function leaves() {
+    const still = Prefs.calm(); if (who.id === 'ARC' || who.id === 'NYX') $('veil').innerHTML = starry(who.id === 'ARC' ? 60 : 24, 80); ui.pose = 'hurt'; render(); fxClass('out-' + who.id, still && 'still'); document.body.classList.add('leave'); Music.hush(true); Sound.boss(who.id, true);
+    await pause(still ? 900 : 2300); document.body.classList.remove('leave'); fxClass('gone-' + who.id); Music.hush(false);
   }
   function handOver(side) { return new Promise((r) => { ui.msg = ''; render(); App.box(`<h2>${T(TEXT.pass, side + 1)}</h2><p>${T(TEXT.passP)}</p><button class="main" data-go>${T(TEXT.ready)}</button>`, () => { me = side; ui.say = ''; render(); r(); }); }); }
 
@@ -130,7 +143,10 @@ const Table = (() => {
     }
     const was = { rail: d.rail, hp: d.hp.slice(), bag: d.bag.map((b) => b.slice()), fuse: d.fuse.slice() }, lever = d.lever, lied = d.lied, r = Duel.pull(d, self), mine = r.who === me; save();
     const show = ui.show = was; Object.assign(ui, { mode: 'wait', item: '', msg: mine ? T(TEXT.mIPull) : T(TEXT.mPulls, foe()), lever: mine ? 'near' : 'far' });
-    fxClass(); document.body.classList.add('hush'); Sound.setHum(1, false); Sound.crank(); render(); Sound.heart(was.rail > 2 ? 3 : 2); await pause(1250 + (was.rail > 2 ? 650 : 0), false); document.body.classList.remove('hush');
+    // First the wait: no sound, no light but its face, and the face comes close. Then the lever. Danger 5 is an event of its own.
+    const five = was.rail > 4, lever_ = ui.lever, said = ui.msg, still = document.body.classList; ui.lever = 'rest'; if (five) ui.msg = T(TEXT.mFive);
+    fxClass(); still.add('hush'); still.toggle('five', five); Sound.setHum(was.rail, false); Music.hush(true); render(); if (five) { Sound.charge(2.6); Sound.heart(4); }
+    await pause([0, 420, 560, 800, 1050, 2600][was.rail] || 420, false); ui.lever = lever_; ui.msg = said; Sound.crank(); render(); Sound.heart(was.rail > 2 ? 3 : 2); await pause(1250 + (was.rail > 2 ? 350 : 0), false); still.remove('hush', 'five');
     show.hp = d.hp.slice(); show.fuse = d.fuse.slice(); const hurtMe = r.lost[me], hurtFoe = r.lost[1 - me], tell = who.sign === 'pair' && solo() && r.hider === 1 ? T(TEXT.rPair, !r.lie) : r.hider === me ? '' : T(r.lie ? TEXT.rLie : TEXT.rTruth, foe());
     if (r.live) {
       ui.lever += 'Hot'; show.rail = 0; Sound.hit(hurtMe || hurtFoe || 1, Boolean(hurtMe)); if (r.fused) Sound.blocked();
@@ -138,11 +154,11 @@ const Table = (() => {
     } else { show.rail = d.rail; show.bag = d.bag; Sound.dead(d.rail); if (solo()) ui.say = ''; ui.pose = hurtFoe ? 'hurt' : 'calm'; if (hurtMe) document.body.classList.add('hit'); }
     ui.say2 = ''; ui.msg = [T(r.live ? TEXT.rLive : TEXT.rDead), tell, r.wrong ? T(TEXT.rWrong) : r.caught ? T(r.by === me ? TEXT.rRead : TEXT.rReadYou, foe()) : '', hurtMe ? T(TEXT.rLose, hurtMe) : '', hurtFoe ? T(TEXT.rLoses, foe(), hurtFoe) : '', r.fused ? T(TEXT.rFuse) : '', r.spared ? T(TEXT.rSpare) : '', r.healed ? T(TEXT.rHonor) : '', r.aid ? mine ? T(TEXT.rAid, r.aid) : T(TEXT.rAidT, foe()) : ''].filter(Boolean).join(' ');
     if (solo()) note(lever, r, lied);
-    Feedback.move(ui.msg); render(); if (r.live) strike(r, hurtMe, hurtFoe); await pause(2300 + (tell && r.live ? 500 : 0));
+    Feedback.move(ui.msg); render(); if (r.live) strike(r, hurtMe, hurtFoe); if (r.live && five) { still.add('blown'); Sound.boss('ARC', true); await pause(1500, false); still.remove('blown'); } await pause(2300 + (tell && r.live ? 500 : 0));
     if (r.twitch !== undefined && solo() && d.phase !== 'over') { // current ran through TWIN: did they swap?
       ui.pose = 'calm'; ui.say = ''; ui.msg = T(r.twitch ? TEXT.rTwitch : TEXT.rStill); fxClass(r.twitch && 'flick'); if (r.twitch) Sound.flicker(); render(); await pause(1500);
     }
-    document.body.classList.remove('hit', 'flash'); ui.show = null; ui.lever = 'rest'; ui.number = ''; ui.say = ''; Sound.setHum(d.rail); render();
+    document.body.classList.remove('hit', 'flash'); ui.show = null; ui.lever = 'rest'; ui.number = ''; ui.say = ''; Music.hush(false); Sound.setHum(d.rail); render();
   }
   function strike(r, hurtMe, hurtFoe) {
     const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
@@ -176,7 +192,7 @@ const Table = (() => {
     for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode)); $('say').classList.toggle('caught', Boolean(ui.caught) && ['hide', 'say'].includes(ui.mode));
     $('number').hidden = !ui.number; $('number').textContent = ui.number;
     const src = art(who.id, ui.pose), off = art(who.id, 'off'); if ($('face').getAttribute('src') !== src) $('face').src = src; if ($('dark').getAttribute('src') !== off) $('dark').src = off;
-    $('stage').dataset.rail = s.rail; $('railT').textContent = s.rail ? T(TEXT.rail, s.rail) : '';
+    alive(); $('stage').dataset.rail = s.rail; $('railT').textContent = s.rail ? T(TEXT.rail, s.rail) : '';
     const lv = $('lever'); if (lv.dataset.at !== ui.lever) { lv.dataset.at = ui.lever; lv.style.setProperty('--f', FRAME[ui.lever]); }
     $('hp0').innerHTML = `<b>${o.pvp ? T(TEXT.player, me + 1) : d.light ? 'ARC' : T(TEXT.you)}</b>${bulbs(s.hp[me], d.max[me])}${d.light ? `<em class="hold">${T(TEXT.hold, d.light.hold, d.light.max)}</em>` : ''}${s.fuse[me] ? `<em>${T(TEXT.fuseOn)}</em>` : ''}`; $('table').style.setProperty('--me', Math.max(0, s.hp[me]) / d.max[me]);
     $('msg').innerHTML = ui.item ? `<b>${T(TEXT.aids[ui.item][0])}.</b> ${T(TEXT.aids[ui.item][1])}` : ui.msg; $('leave').setAttribute('aria-label', T(TEXT.home)); $('turn').textContent = T(TEXT.turn); $('menu').setAttribute('aria-label', T(TEXT.paused));
@@ -195,7 +211,7 @@ const Table = (() => {
     const r = decide; decide = null; r(k.do);
   };
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu')) skip(); });
-  function close() { token++; skip = decide = null; Sound.setHum(1, false); document.body.classList.remove('hush', 'hit', 'flash'); }
+  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); $('veil').innerHTML = ''; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
   return { open, close, art, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();
