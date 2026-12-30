@@ -48,6 +48,7 @@ const Sound = {
   heart(n = 1) { for (let i = 0; i < n; i++) { this.tone(62, 38, 0.13, 0.7, 'sine', i * 0.62); this.tone(54, 34, 0.12, 0.5, 'sine', i * 0.62 + 0.17); } },
   crank() { for (let i = 0; i < 7; i++) this.noise(0.03, 'bandpass', 900 + i * 90, 6, 0.55, i * 0.11); this.tone(70, 120, 0.8, 0.12, 'sawtooth'); },
   flicker() { for (const t of [0, 0.07, 0.19, 0.24, 0.4]) { this.noise(0.035, 'bandpass', 5200, 5, 0.32, t); this.tone(100, 96, 0.05, 0.16, 'square', t); } },
+  again(pitch = 1) { for (const t of [0, 0.3]) { this.tone(196 * pitch, 233 * pitch, 0.12, 0.2, 'triangle', t); this.tone(233 * pitch, 196 * pitch, 0.14, 0.2, 'triangle', t + 0.12); } }, // the same two notes, twice: it has caught your habit
   glow() { this.tone(180, 420, 0.6, 0.12, 'sine'); this.tone(90, 210, 0.6, 0.14, 'triangle'); },
   speak(pitch = 1) { for (let i = 0; i < 4; i++) this.tone(210 * pitch * (0.9 + Math.random() * 0.3), 170 * pitch, 0.06, 0.09, 'square', i * 0.085); },
   dead(rail) { this.clunk(); this.tone(110 * rail, 165 * rail, 0.35, 0.16, 'triangle', 0.18); },

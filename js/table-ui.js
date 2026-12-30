@@ -44,13 +44,13 @@ const Table = (() => {
   // ---- you hide ----
   async function iHide() {
     if (d.light) return arcHide();
-    const m = solo() ? Duel.mood(d, who) : -1; ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; fxClass(m === 2 && 'doubt'); if (m >= 0) ui.say = quote(T(who.mood[m]));
+    const m = solo() ? Duel.mood(d, who) : -1; ui.pose = 'calm'; ui.say = ui.say2 = ui.number = ''; const e = solo() ? Duel.expects(d, who) : null; ui.caught = Boolean(e); fxClass(m === 2 && 'doubt', e && 'onto'); if (m >= 0) ui.say = quote(T(e ? who.caught[+e.heard] : who.mood[m])); if (e) { Sound.again(who.f ? 1.3 : who.boss ? 0.7 : 1); Feedback.move(`caught ${+e.live}`); }
     for (;;) {
-      ui.mode = 'hide'; ui.msg = o.lesson && d.rounds === 1 ? T(TEXT.l2) : m < 0 ? T(TEXT.mHide, foe()) : T(TEXT.mTrust, foe(), m); render();
+      ui.mode = 'hide'; ui.msg = o.lesson && d.rounds === 1 ? T(TEXT.l2) : m < 0 ? T(TEXT.mHide, foe()) : e ? T(TEXT.mCaught, foe(), e.live, who.habit[1] < 0.8) : T(TEXT.mTrust, foe(), m); render();
       const k = await choice(); if (k === 'use') { await useMine(); continue; } if (k !== 'live' && k !== 'dead') continue;
       const live = k === 'live'; ui.mode = 'say'; ui.live = live; ui.look = 0; ui.msg = T(TEXT.mSay, foe(), live); Sound.clunk(); render();
       let c; do { c = await choice(); if (c[0] === 'f') { ui.look = +c[1]; render(); } } while (c[0] === 'f'); if (c === 'back') continue;
-      const claim = c === 'say1', extra = o.pvp || o.net ? { look: ui.look } : {};
+      const claim = c === 'say1', extra = o.pvp || o.net ? { look: ui.look } : { felt: m };
       if (o.net) { const s = await Net.seal(live); extra.salt = s.salt; o.net.send({ t: 'H', c: s.c, claim, look: ui.look }); }
       Duel.hide(d, live, claim, extra); save(); ui.mode = 'wait'; ui.say = ''; fxClass(); Sound.speak(1.2); return;
     }
@@ -173,7 +173,7 @@ const Table = (() => {
     const s = ui.show || d, th = 1 - me, name = foe().name;
     $('name').textContent = name; $('tag').textContent = solo() ? T(who.tag) : ''; $('hp1').innerHTML = bulbs(s.hp[th], d.max[th]) + (s.fuse[th] ? `<em>${T(TEXT.fuseOn)}</em>` : '') + (s.bag[th].length ? `<em>+${s.bag[th].length}</em>` : '');
     $('note').textContent = d.light && ['hide', 'say'].includes(ui.mode) ? T(TEXT.reads[who.id]) : solo() ? [d.hint ? rumour() : '', noteLine() || [who.law ? T(who.law) : '', watch(who)].filter(Boolean).join(' ')].filter(Boolean).join(' ') : ''; $('note').hidden = !$('note').textContent;
-    for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode));
+    for (const [id, x] of [['say', ui.say], ['say2', ui.say2]]) { $(id).hidden = !x; $(id).textContent = x; } $('say').classList.toggle('left', Boolean(ui.say2)); $('say').classList.toggle('mood', ['hide', 'say'].includes(ui.mode)); $('say').classList.toggle('caught', Boolean(ui.caught) && ['hide', 'say'].includes(ui.mode));
     $('number').hidden = !ui.number; $('number').textContent = ui.number;
     const src = art(who.id, ui.pose), off = art(who.id, 'off'); if ($('face').getAttribute('src') !== src) $('face').src = src; if ($('dark').getAttribute('src') !== off) $('dark').src = off;
     $('stage').dataset.rail = s.rail; $('railT').textContent = s.rail ? T(TEXT.rail, s.rail) : '';

@@ -39,12 +39,12 @@ const Run = (() => {
     const w = rival(run), r = rng(run.seed, run.at * 2 + 90), has = (p) => run.perks.includes(p), mine = HP + run.perks.filter((p) => p === 'BODY').length, theirs = plan(run)[run.at].hp + run.hard;
     if (run.arc) { run.duel = D.create({ hp: [run.hp, theirs], floor: 3, light: { hold: run.hold, seen: w.id === 'NYX' ? run.seen : null }, bag: [run.bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.duel.max[0] = ARC.HP; run.step = 'duel'; return run.duel; }
     const bag = [...(has('LENS') ? ['TESTER'] : []), ...(has('FUSED') ? ['FUSE'] : []), ...(has('POCKET') ? [D.AIDS[r() * 6 | 0]] : []), ...run.bag]; // a full bag drops what was carried over, never what was promised
-    run.duel = D.create({ hp: [mine, theirs], floor: w.floor, rule: w.rule, perks: run.perks, bag: [bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.step = 'duel';
+    run.duel = D.create({ hp: [mine, theirs], floor: w.floor, rule: w.rule, perks: run.perks, bag: [bag, w.boss ? [D.AIDS[r() * 6 | 0]] : []], seed: r() * 2 ** 32 >>> 0 }); run.step = 'duel'; if (run.did) run.duel.did = run.did.map((x) => [x[0], x[1], 1]); // the lamps have told each other
     if (has('WHISPER')) { const not = ['lie', 'truth', 'live'].filter((m) => m !== w.mean); run.duel.hint = w.sign === 'pair' ? run.duel.liar ? 'left' : 'right' : w.sign === 'copy' || w.sign === 'number' ? w.mean : not[r() * 2 | 0]; } // the true meaning when there are two, a wrong one when there are three
     return run.duel;
   }
   function settle(run) {
-    const d = run.duel; run.duel = null;
+    const d = run.duel; run.duel = null; if (d.did) run.did = d.did;
     if (d.winner !== 0) { run.over = 'lost'; run.step = 'over'; return run; }
     run.beat.push(run.id); run.bag = d.bag[0].slice(); run.left += d.hp[0]; run.at++; if (run.arc) { run.hp = d.hp[0]; run.seen = d.light.seen; }
     if (run.at === plan(run).length) { run.over = 'won'; run.step = 'over'; return run; }
