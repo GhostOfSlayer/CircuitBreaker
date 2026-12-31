@@ -2,7 +2,7 @@
 'use strict';
 const Backup = {
   FORMAT: 'circuitbreaker-save', KEPT: 'cb_kept19', MAX: 100000,
-  SETTINGS: ['lang', 'sound', 'prefs', 'mylamp', 'news19'], PROGRESS: ['top', 'night', 'dailyrun', 'dday', 'notes', 'learned', 'bank', 'streak', 'siege', 'siegetop'],
+  SETTINGS: ['lang', 'sound', 'prefs', 'mylamp', 'news19', 'news20'], PROGRESS: ['top', 'night', 'dailyrun', 'dday', 'notes', 'learned', 'bank', 'streak', 'siege', 'siegetop'],
   OLD: /^(circuit_breaker_save|cb13_|cb_save_backup$)/, // what the first games left behind
   data() { const out = {}; for (const k of [...this.SETTINGS, ...this.PROGRESS]) { const v = store.get(k); if (v !== null) out[k] = v; } return out; },
   text() { return JSON.stringify({ format: this.FORMAT, v: 19, app: APP_VERSION, exported: new Date().toISOString(), data: this.data() }); },
@@ -20,7 +20,7 @@ const Backup = {
     const run = (r) => obj(r) && r.v === 3 && num(r.seed) && typeof r.day === 'string' && int(r.at, r.day ? 3 : 7) && list(r.perks, perk) && list(r.beat, lamp) && aids(r.bag) && num(r.left) && ['path', 'reward', 'duel', 'over'].includes(r.step) && lamp(r.id) && did(r.did) && (r.ev === undefined || obj(r.ev) && int(r.ev.at, 6) && Run.EVENTS.includes(r.ev.id)) && (r.bet === undefined || typeof r.bet === 'boolean') && (r.extra === undefined || int(r.extra, 9000)) && (r.spared === undefined || list(r.spared, lamp, 7)) && (r.own === undefined || bought(r.own)) && (!r.signs || obj(r.signs) && Object.entries(r.signs).every(([id, s]) => lamp(id) && two(s, (x) => typeof x === 'string') && ['flicker', 'smile', 'glow', 'slow', 'copy', 'number'].includes(s[0]) && ['lie', 'truth', 'live'].includes(s[1]))) && (r.step === 'duel' ? duel(r.duel) : r.duel === null) && (r.step === 'reward' ? list(r.offer, (p) => p === null || perk(p) || r.arc && ['DRAIN', 'HOLD', 'GIVE', 'DARK', ...Duel.AIDS].includes(p), 3) && r.beat.length > 0 : true);
     const page = ([id, p]) => lamp(id) && obj(p) && ['w', 'l'].every((f) => num(p[f])) && (p.t === undefined || num(p.t));
     const rules = {
-      lang: (x) => x === 'el' || x === 'en', sound: (x) => typeof x === 'boolean', news19: (x) => typeof x === 'boolean', learned: (x) => typeof x === 'boolean', mylamp: lamp, prefs: obj,
+      lang: (x) => x === 'el' || x === 'en', sound: (x) => typeof x === 'boolean', news19: (x) => typeof x === 'boolean', news20: (x) => typeof x === 'boolean', learned: (x) => typeof x === 'boolean', mylamp: lamp, prefs: obj,
       top: (x) => obj(x) && num(x.pot) && typeof x.won === 'boolean', dday: (x) => obj(x) && typeof x.day === 'string' && (x.score === null || num(x.score)),
       streak: (x) => obj(x) && typeof x.day === 'string' && num(x.n),
       bank: (x) => obj(x) && num(x.coins) && bought(x.own),

@@ -1,3 +1,10 @@
+# CHANGELOG — CIRCUIT BREAKER v20.0.2 (What is new)
+
+- **"What is new" is told once** to whoever played before version 20, in a short window on the home screen. New players do not see it.
+- The rules and the saves are the same. Cache `circuit-breaker-v20-0-2`; assets `?v=20.0.2`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v20.0.1 (Big screens)
 
 - Fixed: on big computer screens the page after ARC goes out was squeezed into a narrow strip, and long dialogs such as "The lamps" did not fit in the window.

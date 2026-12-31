@@ -7,7 +7,7 @@ import { launch, playOn, ROOT } from './harness.mjs';
 let g, newer = false; const sw = await readFile(path.join(ROOT, 'sw.js'), 'utf8');
 before(async () => { g = await launch((f) => newer && f === '/sw.js' ? sw.replace(/const VERSION = '[\d.]+'/, "const VERSION = '99.0.0'") : null); }); after(() => g.close());
 const night = { v: 3, seed: 1, day: '', hard: 0, at: 1, perks: ['BODY'], beat: ['DIM'], bag: [], left: 3, step: 'path', id: 'FLICK', duel: null, offer: null, over: '' };
-const ls = { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-night': JSON.stringify(night), 'panel-top': '{"pot":800,"won":false}', 'panel-notes': '{"DIM":{"w":2,"l":1,"n":3,"lies":1,"on":1,"hit":1,"a":[0,0,0,0],"L":[],"T":[]}}', circuit_breaker_save_v14_3: '{}', other: '1' };
+const ls = { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-news20': 'true', 'panel-night': JSON.stringify(night), 'panel-top': '{"pot":800,"won":false}', 'panel-notes': '{"DIM":{"w":2,"l":1,"n":3,"lies":1,"on":1,"hit":1,"a":[0,0,0,0],"L":[],"T":[]}}', circuit_breaker_save_v14_3: '{}', other: '1' };
 const open = async (p) => { await p.click('[data-do=settings]'); await p.waitForSelector('#box .set'); };
 
 test('what you choose in Settings is kept', async () => {
@@ -29,7 +29,7 @@ test('progress is saved, deleted, brought back and imported; a bad file changes 
   assert.deepEqual(await now(), was); await p.click('[data-do=cont]'); assert.match(await p.innerText('.face'), /FLICK/); assert.deepEqual(p.errors, []);
 });
 test('a backup taken in the middle of a duel is accepted', async () => {
-  const p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true' } }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]');
+  const p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-news20': 'true' } }); await p.click('[data-do=night]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]');
   assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined); await p.click('#acts [data-do=me]'); await p.waitForSelector('#acts [data-do=live]'); assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined);
   await p.click('#leave'); await p.click('[data-do=cont]'); await playOn(p); assert.equal(await p.evaluate(() => Backup.parse(Backup.text()).error), undefined);
 });

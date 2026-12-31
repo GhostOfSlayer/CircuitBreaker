@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { launch } from './harness.mjs';
 import { night } from '../tools/shots.mjs';
 let g; before(async () => { g = await launch(); }); after(() => g.close());
-const at = (id, more = {}) => ({ 'panel-learned': 'true', 'panel-news19': 'true', 'panel-night': JSON.stringify(night(id)), ...more });
+const at = (id, more = {}) => ({ 'panel-learned': 'true', 'panel-news19': 'true', 'panel-news20': 'true', 'panel-night': JSON.stringify(night(id)), ...more });
 const sit = async (p) => { await p.click('[data-do=cont]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); };
 
 test('a calm lamp looks around and blinks; one that shows a sign, or a game with less motion, does not', async () => {

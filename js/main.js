@@ -226,7 +226,10 @@ const App = (() => {
     const secret = Net.asked(), mode = new URLSearchParams(location.search).get('mode'); if (secret || mode) history.replaceState(null, '', location.pathname);
     home(); new Image().src = './assets/ui/plaque.webp'; /* the plate behind every dialog and card: the first one must not wait for it */ if (secret) return guest(secret);
     let before = false; try { before = Object.keys(localStorage).some((k) => /^(circuit_breaker_save|panel-(done|book|best|run)$)/.test(k)); } catch { /* private mode */ }
-    if (before && !store.get('news19')) { store.set('news19', true); box(`<h2>${T(TEXT.news)}</h2><p>${T(TEXT.newsP)}</p><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true); } else if (mode === '1v1') pvp(); else if (mode === 'daily' && learned()) daily();
+    // What is new is told once, and only to someone who has played before. A new player has nothing to compare.
+    const go = () => { if (mode === '1v1') pvp(); else if (mode === 'daily' && learned()) daily(); }, played = learned() || Boolean(store.get('notes')), fresh = !store.get('news20'); if (fresh) store.set('news20', true);
+    if (before && !store.get('news19')) { store.set('news19', true); box(`<h2>${T(TEXT.news)}</h2><p>${T(TEXT.newsP)}</p><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true); } else if (fresh && played) box(`<h2>${T(TEXT.new20)}</h2><ul>${[...(matchMedia('(min-width:760px)').matches ? [T(TEXT.new20Pc)] : []), ...T(TEXT.new20P)].map((x) => `<li>${x}</li>`).join('')}</ul><p>${T(TEXT.new20Keep)}</p><button class="main" data-go>${T(TEXT.ok)}</button>`, go, { back: () => { closeBox(); go(); } }, true);
+    else go();
   }
   addEventListener('hashchange', () => { const s = Net.asked(); if (s) { history.replaceState(null, '', location.pathname); goHome(false); guest(s); } });
   return { start, box, closeBox, goHome, where, get run() { return run; }, get screen() { return screen; } };

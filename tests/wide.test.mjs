@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { launch } from './harness.mjs';
 import { night } from '../tools/shots.mjs';
 let g; before(async () => { g = await launch(); }); after(() => g.close());
-const old = (id) => ({ 'panel-learned': 'true', 'panel-news19': 'true', ...(id ? { 'panel-night': JSON.stringify(night(id)) } : {}) });
+const old = (id) => ({ 'panel-learned': 'true', 'panel-news19': 'true', 'panel-news20': 'true', ...(id ? { 'panel-night': JSON.stringify(night(id)) } : {}) });
 
 test('on a wide window the room fills it, the panel is at the side, and nothing hangs outside', async () => {
   for (const [w, h] of [[1024, 500], [1366, 650], [1280, 720], [1920, 1080]]) for (const big of [false, true]) {
