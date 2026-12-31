@@ -1,3 +1,10 @@
+# CHANGELOG — CIRCUIT BREAKER v20.0.1 (Big screens)
+
+- Fixed: on big computer screens the page after ARC goes out was squeezed into a narrow strip, and long dialogs such as "The lamps" did not fit in the window.
+- The rules and the saves are the same. Cache `circuit-breaker-v20-0-1`; assets `?v=20.0.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v20.0.0 (The room)
 
 - **A real layout on computers.** The room and the lamp fill the window, and words and buttons sit on a panel at the side. Phones keep the upright layout.

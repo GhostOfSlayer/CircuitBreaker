@@ -17,6 +17,15 @@ test('on a wide window the room fills it, the panel is at the side, and nothing 
   }
 });
 
+test('on a big window a long dialog fits, and the ending is not squeezed into a strip', async () => {
+  const notes = JSON.stringify(Object.fromEntries(['DIM', 'FLICK', 'AMPER', 'VERA', 'GLINT', 'NIXIE', 'CAGE', 'TWIN', 'ARC'].map((x) => [x, { w: 3, l: 1, t: 2 }])));
+  for (const [w, h] of [[1920, 1080], [2560, 1440]]) {
+    const p = await g.open({ w, h, ls: { ...old('ARC'), 'panel-notes': notes } }); await p.click('#home [data-do=list]'); const r = await p.evaluate(() => { const b = document.querySelector('#box').getBoundingClientRect(); return [b.top, innerHeight - b.bottom]; }); assert.ok(r[0] >= 0 && r[1] >= 0, `${w}: ${r}`); await p.click('#box [data-do=back]');
+    await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForSelector('#acts [data-do=me]'); for (let i = 0; i < 4000 && await p.evaluate(() => App.screen === 'table'); i++) { await p.evaluate(() => { Table.duel.hp = [6, 1]; const b = document.querySelector('#acts button:not(:disabled)'); if (b) b.click(); }); await p.waitForTimeout(3); }
+    assert.ok(await p.evaluate(() => document.querySelector('.end .main').offsetWidth) > 600); assert.deepEqual(p.errors, []); await p.context().close();
+  }
+});
+
 test('a duel is played with the keyboard alone, and each button wears its key', async () => {
   const p = await g.open({ w: 1366, h: 650, ls: old() }); const key = (k) => p.keyboard.press(k);
   assert.equal(await p.getAttribute('#home nav .main', 'data-key'), '⏎'); await key('Enter'); await p.waitForFunction(() => App.screen !== 'home' || document.querySelector('#box').open);
