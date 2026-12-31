@@ -126,3 +126,21 @@ test('each lamp reads ARC in its own way, and most dare not pull after live leve
   assert.equal(D.wary(D.create(), rivalById('DIM')), false, 'only when you are ARC');
   const run = Run.create({ arc: true }); Object.assign(run, { step: 'reward', at: 4, hp: 9, offer: ['GIVE', 'DARK'], beat: ['DIM', 'FLICK', 'AMPER', 'VERA'] }); Run.take(run, 0); assert.deepEqual([run.hp, run.city], [6, 7]);
 });
+
+const nights = (hides, N, answer = 'learn') => { let n = 0; for (let i = 0; i < N; i++) { const run = Run.create(); while (run.step !== 'over') { if (run.step === 'reward') Run.take(run, Math.random() * run.offer.length | 0); else { play(Run.sit(run), Run.rival(run), answer, hides); Run.settle(run); } } n += run.over === 'won'; } return n / N; };
+test('no fixed recipe carries a night: whoever adapts wins at least 15 in 100 more, and between 50 and 70 in all', () => {
+  const good = nights('adapt', 8000), known = nights('recipe', 3000), acts = [[true, false], [true, true], [false, false], [false, true]]; assert.ok(good >= 0.5 && good <= 0.7, `adapts ${good}`); assert.ok(known <= good - 0.15, `the recipe ${known}, adapts ${good}`);
+  for (const a of acts) for (const b of acts) for (const c of acts) { const p = nights([a, b, c], 400); assert.ok(p <= good - 0.15, `${JSON.stringify([a, b, c])} ${p}, adapts ${good}`); }
+});
+test('a lamp catches what you repeat, tells it before you choose, acts on it, and forgets when you change', () => {
+  const vera = rivalById('VERA'), flick = rivalById('FLICK'), seen = (...did) => Object.assign(D.create({ hp: [99, 99], turn: 0 }), { did });
+  assert.equal(D.expects(seen([2, 1]), vera), null, 'once is not a habit for her'); assert.deepEqual(D.expects(seen([2, 1], [2, 1]), vera), { live: true, heard: false }); assert.deepEqual(D.expects(seen([2, 0, 1], [2, 0]), vera), { live: false, heard: true }); assert.equal(D.expects(seen([2, 1], [2, 0]), vera), null); assert.equal(D.expects(seen([0, 1], [0, 1]), vera), null, 'only what you did when trusted as much as now');
+  const d = seen([0, 1]); d.word = [3, 0]; assert.deepEqual(D.expects(d, flick), { live: true, heard: false }, 'for him once is enough to bet on');
+  for (const w of [...RIVALS, ...BOSSES]) for (const live of [0, 1]) for (const m of [0, 2]) { let as = 0; for (let i = 0; i < 1200; i++) { const e = seen([m, live], [m, live], [m, live]); e.word = m ? [0, 3] : [3, 0]; assert.equal(D.expects(e, w).live, Boolean(live)); D.hide(e, true, i % 2 === 0, { felt: m }); as += D.rivalPulls(e, w) === !live; } assert.ok(Math.abs(as / 1200 - w.habit[1]) < 0.05, `${w.id} ${as / 1200}`); }
+  const e = D.create({ hp: [99, 99], turn: 0 }); for (const live of [true, true, false]) { D.hide(e, live, live, { felt: 0 }); D.pull(e, true); e.turn = 0; } D.hide(e, true, true, { felt: 1 }); D.pull(e, true); assert.deepEqual(e.did, [[0, 1], [0, 1], [0, 0]]); assert.equal(D.expects(Object.assign(e, { word: [3, 0] }), rivalById('DIM')), null);
+  assert.equal(D.expects(Object.assign(D.create({ light: { hold: 2 } }), { did: [[0, 1], [0, 1], [0, 1]] }), rivalById('DIM')), null, "not in ARC's night"); assert.equal(D.expects(D.create(), vera), null, 'a duel saved before 20');
+  for (const w of [...RIVALS, ...BOSSES]) { assert.equal(w.caught.length, 2); for (const x of w.caught) assert.ok(x[0] && x[1]); }
+});
+test('the lamps of one night tell each other what you do', () => {
+  const run = Run.create({ seed: 4 }), d = Run.sit(run); d.did = [[0, 1], [0, 1], [0, 1]]; d.phase = 'over'; d.winner = 0; Run.settle(run); Run.take(run, 0); assert.deepEqual(Run.sit(run).did, [[0, 1, 1], [0, 1, 1], [0, 1, 1]]); assert.equal(Run.create({ seed: 4 }).did, undefined, 'a new night starts clean');
+});

@@ -4,6 +4,7 @@
 //  push: always "You pull".
 // How a player hides: mix: current about as often as is fair, and lies half the time.   dead: never.   live: always.
 //  read: like mix, but lies when the lamp believes and tells the truth when it does not.   cheat: always current, and lies the same way.
+//  recipe: one fixed answer to each mood (RECIPE).   adapt: like read, but does the opposite of what a lamp that caught its habit expects.
 // No blind habit may beat mix, reading (learn, eyes) must be what wins, and cheat must not beat read.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url), D = require('../js/duel.js'), R = require('../js/run.js'), { RIVALS, BOSSES } = require('../js/rivals.js'), rnd = Math.random;
@@ -20,6 +21,8 @@ function arcHides(d, w, how) {
   }
   const x = how === 'arcmix' ? all[rnd() * all.length | 0] : all.sort((p, q) => q[0] - p[0])[0]; D.show(d, x[1], x[2], x[3]);
 }
+// For each mood (believes, not sure, does not believe): [live, claim].
+export const RECIPE = [[true, false], [false, false], [true, true]];
 export function play(d, w, answer = 'eyes', hides = 'mix') {
   const know = Object.fromEntries(means(w).map((m) => [m, answer === 'eyes' ? +(m === w.mean) : d.hint && w.sign !== 'pair' && (d.hint === m) === (means(w).length > 2) ? 0 : 1])); let left = d.hint === 'left' ? 1 : d.hint === 'right' ? 0 : 0.5; // TWIN: how likely the left one is the honest one, from what was seen
   const read = () => {
@@ -31,24 +34,26 @@ export function play(d, w, answer = 'eyes', hides = 'mix') {
     if (w.sign === 'pair') { if (r.hider === 1) left = r.lie ? 0 : 1; if (r.live) { const s = r.twitch ? D.TWITCH : 1 - D.TWITCH; left = left * (1 - s) + (1 - left) * s; } } else if (r.hider === 1) for (const m in know) know[m] *= like(l, w, lied, m, r.live) + 1e-6;
   };
   for (let g = 0; d.phase !== 'over' && g < 500; g++) {
+    if (D.begs(d)) { D.mercy(d, d.hp[0] < 3); continue; } // a good player spares it only when in trouble
     if (D.actor(d) === 1) { d.known = undefined; for (let id; (id = D.rivalAid(d, w)); ) { if (id === 'TESTER') d.known = d.lever.live; D.use(d, 1, id); } if (d.phase === 'hide') D.rivalHides(d, w); else end(D.rivalPulls(d, w)); delete d.known; continue; }
     if (answer !== 'coin') for (const id of ['CELL', d.rail > 2 ? 'FUSE' : '', d.hp[0] <= d.rail ? 'GROUND' : '']) D.use(d, 0, id);
     if (d.phase === 'hide' && d.light) { arcHides(d, w, hides); continue; }
-    if (d.phase === 'hide') { const live = hides === 'live' || hides === 'cheat' || hides !== 'dead' && rnd() < fair(d.rail), m = D.mood(d, w), reads = hides === 'read' || hides === 'cheat'; D.hide(d, live, (reads && m !== 1 ? m === 2 : rnd() < 0.5) ? live : !live); continue; }
+    if (d.phase === 'hide') { const felt = D.mood(d, w), e = hides === 'adapt' && D.expects(d, w), fixed = Array.isArray(hides) ? hides : hides === 'recipe' && RECIPE; if (fixed) { D.hide(d, ...fixed[felt], { felt }); continue; } if (e) { D.hide(d, !e.live, rnd() < 0.5, { felt }); continue; }
+      const live = hides === 'live' || hides === 'cheat' || hides !== 'dead' && rnd() < fair(d.rail), reads = ['read', 'adapt', 'cheat'].includes(hides); D.hide(d, live, (reads && felt !== 1 ? felt === 2 : rnd() < 0.5) ? live : !live, { felt }); continue; }
     let live = answer === 'push' ? 1 : answer === 'word' ? (d.lever.claim ? 0.7 : 0.4) : read(); if (answer !== 'coin' && live > 0.1 && live < 0.9 && D.use(d, 0, 'TESTER')) live = d.lever.live ? 1 : 0;
     if (live > 0.8 && answer !== 'push') D.use(d, 0, 'SURGE');
     end((answer === 'coin' ? rnd() < 0.5 : (1 - live) * 1.6 > live * d.rail) || !D.canPush(d, 0));
   }
   return d.winner === 0;
 }
-export const PLAYERS = [['push', 'dead'], ['coin', 'mix'], ['word', 'mix'], ['learn', 'dead'], ['learn', 'live'], ['learn', 'mix'], ['learn', 'read'], ['learn', 'cheat'], ['word', 'read'], ['eyes', 'mix'], ['eyes', 'read']];
+export const PLAYERS = [['push', 'dead'], ['coin', 'mix'], ['word', 'mix'], ['learn', 'dead'], ['learn', 'live'], ['learn', 'mix'], ['learn', 'read'], ['learn', 'cheat'], ['learn', 'recipe'], ['learn', 'adapt'], ['word', 'read'], ['eyes', 'mix'], ['eyes', 'read'], ['eyes', 'adapt']];
 if (process.argv[1].endsWith('balance.mjs')) {
-  const N = +process.argv[2] || 3000, pct = (x) => (100 * x).toFixed(0).padStart(3) + '%', head = PLAYERS.map((k) => k.join('/').padStart(11)).join(''); let rounds = 0;
+  const N = +process.argv[2] || 3000, pct = (x) => (100 * x).toFixed(0).padStart(3) + '%', head = PLAYERS.map((k) => k.join('/').padStart(13)).join(''); let rounds = 0;
   console.log('one table'.padEnd(10) + head);
-  for (const w of [...RIVALS, ...BOSSES]) console.log(w.id.padEnd(10) + PLAYERS.map((k) => { let n = 0; for (let i = 0; i < N; i++) { const d = D.create({ floor: w.floor, rule: w.rule }), m = means(w); n += play(d, w.sign === 'pair' ? w : { ...w, mean: m[i % m.length] }, ...k); rounds += d.rounds; } return pct(n / N).padStart(11); }).join(''));
+  for (const w of [...RIVALS, ...BOSSES]) console.log(w.id.padEnd(10) + PLAYERS.map((k) => { let n = 0; for (let i = 0; i < N; i++) { const d = D.create({ floor: w.floor, rule: w.rule }), m = means(w); n += play(d, w.sign === 'pair' ? w : { ...w, mean: m[i % m.length] }, ...k); rounds += d.rounds; } return pct(n / N).padStart(13); }).join(''));
   console.log('rounds per duel', (rounds / N / 9 / PLAYERS.length).toFixed(1));
-  for (const [name, o] of [['night', {}], ['hard', { hard: 1 }], ['daily', { day: 'x' }]]) { console.log(`\n${name}: chance to win each table, for those who get there, and the whole thing`); for (const k of PLAYERS) {
-    const got = Array(8).fill(0); for (let i = 0; i < N; i++) { const run = R.create(o.day ? { day: 'x' + i } : o); while (run.step !== 'over') { if (run.step === 'reward') { R.take(run, rnd() * run.offer.length | 0); continue; } play(R.sit(run), R.rival(run), ...k); R.settle(run); } got[run.at]++; }
+  for (const [name, o] of [['night', {}], ['bets', { bet: 1 }], ['hard', { hard: 1 }], ['daily', { day: 'x' }]]) { console.log(`\n${name}: chance to win each table, for those who get there, and the whole thing`); for (const k of PLAYERS) {
+    const got = Array(8).fill(0); for (let i = 0; i < N; i++) { const run = R.create(o.day ? { day: 'x' + i } : o); while (run.step !== 'over') { if (run.step === 'reward') { R.take(run, rnd() * run.offer.length | 0); continue; } play(R.sit(run, Boolean(o.bet)), R.rival(run), ...k); R.settle(run); } got[run.at]++; }
     let c = N; const n = o.day ? 3 : 7, out = []; for (let i = 0; i < n; i++) { const left = c - got[i]; out.push(pct(c ? left / c : 0)); c = left; } console.log(k.join('/').padEnd(11), out.join(' '), ' all', pct(c / N));
   } }
 }

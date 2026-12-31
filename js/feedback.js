@@ -5,7 +5,7 @@
 
 // ---- ONE PLACE TO CONFIGURE: where comments go (a free Google Form) --------------------
 // Create a Google Form with two "Paragraph" questions, then fill these three values in.
-// While `action` is empty the button still works: it shares or copies the report instead.
+// While `action` is empty nothing is sent and the player is told so.
 //   action  the form's  https://docs.google.com/forms/d/e/<FORM_ID>/formResponse  address
 //   comment the entry id of the question that receives the player's comment, e.g. 'entry.123456789'
 //   details the entry id of the question that receives the version/device/error text

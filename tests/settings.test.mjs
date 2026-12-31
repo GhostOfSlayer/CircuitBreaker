@@ -14,7 +14,7 @@ test('what you choose in Settings is kept', async () => {
   const p = await g.open({ ls }); await open(p);
   for (const v of ['lang:en', 'sound:false', 'vib:false', 'calm:true', 'text:xl']) await p.click(`#box [data-v="${v}"]`);
   await p.fill('[data-pref=vol]', '0.4'); await p.fill('[data-pref=hum]', '0'); await p.reload(); await open(p);
-  assert.deepEqual(await p.evaluate(() => [Lang.code, Sound.on, Prefs.vib, Prefs.calm(), Prefs.text, Prefs.vol, Prefs.hum, document.documentElement.className, getComputedStyle(document.body).fontSize]), ['en', false, false, true, 'xl', 0.4, 0, 'calm', '20.8px']);
+  assert.deepEqual(await p.evaluate(() => [Lang.code, Sound.on, Prefs.vib, Prefs.calm(), Prefs.text, Prefs.vol, Prefs.hum, document.documentElement.classList.contains('calm'), getComputedStyle(document.body).fontSize]), ['en', false, false, true, 'xl', 0.4, 0, true, '20.8px']);
   assert.deepEqual(p.errors, []);
 });
 test('progress is saved, deleted, brought back and imported; a bad file changes nothing', async () => {

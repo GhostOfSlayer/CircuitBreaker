@@ -38,6 +38,7 @@ const App = (() => {
     const b = e.target.closest('button'); if (!b || b.disabled || !handlers) return; const h = handlers, k = b.dataset; Sound.start(); Sound.tick();
     if ('go' in k) { closeBox(); h.go(); } else if (k.do === 'close') closeBox(); else if (h[k.do]) h[k.do](k.v, b);
   };
+  const keysP = () => document.documentElement.classList.contains('keys') ? `<p>${T(TEXT.keysP)}</p>` : '';
   const homeBtn = () => `<button class="plain" data-do="home">${T(TEXT.home)}</button>`;
 
   function home() {
@@ -45,19 +46,19 @@ const App = (() => {
     $('home').innerHTML = `<div class="hero${top.won ? ' stars' : ''}" aria-hidden="true">${top.won ? starry(45, 70, 0) : ''}<img class="l" src="${Table.art('VERA', top.won ? 'off' : 'calm')}" alt=""><img class="r" src="${Table.art('AMPER', top.won ? 'off' : 'calm')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
       <nav>${!learned() && !r ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.score(r))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
       <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, [log.score === null ? streak() > 1 ? '' : T(TEXT.dailySub) : T(TEXT.dailyDone, log.score), streak() > 1 ? T(TEXT.streak, streak()) : ''].filter(Boolean).join(' · '))}${btn('list', TEXT.list, T(TEXT.listSub))}</div>${learned() || bank().coins ? `<div class="${keyed() ? 'pair' : 'one'}">${btn('shop', TEXT.shop, T(TEXT.shopSub, num(bank().coins), top.pot && !keyed() ? num(top.pot) : ''))}${keyed() ? btn('arc', TEXT.arc, T(TEXT.arcSub, saved('siege') ? saved('siege').at + 1 : 0, held().at)) : ''}</div>` : ''}</nav>
-      <div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
+      <div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Keys.can() ? [['full', TEXT.full]] : []), ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
   }
   $('home').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; Sound.start(); Sound.tick();
-    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, arc: siege, daily, pvp, online: () => host(), list, shop: () => shop(), feedback, install, settings: () => Settings.open(),
-      how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul><button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
+    ({ night: () => saved('night') ? box(`<h2>${T(TEXT.eraseT)}</h2><p>${T(TEXT.eraseP)}</p><button class="main" data-go>${T(TEXT.erase)}</button><button class="plain" data-do="close">${T(TEXT.back)}</button>`, newNight, {}, true) : newNight(), cont: () => { playing = 'night'; run = saved('night'); step(); }, arc: siege, daily, pvp, online: () => host(), list, shop: () => shop(), feedback, install, full: () => Keys.full(), settings: () => Settings.open(),
+      how: () => box(`<h2>${T(TEXT.how)}</h2><ul>${T(TEXT.howP)}</ul>${keysP()}<button class="main" data-do="close">${T(TEXT.ok)}</button>`, null, {}, true), lang: () => { Lang.set(Lang.code === 'el' ? 'en' : 'el'); home(); } })[b.dataset.do]();
   };
   $('leave').onclick = leave;
   // Pause: the table waits while a dialog is open. Settings here leave out what would reload the page or change language mid-sentence.
   function menu() {
-    box(`<h2>${T(TEXT.paused)}</h2><button class="main" data-do="close">${T(TEXT.resume)}</button><nav><button data-do="how">${T(TEXT.how)}</button><button data-do="settings">${T(TEXT.set)}</button></nav>${homeBtn()}`, null, {
-      how: () => box(`<h2>${T(TEXT.how)}</h2>${run && run.arc ? `<p>${T(TEXT.arcP)[1]}</p><p>${T(TEXT.wary)}</p><p>${Run.rival(run).name}: ${T(TEXT.reads[run.id])}</p>` : ''}<ul>${T(TEXT.howP)}</ul><button class="main" data-do="back">${T(TEXT.back)}</button>`, null, { back: menu }, true),
-      settings: () => Settings.open('', menu), home: leave }, true);
+    box(`<h2>${T(TEXT.paused)}</h2><button class="main" data-do="close">${T(TEXT.resume)}</button><nav><button data-do="how">${T(TEXT.how)}</button><button data-do="settings">${T(TEXT.set)}</button>${Keys.can() ? `<button data-do="full">${T(TEXT.full)}</button>` : ''}</nav>${homeBtn()}`, null, {
+      how: () => box(`<h2>${T(TEXT.how)}</h2>${run && run.arc ? `<p>${T(TEXT.arcP)[1]}</p><p>${T(TEXT.wary)}</p><p>${Run.rival(run).name}: ${T(TEXT.reads[run.id])}</p>` : ''}<ul>${T(TEXT.howP)}</ul>${keysP()}<button class="main" data-do="back">${T(TEXT.back)}</button>`, null, { back: menu }, true),
+      settings: () => Settings.open('', menu), full: () => Keys.full(), home: leave }, true);
   }
   $('menu').onclick = () => { Sound.start(); Sound.tick(); menu(); };
 
@@ -85,14 +86,16 @@ const App = (() => {
       if (run.over === 'lost' && !run.day && !run.arc) Analytics.send(`night_end_${run.at + 1}`); if (w.boss && run.over !== 'lost') Analytics.once('boss_' + w.id.toLowerCase()); step();
     } });
   }
-  const trail = () => `<ol class="trail">${Run.plan(run).map((p, i) => { const boss = p.pool.every((id) => rivalById(id).boss), id = run.beat[i]; return `<li class="${i === run.at ? 'now' : ''}${boss ? ' boss' : ''}">${id ? `<img src="${Table.art(id, 'off')}" alt="${id}">` : i + 1}</li>`; }).join('')}</ol>`;
+  const lit = (id) => Boolean(run.spared && run.spared.includes(id)); // you let this one stay lit
+  const trail = () => `<ol class="trail">${Run.plan(run).map((p, i) => { const boss = p.pool.every((id) => rivalById(id).boss), id = run.beat[i]; return `<li class="${i === run.at ? 'now' : ''}${boss ? ' boss' : ''}">${id ? `<img src="${Table.art(id, lit(id) ? 'calm' : 'off')}" alt="${id}">` : i + 1}</li>`; }).join('')}</ol>`;
   const kept = () => run.perks.length ? `<h3>${T(TEXT.kept)}</h3><ul class="notes">${run.perks.map((p) => `<li><b>${T(TEXT.perks[p][0])}</b> ${T(TEXT.perks[p][1])}</li>`).join('')}</ul>` : '';
   // The city: seven districts, lit or dark. Above a dark one there is a star.
   const cityRow = () => `<p class="city" role="img" aria-label="${T(TEXT.districts, run.city)}">${Array.from({ length: 7 }, (_, i) => `<i class="${i < run.city ? 'on' : ''}"></i>`).join('')}</p><p class="stat">${T(TEXT.arcLives, run.hp)} · ${T(TEXT.hold, run.hold, run.hold)}<br>${T(TEXT.districts, run.city)}</p>`;
   const arcCard = (p) => TEXT.arcCards[p] ? TEXT.arcCards[p].map((x) => T(x)) : [T(TEXT.aids[p][0]), T(TEXT.arcAid, T(TEXT.aids[p][1]))];
+  const lately = () => `<div class="face gone" aria-hidden="true"><img src="${Table.art(run.beat.at(-1), lit(run.beat.at(-1)) ? 'calm' : 'off')}" alt=""></div>`; // the lamp you have just put out: only on wide screens
   function arcPath(bar) {
     const w = Run.rival(run), done = run.step === 'reward';
-    $('path').innerHTML = done ? `${bar}<h2>${T(TEXT.beatT, names(rivalById(run.beat.at(-1))))}</h2>${trail()}${cityRow()}<h3>${T(run.offer.includes('DARK') ? TEXT.arcLow : TEXT.arcTake)}</h3><div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${arcCard(p)[0]}</b><small>${arcCard(p)[1]}</small></button>`).join('')}</div>`
+    $('path').innerHTML = done ? `${bar}${lately()}<h2>${T(TEXT.beatT, names(rivalById(run.beat.at(-1))))}</h2>${trail()}${cityRow()}<h3>${T(run.offer.includes('DARK') ? TEXT.arcLow : TEXT.arcTake)}</h3><div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${arcCard(p)[0]}</b><small>${arcCard(p)[1]}</small></button>`).join('')}</div>`
       : `${bar}<h2>${T(TEXT.tableT, run.at + 1, 7)}</h2>${trail()}${run.at ? cityRow() : T(TEXT.arcP).map((x) => `<p class="law">${x}</p>`).join('')}<div class="face siege${run.at ? '' : ' first'}${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div><p class="law">${T(TEXT.reads[w.id])}</p>${run.at ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>`;
   }
   function arcOver() {
@@ -108,16 +111,16 @@ const App = (() => {
     if (run.arc) return arcPath(bar);
     if (run.step === 'reward') {
       const w = names(rivalById(run.beat.at(-1)));
-      $('path').innerHTML = `${bar}<h2>${T(TEXT.beatT, w)}</h2>${trail()}${run.day ? '' : `${run.at === 1 && (Table.notes.DIM?.t || 1) === 1 ? `<p>${T(TEXT.city)}</p>` : ''}<p class="tale">${quote(T(lastTale(run.beat.at(-1))))}</p>${run.beat.at(-1) === 'CAGE' && (Table.notes.CAGE?.t || 1) === 1 ? `<p>${T(TEXT.arcKey)}</p>` : ''}`}${run.day ? `<p>${T(TEXT.pick)}</p>` : `<div class="pot"><small>${T(TEXT.potNow)}</small><b>${now}</b></div>`}
-        ${run.day ? '' : `<h3>${T(TEXT.stay)}</h3>`}<div class="cards">${run.offer.filter(Boolean).map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.pot(run.at + 1) * (run.hard ? 2 : 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
+      $('path').innerHTML = `${bar}${lately()}<h2>${lit(run.beat.at(-1)) ? T(TEXT.sparedT, rivalById(run.beat.at(-1))) : T(TEXT.beatT, w)}</h2>${trail()}${run.day ? '' : `${run.at === 1 && (Table.notes.DIM?.t || 1) === 1 ? `<p>${T(TEXT.city)}</p>` : ''}<p class="tale">${quote(T(lastTale(run.beat.at(-1))))}</p>${run.beat.at(-1) === 'CAGE' && (Table.notes.CAGE?.t || 1) === 1 ? `<p>${T(TEXT.arcKey)}</p>` : ''}`}${run.day ? `<p>${T(TEXT.pick)}</p>` : `<div class="pot"><small>${T(TEXT.potNow)}</small><b>${now}</b></div>`}
+        ${run.day ? '' : `<h3>${T(run.offer.length === 1 && lit(run.beat.at(-1)) ? TEXT.stayOne : TEXT.stay)}</h3>`}<div class="cards">${run.offer.filter(Boolean).map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${T(TEXT.perks[p][0])}</b><small>${T(TEXT.perks[p][1])}</small></button>`).join('')}</div>${run.day ? '' : `<p class="risk">${T(TEXT.staySub, num(Run.worth(run, run.at + 1)))}</p><button class="main" data-do="leave">${T(TEXT.leave, now)}<small>${T(TEXT.leaveSub)}</small></button>`}${kept()}`;
       return;
     }
-    const w = Run.rival(run);
-    $('path').innerHTML = `${bar}<h2>${T(TEXT.tableT, run.at + 1, n)}</h2>${trail()}<div class="face${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : run.signs && !run.at ? `<p class="law">${T(TEXT.newSigns)}</p>` : ''}${Table.watch(w) ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>${kept()}`;
+    const w = Run.rival(run), ev = Run.event(run), rare = TEXT.events[ev];
+    $('path').innerHTML = `${bar}<h2>${T(TEXT.tableT, run.at + 1, n)}</h2>${trail()}<div class="face${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : run.signs && !run.at ? `<p class="law">${T(TEXT.newSigns)}</p>` : ''}${Table.watch(w) ? `<p class="law">${Table.watch(w)}</p>` : ''}${rare ? `<p class="rare"><b>${T(rare)[0]}</b> ${T(rare)[1]}</p>` : ''}${ev === 'DOUBLE' ? `<button data-do="bet">${T(TEXT.betYes)}</button>` : ''}<button class="main" data-do="sit">${T(ev === 'DOUBLE' ? TEXT.betNo : TEXT.sit)}</button>${kept()}`;
   }
   $('path').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; const k = b.dataset; Sound.start(); Sound.tick();
-    if (k.do === 'home') return goHome(); if (k.do === 'ended') return ended(); if (k.do === 'sit') Run.sit(run); if (k.do === 'take') { Run.take(run, +k.v); Sound.use(); } if (k.do === 'leave') { Run.leave(run); Sound.end(true); Analytics.send('night_leave'); } keep(run); step();
+    if (k.do === 'home') return goHome(); if (k.do === 'ended') return ended(); if (k.do === 'sit' || k.do === 'bet') Run.sit(run, k.do === 'bet'); if (k.do === 'take') { Run.take(run, +k.v); Sound.use(); } if (k.do === 'leave') { Run.leave(run); Sound.end(true); Analytics.send('night_leave'); } keep(run); step();
   };
   // The last lamp is out: the city goes dark, and the stars come out. Everything won is already saved.
   let ended = () => {};
@@ -130,13 +133,15 @@ const App = (() => {
     const r = run, score = Run.score(r), b = best(); let title, extra = [];
     if (r.day) { title = T(TEXT.dailyT); if (r.practice) extra.push(T(TEXT.practice)); else { store.set('dday', { day: r.day, score, begun: true }); const s = store.get('streak'), n = s && s.day === before(r.day) ? s.n + 1 : 1; store.set('streak', { day: r.day, n }); if (n > 1) extra.push(T(TEXT.streak, n)); } }
     else {
-      title = r.over === 'won' ? T(TEXT.won) : r.over === 'left' ? T(TEXT.left, num(score)) : T(TEXT.out, r.at + 1); if (r.over !== 'won') extra.push(T(TEXT.stillOn[r.over === 'left' || r.at < 2 ? 0 : r.at < 5 ? 1 : 2])); if (r.over === 'lost' && r.at) extra.push(T(TEXT.lostPot, num(Run.pot(r.at) * (r.hard ? 2 : 1))));
+      title = r.over === 'won' ? T(TEXT.won) : r.over === 'left' ? T(TEXT.left, num(score)) : T(TEXT.out, r.at + 1); if (r.over !== 'won') extra.push(T(TEXT.stillOn[r.over === 'left' || r.at < 2 ? 0 : r.at < 5 ? 1 : 2])); if (r.over === 'lost' && r.at) extra.push(T(TEXT.lostPot, num(Run.worth(r))));
       if (score > b.pot) extra.push(T(TEXT.newBest)); if (r.over === 'won') { Analytics.send('night_won'); if (!b.won) extra.push(T(TEXT.hardOn)); } store.set('top', { pot: Math.max(b.pot, score), won: b.won || r.over === 'won' });
     }
     if (r.over === 'lost') { const w = Run.rival(r); if (w.sign !== 'pair') extra.unshift(`${w.name}: ${T(TEXT.meant, w.sign, w.mean)}`); } // you lost, but you learn what you were looking at
     const gain = r.practice ? 0 : score, money = bank(); if (gain) { money.coins += gain; store.set('bank', money); extra.push(T(TEXT.banked, num(money.coins))); }
     store.set(slot(r), null); const marks = Run.plan(r).map((_, i) => i < r.at ? '💡' : '✖').join(''), text = r.day ? T(TEXT.shareDaily, r.day, score, marks) : T(TEXT.shareNight, num(score), r.over === 'won');
-    const result = () => box(`<h2>${title}</h2>${r.day ? `<p class="score">${T(TEXT.points, score)}</p>` : r.over !== 'won' ? '' : `<p class="score">${num(score)}</p>`}${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${gain ? `<nav><button data-do="shop">${T(TEXT.shop)}</button></nav>` : ''}${r.practice || r.over === 'lost' && !r.day ? '' : `<button class="plain" data-do="share">${T(TEXT.share)}</button>`}${homeBtn()}`, () => r.day ? daily() : newNight(), { home: () => goHome(), shop: () => shop(), share: (_, el) => share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
+    // The Daily ends with a picture to send: who went out and who stayed lit, never why.
+    const met = [...r.beat, ...(r.over === 'lost' ? [r.id] : [])], card = r.day && !r.practice ? Card.draw({ day: r.day, score, streak: streak(), lamps: Run.plan(r).map((_, i) => met[i] ? { id: met[i], off: i < r.at } : null) }).then(async (c) => { const f = await Card.file(c, r.day), i = $('card'); if (i) { i.src = c.toDataURL('image/jpeg', 0.8); i.hidden = false; } return f; }).catch(() => null) : null;
+    const result = () => box(`<h2>${title}</h2>${card ? `<img id="card" alt="${T(TEXT.points, score)}" hidden>` : ''}${r.day ? `<p class="score${card ? ' small' : ''}">${T(TEXT.points, score)}</p>` : r.over !== 'won' ? '' : `<p class="score">${num(score)}</p>`}${extra.map((x) => `<p>${x}</p>`).join('')}<button class="main" data-go>${T(TEXT.again)}</button>${gain ? `<nav><button data-do="shop">${T(TEXT.shop)}</button></nav>` : ''}${r.practice || r.over === 'lost' && !r.day ? '' : `${card ? `<nav><button data-do="picture">${T(TEXT.cardSend)}</button></nav>` : ''}<button class="plain" data-do="share">${T(TEXT.share)}</button>`}${homeBtn()}`, () => r.day ? daily() : newNight(), { home: () => goHome(), shop: () => shop(), picture: async (_, el) => { const f = await card; if (!f) return share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el); if (await Card.send(f, `${text}\nhttps://ghostofslayer.github.io/CircuitBreaker/`) === 'saved') el.textContent = T(TEXT.cardSaved); }, share: (_, el) => share(text, 'https://ghostofslayer.github.io/CircuitBreaker/', el) });
     if (r.over === 'won' && !r.day) ending(result); else result();
   }
   async function share(text, url, el) {
@@ -181,13 +186,15 @@ const App = (() => {
     const room = await Net.open(secret, { lamp: store.get('mylamp', 'FLICK'), v: APP_VERSION }, () => {
       const el = $('onState'); if (el && !room.them) el.textContent = T(room.up > 0 ? TEXT.onWait : TEXT.onLink);
       if (room.left) return gone(room);
-      if (room.playing) Table.message(T(room.quiet() ? TEXT.mQuiet : TEXT.mFriend));
+      if (room.playing) { Table.message(T(room.quiet() ? TEXT.mQuiet : TEXT.mFriend)); Table.line(room.cut() ? T(TEXT.lineMine) : room.quiet() ? T(TEXT.lineTheirs) : ''); } else ready(room);
       if (room.them && !room.started) {
         room.started = true; if (room.them.v === APP_VERSION) begin(room, me); // two versions may have different rules
         else box(`<h2>${T(TEXT.onlineSub)}</h2><p>${T(TEXT.onOld)}</p><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
       }
     });
   }
+  // After a duel: is the friend already waiting for the next one, and is the line up?
+  function ready(room) { const el = $('onState'), more = document.querySelector('#box[open] [data-do=more]'); if (!room.began || !el || !more || room.left) return; const wants = room.got.slice(room.read).some((x) => x.t === 'G'); el.textContent = T(room.cut() ? TEXT.lineMine : room.quiet() ? TEXT.lineTheirs : more.disabled ? TEXT.rematchWait : wants ? TEXT.wantsMore : ['', '']); more.classList.toggle('guide', wants && !more.disabled); }
   // A duel that is already decided keeps its result; only the rematch goes.
   function gone(room) {
     if (!room.began || room.told || Net.room !== room || room.playing && Table.duel.phase === 'over') return;
@@ -195,14 +202,14 @@ const App = (() => {
     if (more) { more.disabled = true; $('onState').textContent = T(TEXT.onLeft); return; }
     room.told = true; room.playing = false; Table.close(); box(`<h2>${T(TEXT.onLeft)}</h2><button class="main" data-go>${T(TEXT.home)}</button>`, () => goHome());
   }
-  // The host's first word is the seed. Both phones then run the same duel; whoever lost last time hides first.
+  // The host's first word is the seed. Both phones then run the same duel; they take turns at hiding first.
   async function begin(room, me, round = 0) {
     room.began = true;
     if (me === 0 && !round) room.send({ t: 'S', seed: Math.random() * 2 ** 32 >>> 0 }); if (!round) room.seed = me ? (await room.next()).seed : room.log[0].seed;
-    if (Net.room !== room) return; closeBox(); run = null; show('table'); room.playing = true;
-    Table.open({ duel: Duel.create({ turn: round % 2, seed: room.seed + round * 7919 >>> 0 }), who: rivalById(room.them.lamp) || RIVALS[1], net: room, me, done: ({ won }) => {
-      room.playing = false; box(`<h2>${T(won ? TEXT.onWon : TEXT.onLost)}</h2><button class="main" data-do="more">${T(TEXT.rematch)}</button><p id="onState" role="status"></p>${homeBtn()}`, null, { home: () => goHome(), more: async (_, el) => { el.disabled = true; $('onState').textContent = T(TEXT.rematchWait); room.send({ t: 'G' }); await room.next(); if (Net.room === room) begin(room, me, round + 1); } });
-      if (room.left) gone(room);
+    if (Net.room !== room) return; closeBox(); run = null; show('table'); room.playing = true; if (!round || Math.max(...room.score) > 1) room.score = [0, 0]; room.onCheer = (k) => Table.bubble(k);
+    Table.open({ duel: Duel.create({ turn: round % 2, seed: room.seed + round * 7919 >>> 0 }), who: rivalById(room.them.lamp) || RIVALS[1], net: room, me, score: [room.score[me], room.score[1 - me]], done: ({ won, winner }) => {
+      room.playing = false; room.score[winner]++; const set = Math.max(...room.score) > 1; box(`<h2>${T(set ? won ? TEXT.setWon : TEXT.setLost : won ? TEXT.onWon : TEXT.onLost)}</h2><p class="score small">${T(TEXT.scoreOf, room.score[me], room.score[1 - me])}</p><button class="main" data-do="more">${T(set ? TEXT.rematch : TEXT.nextDuel)}</button><p id="onState" role="status"></p><div class="cheers">${TEXT.cheers.map((x, i) => `<button data-do="cheer" data-v="${i}">${T(x)}</button>`).join('')}</div><p id="said" role="status"></p>${homeBtn()}`, null, { cheer: (k) => Table.cheer(+k), home: () => goHome(), more: async (_, el) => { el.disabled = true; $('onState').textContent = T(TEXT.rematchWait); room.send({ t: 'G' }); await room.next(); if (Net.room === room) begin(room, me, round + 1); } });
+      if (room.left) gone(room); else ready(room);
     } });
   }
 
@@ -224,4 +231,4 @@ const App = (() => {
   addEventListener('hashchange', () => { const s = Net.asked(); if (s) { history.replaceState(null, '', location.pathname); goHome(false); guest(s); } });
   return { start, box, closeBox, goHome, where, get run() { return run; }, get screen() { return screen; } };
 })();
-App.start();
+App.start(); Keys.start();
