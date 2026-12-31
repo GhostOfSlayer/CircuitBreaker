@@ -3,7 +3,7 @@
 The owner, Dimitrios, writes in Greek. Answer in simple Greek, briefly. What the game is and what each file holds: `README.md`.
 
 ## Before you start
-- Read `docs/PLANO_20.md`: it says where the work on version 20 stands. Work on branch `v20`; tick a box only when it is done and tested.
+- Version 20 is live; its plan is finished (`docs/PLANO_20.md`). If a newer `docs/PLANO_*.md` is running, go on from its own branch.
 - **Never merge to `main` without his OK for that merge: `main` is the live site.** Do not touch the GitHub Pages settings.
 
 ## What stays as it is
