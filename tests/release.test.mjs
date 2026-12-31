@@ -32,7 +32,7 @@ test('someone with the old game installed gets the new one, keeps the old save, 
 test('usage counts carry only a name, and feedback carries no personal data', async () => {
   const g = await launch();
   try {
-    const p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-notes': '{"DIM":{"w":7}}' } });
+    const p = await g.open({ ls: { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-news20': 'true', 'panel-notes': '{"DIM":{"w":7}}' } });
     const r = await p.evaluate(() => ({ url: Analytics.url('night_start'), local: Analytics.send('x'), ok: Analytics.allowed({ protocol: 'https:', hostname: 'ghostofslayer.github.io', online: true }), dnt: Analytics.allowed({ protocol: 'https:', hostname: 'a.io', dnt: '1' }), form: Feedback.formReady(), details: Feedback.details() }));
     assert.equal(r.url, 'https://circuitbreaker-game.goatcounter.com/count?p=event-night_start&t=night_start&e=true'); assert.deepEqual([r.local, r.ok, r.dnt, r.form], [false, true, false, true]); assert.doesNotMatch(r.details, /Mozilla|"w"|@/);
     await p.evaluate(() => { Feedback.post = async (c, d) => { window.sentText = [c, d]; }; }); await p.click('[data-do=feedback]'); await p.click('#box .main'); assert.match(await p.innerText('#fbStatus'), /σύντομο/);

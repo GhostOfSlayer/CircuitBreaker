@@ -6,7 +6,7 @@ import { launch, playOn, relay } from './harness.mjs';
 import { night } from '../tools/shots.mjs';
 const require = createRequire(import.meta.url), Duel = require('../js/duel.js'), Run = require('../js/run.js');
 let g; before(async () => { g = await launch(); }); after(() => g.close());
-const old = { 'panel-learned': 'true', 'panel-news19': 'true' }, at = (id, ev) => ({ ...old, 'panel-night': JSON.stringify({ ...night(id), ...(ev ? { ev } : {}) }) });
+const old = { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-news20': 'true' }, at = (id, ev) => ({ ...old, 'panel-night': JSON.stringify({ ...night(id), ...(ev ? { ev } : {}) }) });
 const ok = (p) => p.evaluate(() => Backup.valid('night', JSON.parse(localStorage['panel-night'])));
 
 test('most nights hold one rare event, never the first night, the Daily or ARC\'s', () => {
@@ -45,4 +45,11 @@ test('friends: a score to two, a rematch in one tap, quick words, and a line tha
     }
     assert.match(title, wins[0] > 1 ? /Κέρδισες τα τρία/ : /κέρδισε τα τρία/); assert.match(await a.innerText('#tag'), /0 - 0/); assert.deepEqual([...a.errors, ...b.errors], []);
   } finally { r.close(); }
+});
+test('what is new is told once to someone who played before, never to a new player, and the shortcut still opens the Daily after it', async () => {
+  const seen = (p) => p.evaluate(() => $('box').open && $('box').innerText), v19 = { 'panel-learned': 'true', 'panel-news19': 'true', 'panel-notes': '{"DIM":{"w":2,"l":1}}' };
+  let p = await g.open({ ls: v19 }); assert.match(await seen(p), /Τι νέο έχει/); assert.ok(!/πληκτρολόγιο/.test(await seen(p)), 'a phone is not told about keys'); await p.click('#box .main'); assert.equal(await seen(p), false); assert.ok(await p.isVisible('#home [data-do=night]')); await p.reload(); assert.equal(await seen(p), false); assert.equal(await p.evaluate(() => localStorage['panel-notes']), v19['panel-notes']); assert.deepEqual(p.errors, []); await p.context().close();
+  p = await g.open({ w: 1366, h: 650, locale: 'en-US', ls: v19 }); assert.match(await seen(p), /What is new[^]*keyboard/); await p.keyboard.press('Escape'); assert.equal(await seen(p), false); await p.context().close();
+  p = await g.open(); assert.equal(await seen(p), false); await p.evaluate(() => localStorage.setItem('panel-learned', 'true')); await p.reload(); assert.equal(await seen(p), false, 'someone who started after it'); await p.context().close();
+  p = await g.open({ ls: v19, q: '?mode=daily' }); assert.match(await seen(p), /Τι νέο έχει/); await p.click('#box .main'); await p.waitForFunction(() => App.screen === 'path'); assert.deepEqual(p.errors, []); await p.context().close();
 });
