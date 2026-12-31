@@ -15,7 +15,10 @@ const Life = (() => {
     try { await Promise.all([a.decode(), b.decode()]); } catch { return; /* no eyes, no life: the portrait is enough */ } if (id !== x) return;
     const c = document.createElement('canvas'), w = c.width = a.naturalWidth, h = c.height = a.naturalHeight, g = c.getContext('2d'), n = b.naturalHeight / 2, l = Math.round(e[0] * w / 1000), t = Math.round(e[1] * h / 1000);
     g.drawImage(a, 0, 0); g.clearRect(l, t, b.naturalWidth, n); g.drawImage(b, 0, 0, b.naturalWidth, n, l, t, b.naturalWidth, n);
-    const parts = x === 'TWIN' ? 2 : 1; box().replaceChildren(c, ...Array.from({ length: parts }, (_, i) => { const k = document.createElement('i'); k.style.cssText = `left:${(l + i * b.naturalWidth / parts) / w * 100}%;top:${t / h * 100}%;width:${b.naturalWidth / parts / w * 100}%;height:${n / h * 100}%;background:url("${b.src}") ${i * 100}% 100%/${parts * 100}% 200%`; return k; }));
+    // Shown as a picture, not as the canvas itself: WebKit (Safari's engine) may leave such a canvas blank, and only the eyes were left.
+    const u = await new Promise((r) => c.toBlob((f) => r(f && URL.createObjectURL(f)))), face = new Image(); if (!u) return; face.alt = ''; face.src = u;
+    try { await face.decode(); } catch { return; } finally { URL.revokeObjectURL(u); } if (id !== x) return;
+    const parts = x === 'TWIN' ? 2 : 1; box().replaceChildren(face, ...Array.from({ length: parts }, (_, i) => { const k = document.createElement('i'); k.style.cssText = `left:${(l + i * b.naturalWidth / parts) / w * 100}%;top:${t / h * 100}%;width:${b.naturalWidth / parts / w * 100}%;height:${n / h * 100}%;background:url("${b.src}") ${i * 100}% 100%/${parts * 100}% 200%`; return k; }));
     ready = x; draw();
   }
   const eyes = () => [...box().querySelectorAll('i')], look = (k, x, y) => { k.style.translate = `${x}% ${y}%`; };

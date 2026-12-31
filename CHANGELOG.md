@@ -1,3 +1,10 @@
+# CHANGELOG — CIRCUIT BREAKER v20.0.3 (Lamps in Safari)
+
+- Fixed: in WebKit, the engine Safari uses, a lamp that was looking around could lose its body, and only its eyes were left. The portrait is now shown as a picture instead of a canvas.
+- The rules and the saves are the same. Cache `circuit-breaker-v20-0-3`; assets `?v=20.0.3`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v20.0.2 (What is new)
 
 - **"What is new" is told once** to whoever played before version 20, in a short window on the home screen. New players do not see it.
