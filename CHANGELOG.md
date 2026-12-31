@@ -1,3 +1,20 @@
+# CHANGELOG — CIRCUIT BREAKER v20.0.0 (The room)
+
+- **A real layout on computers.** The room and the lamp fill the window, and words and buttons sit on a panel at the side. Phones keep the upright layout.
+- **Keyboard, gamepad and full screen.** The whole game plays without a mouse, and each button wears its key.
+- **Lamps catch your habits.** When a lamp is sure of you and you have done the same thing with the lever the last times, it says so and acts on it. One fixed recipe used to win 66% of simulated nights and now wins 19%; a player who adapts wins 67%.
+- **Living lamps.** They look around, blink and get restless with the danger. None of it is a sign.
+- **The wait before the lever:** silence, dark, and the face up close. Danger 5 is an event of its own.
+- **Every boss comes in and goes out in its own way.**
+- **Music** made by code from mains hum and struck metal. It grows with the danger, goes silent before the lever, and has its own volume.
+- **Rare events** in most nights: a power cut, a double bet, a lamp that begs for mercy.
+- **The Daily ends with a picture to send.** It shows who went out, never a sign.
+- **With a friend:** best of three, a rematch in one tap, quick words from a list, a clear message when the line drops, and it connects again at once.
+- Fixed: on low screens the lever had two bases, and the lever or the speech bubble could cover the face. The buttons fit from 480 px of height.
+- Unfinished nights and all records go on. Both friends need this version to play together. Cache `circuit-breaker-v20-0-0`; assets `?v=20.0.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v19.10.0 (Seven ways to read you)
 
 - **In ARC's night every lamp reads you in its own way.** DIM believes your light. FLICK bets against it. AMPER only weighs your word. VERA does not believe the same light twice. GLINT expects what each light meant last time. NIXIE turns it around every other time. NYX remembers the table before. You are told how before you sit down.

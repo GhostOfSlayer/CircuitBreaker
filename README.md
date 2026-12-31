@@ -28,15 +28,19 @@ Free, in your browser, on phone or desktop, in Greek and English. No account, no
 
 Every lamp has a sign: it flickers, grins, glows, takes long. It may mean a lie, the truth or current, and it changes every night. The game takes notes; you find out what they mean.
 
-When you hide, the lamp shows whether it believes you. It remembers your lies: earn its trust, then spend it.
+When you hide, the lamp shows whether it believes you. It remembers your lies: earn its trust, then spend it. Do the same thing every time and it catches you, and says so: then do the opposite.
+
+Most nights hold one rare event: a power cut, a double bet, or a lamp that begs for mercy.
+
+**On a computer** the room fills the window. The number on each button plays it; arrows and Enter work everywhere, Esc pauses, F is full screen. With a gamepad: X and Y for the two answers, the cross and A for the rest, B back, Start to pause.
 
 ## Modes
 
 - **The night:** seven lamps, three of them bosses. The pot grows with every win. Leave with it and spend it in the shop, or stay and risk it all. Winning opens the hard night.
 - **ARC's night:** you are the boss. Seven lamps come for you and read your light. Opens once you beat CAGE.
-- **Friend online:** send a link. No account.
-- **Same phone:** two players pass it over.
-- **Daily:** three lamps that make the same moves for everyone, one scored try.
+- **Friend online:** send a link. No account. Best of three, a rematch in one tap, and a few quick words.
+- **Same screen:** two players take turns.
+- **Daily:** three lamps that make the same moves for everyone, one scored try, and a picture of how it went to send.
 
 ## Code
 
@@ -49,14 +53,17 @@ No build step: `index.html`, `css/` and classic scripts in `js/` that share one 
 | `js/run.js` | The night and the Daily |
 | `js/net.js` | Online play: encrypted moves over free public MQTT relays |
 | `js/table-ui.js`, `js/main.js` | The duel on screen, and everything around it |
-| `js/sound.js`, `js/fx.js` | Sound and lightning |
+| `js/sound.js`, `js/fx.js` | Sound, music and lightning |
+| `js/life.js` | The eyes of a lamp that waits. Never a sign |
+| `js/keys.js` | Keyboard, gamepad, full screen |
+| `js/card.js` | The picture of a finished Daily |
 | `js/settings.js` | Settings, backup of progress, update check |
 | `js/core.js`, `js/feedback.js`, `js/analytics.js`, `js/install.js`, `sw.js` | Saving, language, the feedback form, anonymous counts, install and offline play |
 
 ```sh
 npm install && npx playwright install chromium   # first time only
 npm test
-npm run sync -- 19.0.1        # new version everywhere
+npm run sync -- 20.0.1        # new version everywhere
 npm run balance               # how often each kind of player wins, after changing numbers
 ```
 

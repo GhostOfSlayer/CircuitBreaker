@@ -15,7 +15,8 @@ const Keys = (() => {
     const acts = App.screen === 'table' && !$('box').open ? [...document.querySelectorAll('#acts>button:not(.plain)')] : [];
     for (const b of all) {
       const k = b.dataset.do, set = (v) => { if (b.dataset.key !== v) b.dataset.key = v; }; if (b.offsetParent === null) continue; let key = '';
-      if (b.id === 'leave') key = ''; else if (pad) key = acts[0] === b ? 'X' : acts[1] === b ? 'Y' : b.id === 'menu' ? '☰' : BACK.includes(k) && !b.matches('.main') ? 'B' : '';
+      if (b.id === 'leave') key = ''; else if (b.id === 'talk') key = pad ? '' : 'T'; else if (!pad && !$('cheers').hidden && b.closest('#acts, #bag')) key = ''; // the list of quick words has the numbers while it is open
+      else if (pad) key = acts[0] === b ? 'X' : acts[1] === b ? 'Y' : b.id === 'menu' ? '☰' : BACK.includes(k) && !b.matches('.main') ? 'B' : '';
       else if (b.id === 'menu' || BACK.includes(k) && !b.matches('.main') || k === 'home' && !out) key = 'Esc'; else if (safe(b)) key = '⏎'; else if (NAMED[k]) key = NAMED[k]; else if (n < 9) key = String(++n);
       if (key && key.length > 1 && used.has(key)) key = ''; used.add(key); set(key);
     }
