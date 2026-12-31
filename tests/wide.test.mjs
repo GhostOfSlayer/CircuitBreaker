@@ -58,7 +58,7 @@ test('Esc pauses and goes back, arrows move, letters open, and typing a comment 
 test('a gamepad plays: A sits down, X and Y answer, Start pauses, B goes back', async () => {
   const p = await g.open({ w: 1280, h: 720, ls: old('DIM') });
   await p.evaluate(() => { window.pad = Array.from({ length: 17 }, () => ({ pressed: false })); navigator.getGamepads = () => [{ buttons: window.pad, axes: [0, 0] }]; dispatchEvent(new Event('gamepadconnected')); });
-  const hit = async (i) => { await p.evaluate((i) => { window.pad[i].pressed = true; }, i); await p.waitForTimeout(60); await p.evaluate((i) => { window.pad[i].pressed = false; }, i); await p.waitForTimeout(60); };
+  const set = (i, v) => p.evaluate(async ([i, v]) => { window.pad[i].pressed = v; for (let n = 0; n < 4; n++) await new Promise((r) => requestAnimationFrame(r)); }, [i, v]), hit = async (i) => { await set(i, true); await set(i, false); }; // frames, not milliseconds: a busy computer draws few
   await hit(0); await p.waitForFunction(() => App.screen === 'path'); await hit(0); await p.waitForSelector('#acts [data-do=me]');
   await p.waitForFunction(() => document.querySelector('#acts [data-do=me]').dataset.key === 'X' && document.querySelector('#acts [data-do=you]').dataset.key === 'Y');
   await hit(9); assert.ok(await p.evaluate(() => document.querySelector('#box').open)); await hit(1); assert.ok(!await p.evaluate(() => document.querySelector('#box').open));

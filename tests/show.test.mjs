@@ -21,9 +21,9 @@ test('every lamp has its eyes, and the portrait put together looks the same as t
   for (const id of ['DIM', 'FLICK', 'AMPER', 'CAGE', 'VERA', 'TWIN', 'GLINT', 'NIXIE', 'ARC', 'NYX']) {
     const off = await p.evaluate(async (id) => {
       Life.load(id); Life.set(false, 1); Life.set(true, 1); for (let i = 0; i < 300 && !Life.on; i++) await new Promise((r) => setTimeout(r, 600)); if (!Life.on) return 'no eyes';
-      const a = new Image(), b = new Image(); a.src = `./assets/lamps/${id}-calm.webp`; b.src = `./assets/lamps/${id}-eyes.webp`; await a.decode(); await b.decode(); const w = a.naturalWidth, h = a.naturalHeight, n = b.naturalHeight / 2, i = $('life').querySelector('i');
+      if ($('life').querySelector('canvas')) throw new Error('WebKit may leave a canvas here blank'); const a = new Image(), b = new Image(); a.src = `./assets/lamps/${id}-calm.webp`; b.src = `./assets/lamps/${id}-eyes.webp`; await a.decode(); await b.decode(); const w = a.naturalWidth, h = a.naturalHeight, n = b.naturalHeight / 2, i = $('life').querySelector('i');
       const draw = (f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#333'; g.fillRect(0, 0, w, h); f(g); return g.getImageData(0, 0, w, h).data; };
-      const one = draw((g) => g.drawImage(a, 0, 0)), two = draw((g) => { g.drawImage($('life').querySelector('canvas'), 0, 0); g.drawImage(b, 0, n, b.naturalWidth, n, parseFloat(i.style.left) * w / 100, parseFloat(i.style.top) * h / 100, b.naturalWidth, n); }); let sum = 0; for (let k = 0; k < one.length; k++) sum += Math.abs(one[k] - two[k]); return sum / one.length;
+      const one = draw((g) => g.drawImage(a, 0, 0)), two = draw((g) => { g.drawImage($('life').querySelector('img'), 0, 0); g.drawImage(b, 0, n, b.naturalWidth, n, parseFloat(i.style.left) * w / 100, parseFloat(i.style.top) * h / 100, b.naturalWidth, n); }); let sum = 0; for (let k = 0; k < one.length; k++) sum += Math.abs(one[k] - two[k]); return sum / one.length;
     }, id); assert.ok(off < 1, `${id}: ${off}`);
   } assert.deepEqual(p.errors, []); await p.context().close();
 });
