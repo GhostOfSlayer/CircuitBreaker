@@ -362,17 +362,18 @@ def LIFE():   # the small bulb that stands for a life on screen
     for q in range(4): lathe([(.59,-2.12+q*.17),(.67,-2.05+q*.17),(.59,-1.97+q*.17)],brass,y=.1)
     fil=mat('fil',(1,.33,.04),em=9); cable([(-.3,.1,-1.2),(-.55,0,.4),(-.3,0,1.0),(-.15,0,.5),(0,0,1.0),(.15,0,.5),(.3,0,1.0),(.55,0,.4),(.3,.1,-1.2)],.10,bolt if POSE=='off' else fil)
     if POSE!='off': light(0,-1.2,.7,90,HOT,.4); ball(0,.1,.7,.55,fil)
-want_p=(os.environ.get('POSES') or 'calm sly hurt off').split(); PX=int(os.environ.get('PX','840')); os.makedirs(OUT+'/lamps',exist_ok=True)
-for n in only or 'DIM FLICK AMPER VERA GLINT NIXIE CAGE TWIN ARC NYX LIFE'.split():
-    for POSE in want_p:
-        SX=1.; clear(); random.seed(4); globals()[n](); sc.render.film_transparent=True; sc.cycles.samples=S; sc.cycles.use_denoising=True
-        if n=='LIFE': shot(f'lamps/LIFE-{POSE}',0,.05,3.4,4.7,90,.4); continue
-        shot(f'lamps/{n}-{POSE}',0,-.35,6.2,6.9,PX,.4)
-        if POSE!='off':   # second pass: only the glowing wire, for the bloom
-            for o in bpy.data.objects:
-                ms=[s.material.name for s in o.material_slots if s.material]
-                if o.type=='LIGHT' or (ms and ms[0] in('glassM','stemG','crackM')): o.hide_render=True
-                elif ms and ms[0] not in EM: o.is_holdout=True
-            sc.cycles.samples=12; sc.cycles.use_denoising=False; shot(f'lamps/{n}-{POSE}.E',0,-.35,6.2,6.9,PX,.4)
-            for o in bpy.data.objects: o.hide_render=False
-        print('DONE',n,POSE,flush=True)
+if __name__=='__main__':   # tools/film/cast.py borrows the lamps without drawing them here
+  want_p=(os.environ.get('POSES') or 'calm sly hurt off').split(); PX=int(os.environ.get('PX','840')); os.makedirs(OUT+'/lamps',exist_ok=True)
+  for n in only or 'DIM FLICK AMPER VERA GLINT NIXIE CAGE TWIN ARC NYX LIFE'.split():
+      for POSE in want_p:
+          SX=1.; clear(); random.seed(4); globals()[n](); sc.render.film_transparent=True; sc.cycles.samples=S; sc.cycles.use_denoising=True
+          if n=='LIFE': shot(f'lamps/LIFE-{POSE}',0,.05,3.4,4.7,90,.4); continue
+          shot(f'lamps/{n}-{POSE}',0,-.35,6.2,6.9,PX,.4)
+          if POSE!='off':   # second pass: only the glowing wire, for the bloom
+              for o in bpy.data.objects:
+                  ms=[s.material.name for s in o.material_slots if s.material]
+                  if o.type=='LIGHT' or (ms and ms[0] in('glassM','stemG','crackM')): o.hide_render=True
+                  elif ms and ms[0] not in EM: o.is_holdout=True
+              sc.cycles.samples=12; sc.cycles.use_denoising=False; shot(f'lamps/{n}-{POSE}.E',0,-.35,6.2,6.9,PX,.4)
+              for o in bpy.data.objects: o.hide_render=False
+          print('DONE',n,POSE,flush=True)
