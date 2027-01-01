@@ -27,7 +27,7 @@ Film.layer = ({ what, lit = 'C', rect, w, h, N = 24, lens = 0, lever: ang = null
   for (let k = 0; k < N; k++) {
     const jx = (k * 0.7548776662 + 0.25) % 1 - 0.5, jy = (k * 0.569840291 + 0.75) % 1 - 0.5, lr = Math.sqrt((k + 0.5) / N) * lens, la = k * 2.39996323, lx = Math.cos(la) * lr, ly = Math.sin(la) * lr, cam = V.add(cam0, V.add(V.mul(B.X, lx), V.mul(B.Y, ly)));
     const P = persp(1, 1, 0.5, 1500); P[0] = f / hw; P[5] = f / hh; P[8] = (rx - lx) / hw + jx * 2 / w; P[9] = (ry - ly) / hh + jy * 2 / h; const VP = mmul(P, look(cam, V.sub(cam, B.Z), B.Y)), cocK = lens * f * h / (2 * hh) * 1.5 / Math.sqrt(N), lm = leverM((ang || 0) * Math.PI / 180), dm = I4;
-    const L = { uT: 2, uSeed: k + 1, uRes: [w, h], uCam: cam, uFilP: FILP, uSunD: SUND, uSunM: SUNM, uLevFM: levFM, uArcP: mp(0, 2.55, 1.15), uWin: [WIN.x, WIN.z, WIN.r, 0], uOff: what === 'back' ? -99 : 99, uVP: VP, uVPn: VP, uIVP: inv(VP), uLens: [cocK, f, 0.5, 1500], uPx: 2 * hh / f / h, ...G0 };
+    const L = { uT: 2, uSeed: k + 1, uRes: [w, h], uCam: cam, uFilP: FILP, uSunD: SUND, uSunM: SUNM, uLevFM: levFM, uArcP: mp(0, 2.55, 1.15), uWin: [WIN.x, WIN.z, WIN.r, ROOM ? ROOM.pane : 0], uOff: what === 'back' ? -99 : 99, uVP: VP, uVPn: VP, uIVP: inv(VP), uLens: [cocK, f, 0.5, 1500], uPx: 2 * hh / f / h, ...G0 }; if (lit === 'X') { const q = ROOM.own(k, N); Object.assign(L, { uArcP: q.at, uArcC: q.col, uOwn: q.glow, uFill: q.fill || ZERO, uSunC: q.sun || ZERO, uSkyC: q.sky || ZERO, uVolK: 0.3 }); }
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); use(PG.depth, { uMod: lm, uVP: levFM }); gl.enable(gl.POLYGON_OFFSET_FILL); to(T.levF.f); gl.clear(gl.DEPTH_BUFFER_BIT); if (ang !== null) draw(O.lever); set({ uVP: SUNM }); to(T.sunL.f); gl.clear(gl.DEPTH_BUFFER_BIT); if (ang !== null) draw(O.lever); gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, T.noise); bind('uCube', T.cube, gl.TEXTURE_CUBE_MAP); bind('uSun', T.sun.t); bind('uSunL', T.sunL.t); bind('uLevF', T.levF.t); bind('uCol', null); bind('uDep', null); bind('uVol', null);
     to(R.scene); gl.clearColor(0, 0, 0, 0); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT); if (what === 'uv') { gl.disable(gl.DEPTH_TEST); use(UVP); quad(); gl.enable(gl.DEPTH_TEST); }
@@ -37,11 +37,11 @@ Film.layer = ({ what, lit = 'C', rect, w, h, N = 24, lens = 0, lever: ang = null
     if (what === 'face') { use(PG.main, { ...L, ...zero }); set({ uMod: I4, uDyn: 1, uPcf: 1, uWire: [1, 1, 1] }); draw(mesh); }
     if (what === 'back' || what === 'city' || what === 'cityT') {
       if (what !== 'back') { gl.colorMask(false, false, false, false); use(PG.depth, { uVP: VP, uMod: I4 }); draw(O.main, O.inner, O.main.n - O.inner); gl.colorMask(true, true, true, true); }
-      if (what !== 'back' || lit !== 'F') { use(what === 'cityT' ? CITYT : PG.city, L); gl.bindVertexArray(O.box.vao); gl.drawElementsInstanced(gl.TRIANGLES, O.box.n, gl.UNSIGNED_INT, 0, citizens); }
+      if (what !== 'back' || !'FX'.includes(lit)) { use(what === 'cityT' ? CITYT : PG.city, L); gl.bindVertexArray(O.box.vao); gl.drawElementsInstanced(gl.TRIANGLES, O.box.n, gl.UNSIGNED_INT, 0, citizens); }
       if (what === 'back') { use(PG.sky, L); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(PG.pane, L); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND); }
     }
     if (what === 'dim' || what === 'uv') { gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE); use(PG.glass, L); set({ uMod: dm, uSide: 1 }); draw(O.glass); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.scene); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.copy); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); to(R.scene); gl.colorMask(true, true, true, false); bind('uCol', R.copy.t); set({ uSide: 0 }); draw(O.glass); gl.colorMask(true, true, true, true); }
-    gl.disable(gl.DEPTH_TEST); gl.depthMask(true); const hz = what === 'back' ? 1 : what === 'dim' || mach ? 0.6 : 0; to(R.vol); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (hz) { bind('uDep', R.z); use(PG.vol, L); set({ uSteps: 14 }); quad(); }
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(true); const hz = lit === 'X' ? ROOM.own(k, N).hz ?? 1 : what === 'back' ? 1 : what === 'dim' || mach ? 0.6 : 0; to(R.vol); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (hz) { bind('uDep', R.z); use(PG.vol, L); set({ uSteps: 14 }); quad(); }
     to(R.comp); bind('uCol', R.scene.t); bind('uVol', R.vol.t); use(COMPA, { uHz: hz }); quad(); to(R.acc); gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); gl.blendColor(0, 0, 0, 1 / N); bind('uCol', R.comp.t);
     if (lens && !mach) { bind('uDep', R.z); use(PG.dof, L); set({ uTaps: 10 }); } else use(COMPA, { uHz: 0 }); quad(); gl.disable(gl.BLEND);
   }
@@ -51,7 +51,7 @@ Film.layer = ({ what, lit = 'C', rect, w, h, N = 24, lens = 0, lever: ang = null
 };
 
 // The plates that carry the words and the buttons: the same painted steel, close to us, under one warm light from above and the cool panes.
-const PLATE = prog(VS_MAIN, FS_MAIN.replace('uniform vec3 uWire;', 'uniform vec3 uWire,uPaint;').replace('vM==0?vec3(.062,.092,.098)', 'vM==0?uPaint').replace('float ch=smoothstep(.60,.64,', 'float ch=smoothstep(.63,.67,').replace('rust=smoothstep(.54,.72,', 'rust=.45*smoothstep(.54,.72,'));
+const PLATE = prog(VS_MAIN, FS_MAIN.replace('uniform vec3 uWire,uOwn;', 'uniform vec3 uWire,uOwn,uPaint;').replace('vM==0?vec3(.062,.092,.098)', 'vM==0?uPaint').replace('float ch=smoothstep(.60,.64,', 'float ch=smoothstep(.63,.67,').replace('rust=smoothstep(.54,.72,', 'rust=.45*smoothstep(.54,.72,'));
 const PLATES = { metal() { box(0, 0.3, 0, 12, 0.6, 12, M.steel, 0.02, null, 0.4); }, red() { box(0, 0.35, 0, 4, 0.7, 1.6, M.steel, 0.15, null, 0.2); }, dark() { box(0, 0.35, 0, 4, 0.7, 1.6, M.steel, 0.15, null, 0.2); },
   hole() { const r = 0.40; box(0, 0.9, 0, 6, 0.2, 6, M.black, 0.01); for (const q of [-1, 1]) { box(q * 2.9, 0.25, 0, r * 2, 0.7, 6.9, M.steel, 0.1, null, 0.3); box(0, 0.25, q * 2.9, 6.9, 0.7, r * 2, M.steel, 0.1, null, 0.3); } } };
 Film.plate = ({ kind, w, h, hw, hh, N = 16, paint = [0.062, 0.092, 0.098], at = [0, 0, 0], key = 90, pane = 1 }) => {

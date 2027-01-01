@@ -20,7 +20,7 @@ const ortho = (s, n, f) => new Float32Array([1 / s, 0, 0, 0, 0, 1 / s, 0, 0, 0, 
 const look = (e, t, up = [0, 0, 1]) => { const z = V.norm(V.sub(e, t)), x = V.norm(V.cross(up, z)), y = V.cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, e), -V.dot(y, e), -V.dot(z, e), 1]); };
 const I4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 // ------------------------------------------------------------------ materials
-const M = { steel: 0, dark: 1, bolt: 2, brass: 3, rubber: 4, coat: 5, scarf: 6, knit: 7, ivory: 8, plaid: 9, tube: 10, wire: 11, wall: 12, thread: 13, stem: 14, horn: 15, bar: 16, moly: 17, black: 18 };
+const M = { steel: 0, dark: 1, bolt: 2, brass: 3, rubber: 4, coat: 5, scarf: 6, knit: 7, ivory: 8, plaid: 9, tube: 10, wire: 11, wall: 12, thread: 13, stem: 14, horn: 15, bar: 16, moly: 17, black: 18, neon: 19, velvet: 20 };
 // ------------------------------------------------------------------ shapes. Everything ends up in big lists of triangles.
 class Mesh {
   constructor() { this.v = []; this.i = []; this.n = 0; }
@@ -132,8 +132,10 @@ function lever() { // upright at the origin, turned by its own matrix
   lathe([[0.2, 2.08], [0.27, 2.14], [0.25, 2.3], [0.23, 2.55], [0.27, 2.8], [0.3, 2.9], [0.36, 3.02], [0.385, 3.2], [0.34, 3.4], [0.2, 3.53], [0, 3.57]], M.ivory, { n: 48, sub: 2 }); cyl([-0.34, 0, 0], [0.34, 0, 0], 0.15, M.bolt, 0.03);
 }
 // ------------------------------------------------------------------ the room, with its round window
-const WIN = GAME ? { x: 0, y: 9, z: 0.9, r: 5.2 } : { x: 0.5, y: 9, z: 1.5, r: 6.1 };
+const ROOM = GAME && window.ROOMS && window.ROOMS[Q.get('room')]; // the rooms of the other lamps: rooms.js
+const WIN = GAME ? { x: 0, y: 9, z: 0.9, r: 5.2, ...(ROOM ? ROOM.win : {}) } : { x: 0.5, y: 9, z: 1.5, r: 6.1 };
 function room() {
+  if (ROOM) return ROOM.build();
   const { x: wx, y: wy, z: wz, r: wr } = WIN, at = (a, r, y) => [wx + Math.cos(a) * r, y, wz + Math.sin(a) * r], dR = [wr, wr + 0.5, wr + 1.2, wr + 2.2, wr + 3.6, wr + 5.5, wr + 8, wr + 12, wr + 17];
   G.sheet(128, dR.length, M.wall, (i, j) => [at(i / 128 * TAU, dR[j], wy), [0, -1, 0]], true);           // the wall around the hole
   G.sheet(128, 2, M.wall, (i, j) => [at(i / 128 * TAU, wr, wy + j * 1.2), [-Math.cos(i / 128 * TAU), 0, -Math.sin(i / 128 * TAU)]], true);
@@ -196,7 +198,7 @@ vec3 sky(vec3 d,float px){float up=d.z;vec2 p=d.xz/max(d.y,.05);
 const VS_MAIN = H0 + `invariant gl_Position;layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in float aM;layout(location=3)in vec2 aU;layout(location=4)in vec4 aB;uniform mat4 uVP,uMod;out vec3 vP,vN,vO;out vec2 vU;out vec4 vB;flat out int vM;void main(){vec4 p=uMod*vec4(aP,1.);vP=p.xyz;vO=aP;vN=mat3(uMod)*aN;vM=int(aM+.5);vU=aU;vB=aB;gl_Position=uVP*p;}`;
 const VS_DEPTH = H0 + `invariant gl_Position;layout(location=0)in vec3 aP;uniform mat4 uVP,uMod;void main(){vec4 p=uMod*vec4(aP,1.);gl_Position=uVP*p;}`;
 const FS_DEPTH = H0 + `void main(){}`;
-const FS_MAIN = H0 + COMMON + LIGHTS + `in vec3 vP,vN,vO;in vec2 vU;in vec4 vB;flat in int vM;uniform vec3 uWire;uniform float uDyn,uRailOn;layout(location=0)out vec4 o;
+const FS_MAIN = H0 + COMMON + LIGHTS + `in vec3 vP,vN,vO;in vec2 vU;in vec4 vB;flat in int vM;uniform vec3 uWire,uOwn;uniform float uDyn,uRailOn;layout(location=0)out vec4 o;
 float al2,sheen=0.,wrap=0.,coat=0.,ro=.5,met=0.;vec3 al=vec3(.5),sheenC=vec3(0.);
 vec3 bump(vec3 n,vec3 p,float s,float k){float e=.35/s;vec3 q=p*s;float a=fb(q);vec3 g=vec3(fb(q+vec3(.35,0,0))-a,fb(q+vec3(0,.35,0))-a,fb(q+vec3(0,0,.35))-a)/.35;g-=n*dot(g,n);return normalize(n-g*k);}
 vec3 lit(vec3 N,vec3 V,vec3 L,vec3 c,float size){float nl=dot(N,L),d=max(0.,(nl+wrap)/(1.+wrap));vec3 H=normalize(L+V);float nh=clamp(dot(N,H),0.,1.),nv=clamp(abs(dot(N,V)),.06,1.),vh=clamp(dot(V,H),0.,1.),a=max(.03,ro*ro+size),a2=a*a,D=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)),k=a*.5,nl0=max(nl,0.),Gs=1./(4.*mix(nl0,1.,k)*mix(nv,1.,k)+1e-3)*(ro*ro/a)*(ro*ro/a+.25);vec3 F0=mix(vec3(.04),al,met),F=F0+(1.-F0)*pow(1.-vh,5.);
@@ -205,6 +207,7 @@ vec3 lit(vec3 N,vec3 V,vec3 L,vec3 c,float size){float nl=dot(N,L),d=max(0.,(nl+
 void main(){vec3 V=normalize(uCam-vP),N=dot(vN,vN)>1e-6?normalize(vN):V;if(dot(N,V)<0.&&vM!=5)N=-N;vec3 N0=N,P=vP,Q=uDyn>.5?vO:vP;float ao=vB.x,rnd=ign(gl_FragCoord.xy);vec3 em=vec3(0.);
  if(vM==11){vec3 c=uWire*mix(.55,1.25,abs(dot(N,V)));al=vec3(.5,.45,.4);met=1.;ro=.35;o=vec4(c+env(P,reflect(-V,N),.3,0.)*.12,1.);return;}
  if(vM==10){float k=floor((vP.x-(${(-2.5 * 1.38 * K + MX).toFixed(4)}))/${(1.38 * K).toFixed(4)});float core=pow(abs(dot(N,V)),4.);vec3 hot=mix(vec3(1.,.10,.008),vec3(1.,.44,.12),core)*(.55+4.6*core);o=vec4(hot*uRailOn*(.92+.08*sin(k*2.1+uT*1.3))+env(P,reflect(-V,N),.1,1.)*.10+vec3(.01,.008,.006),1.);return;}
+ if(vM==19){o=vec4(uOwn*(.45+.9*pow(abs(dot(N,V)),2.))+env(P,reflect(-V,N),.1,1.)*.12+vec3(.012),1.);return;}
  float big=fb(Q*.55+3.),mid=fb(Q*2.3),fine=fb(Q*13.);
  if(vM==0||vM==12||vM==1||vM==16){ // painted steel: paint, chips down to metal, rust that runs from them, dust on top
   vec3 pa=vM==0?vec3(.062,.092,.098):vM==12?vec3(.040,.062,.068):vM==16?vec3(.020,.026,.028):vec3(.05,.058,.06);float crease=1.-smoothstep(.35,.95,ao);
@@ -215,10 +218,11 @@ void main(){vec3 V=normalize(uCam-vP),N=dot(vN,vN)>1e-6?normalize(vN):V;if(dot(N
  else if(vM==2){al=vec3(.30,.285,.26)*(.55+.8*mid);met=1.;ro=.34+.25*fine;al=mix(al,vec3(.10,.045,.02),smoothstep(.56,.72,big+.1*(1.-ao)));N=bump(N,Q,14.,.05);}
  else if(vM==3){float ta=smoothstep(.40,.66,big*.5+mid*.5);al=mix(vec3(.84,.50,.24),vec3(.17,.10,.065),ta*.8);met=1.;ro=.20+.30*ta+.2*(fine-.5);N=bump(N,Q,9.,.035);al*=.5+.5*ao;}
  else if(vM==4){al=vec3(.016,.017,.018)*(.7+.7*mid);ro=.50+.25*(fine-.5);N=bump(N,Q,17.,.05);float du=smoothstep(.3,1.,N.z)*.5;al+=vec3(.03,.028,.024)*du*mid;}
- else if(vM==5||vM==6||vM==7||vM==9){ // wool
+ else if(vM==5||vM==6||vM==7||vM==9||vM==20){ // wool
   float tw=vM==6?0.:sin((Q.x*1.+Q.z*1.)*92.+6.*fb(Q*3.)),t2=vM==6?0.:sin((Q.z-Q.x*.25)*58.);
   if(vM==5){al=mix(vec3(.020,.066,.070),vec3(.050,.125,.120),mid)*(.75+.5*(tw*.5+.5))*(.8+.4*fine);float worn=smoothstep(.55,.75,big);al=mix(al,vec3(.10,.115,.10),worn*.35);sheenC=vec3(.20,.34,.34);}
   if(vM==6){float st=sin(vU.y*150.+vU.x*18.);al=vec3(.37,.014,.012)*(.50+.65*mid+.25*fine)*(.86+.14*st);sheenC=vec3(1.,.20,.12)*.9;}
+  if(vM==20){al=vec3(.21,.007,.009)*(.6+.5*mid+.25*fine);sheenC=vec3(.8,.10,.08)*.7;}
   if(vM==7){float kn=abs(sin(Q.x*36.))*.6+abs(sin(Q.z*30.+abs(fract(Q.x*36./PI)-.5)*3.))*.4;al=vec3(.44,.27,.12)*(.35+.75*kn)*(.7+.5*mid);sheenC=vec3(.6,.42,.2);}
   if(vM==9){ao=max(ao,.7);vec2 g=fract(Q.xz*vec2(4.6,4.2));float a=step(.5,g.x),b=step(.5,g.y);al=mix(vec3(.85,.46,.13),vec3(.42,.11,.05),(a+b)*.5)*(.8+.3*tw);sheenC=vec3(.5,.3,.1);}
   ro=.92;sheen=1.;wrap=vM==6?.28:.22;if(vM==5)N=bump(N,Q*vec3(1.,1.,.42),1.9,.42);vec3 m=bump(N,Q,vM==6?24.:7.,vM==6?.16:.13);m=bump(m,Q,vM==6?60.:31.,.10);N=normalize(m+(vM==5||vM==9?vec3(.5,0.,.5)*cos((Q.x+Q.z)*92.)*.16:vec3(0.)));al*=mix(.35,1.,ao);}
@@ -260,10 +264,10 @@ const FS_CITY = H0 + COMMON + SKY + `in vec3 vP,vN,vL;flat in vec4 vA,vC;uniform
  c+=vec3(.010,.018,.034)*uStars*(.25+.75*max(0.,N.z)+.35*max(0.,-N.x))*.7;
  float fog=1.-exp(-max(0.,dist-35.)*.0062);vec3 d=normalize(vP-uCam);vec3 fc=vec3(1.,.30,.07)*.17*uSmog+mix(vec3(.030,.055,.095),vec3(.02,.035,.06),.3)*smoothstep(0.,.5,uStars)*.30;c=mix(c,fc,fog*mix(.55,1.,uSmog)*(.35+.65*exp(-max(0.,vP.z)*.02)));o=vec4(c,1.);}`;
 // the dirty glass of the round window
-const VS_PANE = H0 + `out vec3 vP;uniform mat4 uVP;uniform vec4 uWin;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vP=vec3(uWin.x+p.x*uWin.z,9.06,uWin.y+p.y*uWin.z);gl_Position=uVP*vec4(vP,1.);}`;
-const FS_PANE = H0 + COMMON + LIGHTS + `in vec3 vP;out vec4 o;void main(){vec2 h=vP.xz-uWin.xy;float r=length(h);if(r>uWin.z)discard;vec2 b=abs(abs(h)-2.55);float e=min(min(b.x,b.y),uWin.z-r);float grime=smoothstep(.9,0.,e)*.5+smoothstep(.45,.75,fb(vec3(h*1.1,2.)))*.5;float run=smoothstep(.55,.78,fb(vec3(h.x*5.,h.y*.55,6.)))*smoothstep(-5.,5.,h.y+2.);float spots=smoothstep(.70,.80,fb(vec3(h*9.,1.)));float g=clamp(grime*.55+run*.45+spots*.4,0.,1.);
+const VS_PANE = H0 + `out vec3 vP;uniform mat4 uVP;uniform vec4 uWin;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vP=vec3(uWin.x+p.x*uWin.z*(1.+uWin.w),9.06,uWin.y+p.y*uWin.z*(1.+uWin.w));gl_Position=uVP*vec4(vP,1.);}`;
+const FS_PANE = H0 + COMMON + LIGHTS + `uniform vec3 uFill;in vec3 vP;out vec4 o;void main(){vec2 h=vP.xz-uWin.xy;float r=length(h);if(uWin.w<.5&&r>uWin.z)discard;vec2 b=abs(abs(h)-2.55);float e=uWin.w>.5?9.:min(min(b.x,b.y),uWin.z-r);float grime=smoothstep(.9,0.,e)*.5+smoothstep(.45,.75,fb(vec3(h*1.1,2.)))*.5;float run=smoothstep(.55,.78,fb(vec3(h.x*5.,h.y*.55,6.)))*smoothstep(-5.,5.,h.y+2.);float spots=smoothstep(.70,.80,fb(vec3(h*9.,1.)));float g=clamp(grime*.55+run*.45+spots*.4,0.,1.);
  vec3 V=normalize(uCam-vP);vec3 R=reflect(-V,vec3(0.,-1.,0.));vec3 f=uFilP-vP;f.y=-f.y;float rf=pow(max(0.,dot(normalize(vec3(R.x,-R.y,R.z)),normalize(vec3(f.x,f.y,f.z)))),900.);
- vec3 c=(uCityC*.085+uSkyC*.060)*g+uFilC*.0016*(g+.1);o=vec4(c,g*.34);}`;
+ vec3 c=(uCityC*.085+uSkyC*.060)*g+uFilC*.0016*(g+.1);float a=g*.34;if(uWin.w>1.5){a=.80;c=(uCityC*.17+uSkyC*.30)*(.75+.5*fb(vec3(h*.5,3.)))*(1.-.35*smoothstep(1.,5.,r))+uFilC*.0016;}o=vec4(c+uFill*(uWin.w>1.5?.75+.5*fb(vec3(h*.7,3.)):1.),a);}`;
 // the bulb
 const FS_GLASS = H0 + COMMON + SKY + LIGHTS + `in vec3 vP,vN,vO;in vec2 vU;in vec4 vB;flat in int vM;uniform sampler2D uCol;uniform float uSide;uniform mat4 uVPn;uniform vec3 uGlow;out vec4 o;void main(){vec3 V=normalize(uCam-vP),N=normalize(vN);bool back=dot(N,V)<0.;if(uSide>.5!=back)discard;if(back)N=-N;float nv=clamp(dot(N,V),0.,1.);
  vec3 Nw=normalize(N+.010*(vec3(fb(vP*2.),fb(vP*2.+5.),fb(vP*2.+9.))-.5));float F=.04+.96*pow(1.-nv,5.);vec3 R=reflect(-V,Nw);vec3 rf=env(vP,R,.012,1.);
