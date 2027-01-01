@@ -4,7 +4,7 @@
 'use strict';
 const Life = (() => {
   // Where the eyes are in each portrait (left, top, width, height in thousandths), as tools/render/eyes.py cut them.
-  const EYES = { DIM: [332.9, 257.7, 332.9, 143], FLICK: [296.1, 274.2, 407.9, 137.1], AMPER: [278.9, 254.1, 442.1, 151.3], CAGE: [306.6, 267.1, 388.2, 145.4], VERA: [292.1, 326.2, 415.8, 125.3], TWIN: [143.4, 332.2, 717.1, 125.3], GLINT: [319.7, 293.1, 357.9, 127.7], NIXIE: [335.5, 230.5, 340.8, 147.8], ARC: [302.6, 284.9, 393.4, 131.2], NYX: [343.4, 322.7, 313.2, 99.3] };
+  const EYES = { DIM: [323.7, 261.2, 342.1, 153.7], FLICK: [278.9, 254.1, 444.7, 172.6], AMPER: [257.9, 247, 484.2, 170.2], CAGE: [277.6, 247, 444.7, 170.2], VERA: [280.3, 307.3, 440.8, 150.1], TWIN: [122.4, 316.8, 755.3, 145.4], GLINT: [298.7, 287.2, 402.6, 150.1], NIXIE: [307.9, 217.5, 384.2, 169], ARC: [302.6, 283.7, 393.4, 131.2], NYX: [344.7, 321.5, 310.5, 100.5] };
   // How restless each one is, and how far its eyes close when it blinks. VERA and NYX keep them almost shut anyway.
   const TEMPER = { DIM: [1.7, 0.08], FLICK: [1.3, 0.12], AMPER: [0.6, 0.15], CAGE: [0.7, 0.15], VERA: [0.6, 0.5], TWIN: [1.2, 0.1], GLINT: [1.1, 0.3], NIXIE: [1, 0.1], ARC: [0.7, 0.2], NYX: [0.5, 0.5] };
   const box = () => $('life'); let id = '', ready = '', rail = 1, on = false, timer = 0, blinkAt = 0;

@@ -1,6 +1,7 @@
 // The table in the light of the film (js/scene.js): it only shows what the page already says, and the game never depends on it.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { launch } from './harness.mjs';
 import { night, STATES } from '../tools/shots.mjs';
 let g; before(async () => { g = await launch(); }); after(() => g.close());
@@ -20,10 +21,9 @@ test('the tubes show the danger one by one, and the lever lies on the side of wh
   for (const n of [0, 1, 3, 5]) assert.equal(await p.evaluate((n) => { $('stage').dataset.rail = n; Scene.still(20); return Scene.state().rail.filter((x) => x > 0.5).length; }, n), n);
   for (const [at, want] of [['near', 66], ['far', -52], ['rest', 0]]) { const a = await p.evaluate((at) => { $('lever').dataset.at = at; Scene.still(20); Scene.still(23); return Scene.state().ang; }, at); assert.ok(Math.abs(a - want) < 1, `${at} ${a}`); } await p.context().close();
 });
-test('without WebGL 2 the table looks as before, and other lamps keep their own look', async () => {
+test('without WebGL 2 the table looks as before', async () => {
   const p = await g.open({ ls: old('DIM') }); await p.evaluate(() => { HTMLCanvasElement.prototype.getContext = ((f) => function (k, ...a) { return k === 'webgl2' ? null : f.call(this, k, ...a); })(HTMLCanvasElement.prototype.getContext); }); await STATES.answer(p); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [Scene.on, document.body.classList.contains('film'), getComputedStyle($('machine')).visibility]), [false, false, 'visible']); assert.deepEqual(p.errors, []); await p.context().close();
-  const q = await g.open({ ls: old('VERA') }); await STATES.answer(q); await q.waitForTimeout(300); assert.equal(await q.evaluate(() => Scene.on || document.body.classList.contains('film')), false); assert.deepEqual(q.errors, []); await q.context().close();
 });
 test('a lost picture card or a lost duel never stops the game, and a won one ends under the stars', async () => {
   const p = await g.open({ ls: old('DIM') }); await STATES.answer(p); await up(p);
@@ -31,4 +31,13 @@ test('a lost picture card or a lost duel never stops the game, and a won one end
   await p.evaluate(() => { window.end = 0; const t = setInterval(() => { const s = Scene.state(); if (s && s.endAt) window.end++; }, 20); void t; });
   for (let i = 0; i < 4000 && await p.evaluate(() => App.screen === 'table'); i++) { await p.evaluate(() => { Table.duel.hp = [9, 1]; const b = document.querySelector('#acts button:not(:disabled)'); if (b) b.click(); }); await p.waitForTimeout(3); }
   assert.ok(await p.evaluate(() => window.end) > 0); assert.equal(await p.evaluate(() => Scene.on || document.body.classList.contains('film')), false); assert.deepEqual(p.errors, []); await p.context().close();
+});
+test('every lamp has its room and sits in it: the pictures are there for phones and computers, and nothing breaks', async () => {
+  const p = await g.open({ w: 320, h: 568, ls: old('DIM') }), ids = await p.evaluate(() => [...RIVALS, ...BOSSES, GUEST].map((x) => x.id)); assert.equal(ids.length, 10);
+  for (const id of ids) {
+    const q = `room-${id === 'DIM' ? '' : id + '-'}`; for (const f of [...['F', 'C', 'N', 'A', 'mask', 'bend', 'face'].map((x) => `ui/film/${id}-${x}`), ...['tall', 'wide'].flatMap((r) => ['F', 'C', 'N', 'city', 'when', ...(id === 'DIM' ? [] : ['X'])].map((x) => `ui/film/${q}${r}-${x}`)), ...['calm', 'sly', 'hurt', 'off', 'rest', 'room', 'eyes'].map((x) => `lamps/${id}-${x}`)]) assert.ok(existsSync(new URL(`../assets/${f}.webp`, import.meta.url)), f);
+    await p.evaluate((id) => { show('table'); Table.open({ duel: Duel.create({}), who: rivalById(id), dark: 0.5, done() {} }); }, id); await p.waitForFunction((id) => Scene.on && $('name').textContent === id, id, { timeout: 60000 });
+    const light = await p.evaluate(() => { $('lamp').className = ''; $('face').src = $('face').src.replace(/-\w+\.webp/, '-calm.webp'); Scene.still(performance.now() / 1000 + 9); const s = Scene.state(); return [s.own.every(Number.isFinite), s.rail.every(Number.isFinite), document.getElementById('film').getContext('webgl2').getError()]; }); assert.deepEqual(light, [true, true, 0], id);
+  }
+  assert.deepEqual(p.errors, []); await p.context().close();
 });

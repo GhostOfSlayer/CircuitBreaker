@@ -35,6 +35,7 @@ export function currentVersion(root = ROOT_DEFAULT) {
   return m[1];
 }
 
+const FILM = /^ui\/film\//;
 function swBlock(version, scripts, art) {
   const q = (f) => `  './${f}'`;
   return [
@@ -47,7 +48,11 @@ function swBlock(version, scripts, art) {
     '];',
     '// Every lamp in assets/lamps/ and every machine part in assets/ui/.',
     'const ART_FILES = [',
-    art.map((f) => q('assets/' + f)).join(',\n'),
+    art.filter((f) => !FILM.test(f)).map((f) => q('assets/' + f)).join(',\n'),
+    '];',
+    '// The tables in the light of the film (js/scene.js): kept one by one after everything else, so that they never stand in the way of the game.',
+    'const FILM_FILES = [',
+    art.filter((f) => FILM.test(f)).map((f) => q('assets/' + f)).join(',\n'),
     '];',
     GEN_END
   ].join('\n');

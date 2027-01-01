@@ -26,10 +26,12 @@ def stars(h,w,u,n,seed,mask,size=1.):
         if mask[cy,cx]<.5: continue
         s=u*size*(.010+.012*m); c=np.array([1,.8,.6]) if r.random()<.35 else np.array([.65,.82,1]); o[cy-6:cy+7,cx-6:cx+7]+=(np.exp(-(x*x+y*y)/(2*s*s))*(.35+6*m))[...,None]*c
     return o
+def galaxy(X,Z):   # the band of the Milky Way across the window
+    r=np.random.default_rng(11); h,w=X.shape; n=sum(np.asarray(Image.fromarray(r.random((3*2**k,3*2**k)).astype(np.float32)).resize((w,h),Image.BICUBIC))*.55**k for k in range(1,7))/1.15; d=X*.45+Z*.89-2.3+(n-.5)*.5; b=np.exp(-(d/.75)**2); return ((b*np.clip((n-.28)*2.2,0,1.6))[...,None]*np.array([.11,.12,.20])+(b*np.clip((n-.62)*4,0,1))[...,None]*np.array([.20,.10,.13]))
 def body(n,u,pose,F=1,C=1,N=0,star=0):   # the lamp alone: light and how much it hides, 6.2 x 8.4 units
     c=CAST[n]; w,h=round(6.2*u),round(8.4*u); a=pic(n+'-mask',(w,h)); L=pic(n+'-F',(w,h),1.5)*F+pic(n+'-C',(w,h),.8)*C+pic(n+'-N',(w,h),1)*N
     g=np.asarray(Image.open(A+n+'-bend.webp').convert('RGB').resize((w,h),Image.BILINEAR),np.float32)[...,2]/255
-    if star and c['kind']: L=L+stars(h,w,u,1500,7,g*(a[...,0]<.5),.8)*star*(1-a)
+    if star and c['kind']: open_=np.ones_like(a) if c['kind']>7 else 1-a; L=L+stars(h,w,u,1500,7,g*(open_[...,0]>.5),.8)*star*open_   # behind the glass of ARC stands his golden shield: his stars are inside
     if n=='ARC':
         y,x=np.mgrid[0:h,0:w]; X=x/u-3.1; Z=3.1-y/u
         for i in range(9): t=(i/8-.5)*3.1; d=(X-np.sin(t)*2.74)**2+(Z-.45-np.cos(t)*2.44)**2; L=L+(np.array([1,.55,.22])*F*.010/(d+.010)[...,None])*np.clip(1-(np.sqrt(d)-.2)/.5,0,1)[...,None]**2
@@ -42,8 +44,8 @@ def room(n,u,F=1,C=1,N=0,star=0):   # 10.8 x 13.2 units
         x_=pic(p+'X',S,c['top']); k={5:.55,6:np.exp(-((X-2.4+(Z-1)*.16)/1.05)**2)[...,None]*1.5+.05,7:(X>0)[...,None]*1.,8:.3}.get(c['kind'],1)
         if c['kind']==9: q=np.hypot(X+2.05,Z-2.05); m=np.clip((.6-q)/.03+.5,0,1)[...,None]; x_=(np.array([.95,.97,1])*m*1.5+np.array([.3,.42,.75])*(.05+.55*np.exp(-np.maximum(q-.55,0)*1.5)[...,None]*(1-m)))*np.clip(x_[...,2:]*1.6,0,1); k=1
         if c['kind']==7: side=np.clip((X+.4)/.8,0,1)[...,None]; L=L*(1-.6*side)+pic(p+'N',S,.25)*side*.9
-        L=L+x_*k*(1 if C else .12)
-        if star and c['kind']>=8: L=L+stars(h,w,u,2600,3,np.clip(x_[...,2]*1.6,0,1)>.3 if c['kind']==8 else np.ones((h,w)),1.)*star*np.clip((Z+1.2)/2,0.1,1)[...,None]
+        L=L+x_*k*(1 if C or c['kind']==9 else .05)
+        if star and c['kind']>=8: L=L+stars(h,w,u,2600,3,np.clip(x_[...,2]*1.6,0,1)>.3 if c['kind']==8 else np.ones((h,w)),1.)*star*np.clip((Z+1.2)/2,0.1,1)[...,None]+galaxy(X,Z)*star*(np.clip(x_[...,2:]*1.6,0,1) if c['kind']==8 else 0)
     return L
 def tone(c,u,e=1.): return film(glow(c,u)*e)
 def over(R,B,u): # the lamp in its room

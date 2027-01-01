@@ -16,8 +16,8 @@ const Scene = (() => {
     NIXIE: { kind: 5, top: 1, face: [-1.294, 1.572, 1.294, -0.514], eye: [0.215, 0.273, 0.5335], shut: 0.1 },
     CAGE: { kind: 6, top: 1, warm: 0.75, cold: 0.35, face: [-1.333, 1.266, 1.333, -0.883], eye: [0.232, 0.2283, 0.4901], shut: 0.15 },
     TWIN: { kind: 7, top: 1, heads: 2, face: [-2.55, 0.95, 2.55, -0.85], eye: [0.2, 0.3192, 0.5425], shut: 0.1 },
-    ARC: { kind: 8, top: 1, warm: 0.85, cold: 0.3, face: [-1, 1, 1, -1], eye: [0.22, 0.27, 0.5], shut: 0.2 },
-    NYX: { kind: 9, top: 1, warm: 0.1, cold: 1.1, face: [-1, 1, 1, -1], eye: [0.22, 0.27, 0.5], shut: 0.5 }
+    ARC: { kind: 8, top: 1, warm: 0.85, cold: 0.3, face: [-1.392, 1.302, 1.392, -0.942], eye: [0.232, 0.273, 0.5099], shut: 0.2 },
+    NYX: { kind: 9, top: 1, warm: 0.1, cold: 1.1, face: [-1.078, 1.11, 1.078, -0.628], eye: [0.228, 0.3313, 0.5335], shut: 0.5 }
   }, DIR = './assets/ui/film/', wide = matchMedia('(min-width:760px) and (min-aspect-ratio:11/10)'), low = matchMedia('(max-height:720px)');
   const cv = document.createElement('canvas'); cv.id = 'film'; cv.setAttribute('aria-hidden', 'true');
   let gl = null, dead = false, P = {}, T = {}, noiseT = null, roomIs = '', gone = 0, got = '', wanted = '', id = '', live = false, raf = 0, F = null;
@@ -56,7 +56,8 @@ vec3 smoke(vec2 u){vec2 p=mix(uBack.xy,uBack.zw,u),q=vec2(p.x-uBack.x,uBack.y-p.
 // the small night inside an empty glass
 vec3 stars(vec2 p){vec3 c=vec3(0.);for(int k=0;k<2;k++){float s=k==0?4.5:9.;vec2 q=p*s+float(k)*7.3,f=floor(q);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=f+vec2(i,j);float a=h2(g),b=h2(g+17.1);if(h2(g+5.7)>.55)continue;vec2 d=(q-g-vec2(a,b))/s;float m=pow(h2(g+9.9),4.),r=.011+.008*m;c+=mix(vec3(1.,.8,.6),vec3(.65,.82,1.),a)*exp(-dot(d,d)/(r*r))*(.5+5.*m)*(1.+.3*sin(uT*(2.+3.*b)+a*30.));}}return c;}
 void main(){vec4 b=texture(uTB,v);float a=texture(uTM,v).r,x=v.x*6.2-3.1,z=3.1-v.y*8.4,cold=side(x);vec3 c=L(uTF,v,1.5)*uBody*mix(uHeads.x,uHeads.y,smoothstep(-.25,.25,x))+L(uTC,v,.8)*uOn.y*(1.-.85*cold),k=uRim+uOn.z+cold*.9*uOn.x;if(k.r+k.g+k.b>.001)c+=L(uTN,v,1.)*k;if(uArc.r>.001)c+=L(uTA,v,.6)*uArc;
- if(b.b>.5&&a<.95){vec2 r=uRoom.xy+v*uRoom.zw,d=(b.rg-.5)*.25*uRoom.zw;c+=(1.-a)*(room(r+d)-room(r));if(uStar>.001)c+=(1.-a)*stars(vec2(x,z))*uStar;}
+ if(b.b>.5&&a<.95){vec2 r=uRoom.xy+v*uRoom.zw,d=(b.rg-.5)*.25*uRoom.zw;c+=(1.-a)*(room(r+d)-room(r));}
+ if(b.b>.5&&uStar>.001)c+=(uKind>7?1.:1.-a)*stars(vec2(x,z))*uStar;
  if(uKind==8){ // the points of the crown of ARC glow with him, and a spark jumps between them
   for(int i=0;i<9;i++){float n=(float(i)/8.-.5)*3.1;vec2 d=vec2(x,z)-vec2(sin(n)*2.74,.45+cos(n)*2.44);c+=vec3(1.,.55,.22)*uBody.r*.010/(dot(d,d)+.010)*(1.-smoothstep(.2,.7,length(d)));}
   if(uCrown.x>0.){vec2 q=vec2(x/2.74,(z-.45)/2.44);float an=atan(q.x,q.y),t=(an/3.1+.5)*8.,w=sin(clamp((t-uCrown.y)/uCrown.z,0.,1.)*3.14159),y=1.+w*(.07+.20*(texture(tNoise,vec2(t*.13+uCrown.w,uCrown.w*1.7)).r-.5)+.10*(texture(tNoise,vec2(t*.42-uCrown.w,uCrown.w)).r-.5)),l=abs(length(q)-y)*2.5;c+=vec3(.62,.72,1.)*uCrown.x*step(uCrown.y,t)*step(t,uCrown.y+uCrown.z)*.020/(l+.006)*smoothstep(.5,0.,l);}}
@@ -160,7 +161,7 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
   }
   // The one thing of its own that every room has. None of it is a sign: it follows the clock, never the lamp, and with less motion it stands still.
   function own(s, me, now, calm) {
-    const t = s.live = calm ? 3 : now, n = me.kind; let k = (1 - 0.75 * s.hush) * (s.endAt ? 1 - 0.9 * s.night : 1) * (1 - 0.5 * s.arc), a = 0, b = 0, c = 0;
+    const t = s.live = calm ? 3 : now, n = me.kind; let k = (1 - 0.75 * s.hush) * (s.endAt ? (1 - s.night) ** 2 : 1) * (1 - 0.5 * s.arc), a = 0, b = 0, c = 0;
     if (n === 1) k *= 0.78 + 0.22 * Math.sin(t * 0.9);
     if (n === 2 || n === 4) k *= 0.8 * (n === 2 ? s.city : 1);
     if (n === 5) { const d = new Date(), q = d.getSeconds() + (calm ? 0 : ss(0, 180, d.getMilliseconds()) - 1), m = d.getMinutes() + d.getSeconds() / 60; a = (d.getHours() % 12 + m / 60) / 12 * Math.PI * 2; b = m / 60 * Math.PI * 2; c = q / 60 * Math.PI * 2; k *= 0.3 * s.city; }

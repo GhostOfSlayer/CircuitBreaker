@@ -37,6 +37,8 @@ const ART_FILES = [
   './assets/lamps/ARC-eyes.webp',
   './assets/lamps/ARC-hurt.webp',
   './assets/lamps/ARC-off.webp',
+  './assets/lamps/ARC-rest.webp',
+  './assets/lamps/ARC-room.webp',
   './assets/lamps/ARC-sly.webp',
   './assets/lamps/CAGE-calm.webp',
   './assets/lamps/CAGE-eyes.webp',
@@ -77,6 +79,8 @@ const ART_FILES = [
   './assets/lamps/NYX-eyes.webp',
   './assets/lamps/NYX-hurt.webp',
   './assets/lamps/NYX-off.webp',
+  './assets/lamps/NYX-rest.webp',
+  './assets/lamps/NYX-room.webp',
   './assets/lamps/NYX-sly.webp',
   './assets/lamps/TWIN-calm.webp',
   './assets/lamps/TWIN-eyes.webp',
@@ -94,6 +98,23 @@ const ART_FILES = [
   './assets/lamps/VERA-sly.webp',
   './assets/ui/btn-dark.webp',
   './assets/ui/btn-red.webp',
+  './assets/ui/end.webp',
+  './assets/ui/hole.webp',
+  './assets/ui/lever-short.webp',
+  './assets/ui/lever.webp',
+  './assets/ui/life.webp',
+  './assets/ui/machine.webp',
+  './assets/ui/metal.webp',
+  './assets/ui/plaque.webp',
+  './assets/ui/rail-1.webp',
+  './assets/ui/rail-2.webp',
+  './assets/ui/rail-3.webp',
+  './assets/ui/rail-4.webp',
+  './assets/ui/rail-5.webp',
+  './assets/ui/room.webp'
+];
+// The tables in the light of the film (js/scene.js): kept one by one after everything else, so that they never stand in the way of the game.
+const FILM_FILES = [
   './assets/ui/film/AMPER-A.webp',
   './assets/ui/film/AMPER-C.webp',
   './assets/ui/film/AMPER-F.webp',
@@ -101,6 +122,13 @@ const ART_FILES = [
   './assets/ui/film/AMPER-bend.webp',
   './assets/ui/film/AMPER-face.webp',
   './assets/ui/film/AMPER-mask.webp',
+  './assets/ui/film/ARC-A.webp',
+  './assets/ui/film/ARC-C.webp',
+  './assets/ui/film/ARC-F.webp',
+  './assets/ui/film/ARC-N.webp',
+  './assets/ui/film/ARC-bend.webp',
+  './assets/ui/film/ARC-face.webp',
+  './assets/ui/film/ARC-mask.webp',
   './assets/ui/film/CAGE-A.webp',
   './assets/ui/film/CAGE-C.webp',
   './assets/ui/film/CAGE-F.webp',
@@ -136,6 +164,13 @@ const ART_FILES = [
   './assets/ui/film/NIXIE-bend.webp',
   './assets/ui/film/NIXIE-face.webp',
   './assets/ui/film/NIXIE-mask.webp',
+  './assets/ui/film/NYX-A.webp',
+  './assets/ui/film/NYX-C.webp',
+  './assets/ui/film/NYX-F.webp',
+  './assets/ui/film/NYX-N.webp',
+  './assets/ui/film/NYX-bend.webp',
+  './assets/ui/film/NYX-face.webp',
+  './assets/ui/film/NYX-mask.webp',
   './assets/ui/film/TWIN-A.webp',
   './assets/ui/film/TWIN-C.webp',
   './assets/ui/film/TWIN-F.webp',
@@ -184,6 +219,12 @@ const ART_FILES = [
   './assets/ui/film/room-CAGE-tall-X.webp',
   './assets/ui/film/room-CAGE-tall-city.webp',
   './assets/ui/film/room-CAGE-tall-when.webp',
+  './assets/ui/film/room-CAGE-wide-C.webp',
+  './assets/ui/film/room-CAGE-wide-F.webp',
+  './assets/ui/film/room-CAGE-wide-N.webp',
+  './assets/ui/film/room-CAGE-wide-X.webp',
+  './assets/ui/film/room-CAGE-wide-city.webp',
+  './assets/ui/film/room-CAGE-wide-when.webp',
   './assets/ui/film/room-FLICK-tall-C.webp',
   './assets/ui/film/room-FLICK-tall-F.webp',
   './assets/ui/film/room-FLICK-tall-N.webp',
@@ -214,6 +255,12 @@ const ART_FILES = [
   './assets/ui/film/room-NIXIE-tall-X.webp',
   './assets/ui/film/room-NIXIE-tall-city.webp',
   './assets/ui/film/room-NIXIE-tall-when.webp',
+  './assets/ui/film/room-NIXIE-wide-C.webp',
+  './assets/ui/film/room-NIXIE-wide-F.webp',
+  './assets/ui/film/room-NIXIE-wide-N.webp',
+  './assets/ui/film/room-NIXIE-wide-X.webp',
+  './assets/ui/film/room-NIXIE-wide-city.webp',
+  './assets/ui/film/room-NIXIE-wide-when.webp',
   './assets/ui/film/room-NYX-tall-C.webp',
   './assets/ui/film/room-NYX-tall-F.webp',
   './assets/ui/film/room-NYX-tall-N.webp',
@@ -247,20 +294,7 @@ const ART_FILES = [
   './assets/ui/film/room-wide-F.webp',
   './assets/ui/film/room-wide-N.webp',
   './assets/ui/film/room-wide-city.webp',
-  './assets/ui/film/room-wide-when.webp',
-  './assets/ui/hole.webp',
-  './assets/ui/lever-short.webp',
-  './assets/ui/lever.webp',
-  './assets/ui/life.webp',
-  './assets/ui/machine.webp',
-  './assets/ui/metal.webp',
-  './assets/ui/plaque.webp',
-  './assets/ui/rail-1.webp',
-  './assets/ui/rail-2.webp',
-  './assets/ui/rail-3.webp',
-  './assets/ui/rail-4.webp',
-  './assets/ui/rail-5.webp',
-  './assets/ui/room.webp'
+  './assets/ui/film/room-wide-when.webp'
 ];
 // END GENERATED
 const NETWORK_TIMEOUT_MS = 3500;
@@ -360,6 +394,17 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// The tables of the film come one by one, with the first request of the page: an activate event that waits for
+// them would hold every request back. A table that is missing here keeps its simpler look without a connection.
+let filmRun = null;
+async function keepFilm() {
+  if (self.navigator.connection && self.navigator.connection.saveData) return;
+  const cache = await caches.open(CACHE_NAME);
+  for (const asset of FILM_FILES) {
+    if (!(await cache.match(`${asset}?v=${VERSION}`))) await precacheVersioned(cache, asset, true).catch(() => {});
+  }
+}
+
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
@@ -382,6 +427,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname === scopePath ||
     url.pathname === `${scopePath}index.html`;
 
+  event.waitUntil(filmRun || (filmRun = keepFilm()));
   let finishBg = () => {};
   const bgPromise = new Promise((resolve) => {
     finishBg = resolve;
