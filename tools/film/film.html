@@ -9,7 +9,7 @@
 <body><canvas id="c"></canvas><div id="i">Στήνεται η σκηνή…</div>
 <script>
 'use strict';
-const Q = new URLSearchParams(location.search), DUR = 12, FPS = 24;
+const Q = new URLSearchParams(location.search), DUR = 12, FPS = 24, GAME = Q.has('game'); // GAME: the same scene set for the table of the game (layers.js)
 // ------------------------------------------------------------------ small maths
 const TAU = Math.PI * 2, V = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len: (a) => Math.hypot(a[0], a[1], a[2]), norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mix: (a, b, t) => a.map((v, i) => v + (b[i] - v) * t) };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, sss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); };
@@ -109,7 +109,7 @@ function wires() {
   lathe([[0.3, bz + 0.1], [0.2, bz + 0.35], [0.13, bz + 0.6], [0.15, bz + 0.78], [0.09, bz + 0.86], [0, bz + 0.88]], M.stem, { y: 0.1, n: 36 }); ball(0, 0.1, bz + 0.86, 0.05, M.moly, [1, 1, 1], 10);
 }
 // ------------------------------------------------------------------ the machine, as in tools/render/machine.py
-const K = 0.86, MX = -1.35, MY = -6.9, MZ = -3.5, PIV = [0, 1.75, 0.1], mp = (x, y, z) => [x * K + MX, y * K + MY, z * K + MZ], RAILY = 0.12, RAILZ = 0.36;
+const K = 0.86, MX = GAME ? 0 : -1.35, MY = -6.9, MZ = -3.5, PIV = [0, 1.75, 0.1], mp = (x, y, z) => [x * K + MX, y * K + MY, z * K + MZ], RAILY = GAME ? -0.3 : 0.12, RAILZ = GAME ? -1.42 : 0.36;
 function inMachine(f) { const old = G, t = new Mesh(); G = t; f(); G = old; const b = G.n; for (let k = 0; k < t.v.length; k += 9) { const p = mp(t.v[k], t.v[k + 1], t.v[k + 2]); G.vert(p, [t.v[k + 3], t.v[k + 4], t.v[k + 5]], t.v[k + 6], t.v[k + 7], t.v[k + 8]); } for (const i of t.i) G.i.push(i + b); }
 function machine() {
   box(0, 2.1, -1.55, 8, 4.2, 3.1, M.steel, 0.16, null, 0.3); box(0, 1.75, 0.05, 2.3, 3.3, 0.22, M.dark, 0.08, null, 0.25);
@@ -122,17 +122,17 @@ function machine() {
     for (const y of [0.35, 3.85]) cyl([s * 3.65, y, 0], [s * 3.65, y, 0.08], 0.11, M.bolt, 0.03, 6);
     box(s * 1.75, 1.35, 0.04, 0.75, 0.5, 0.12, M.ivory, 0.04);
   }
-  box(0, 0.16, 0.06, 7.3, 0.9, 0.2, M.rubber, 0.07); box(0, 0.16, 0.12, 7, 0.66, 0.1, M.black, 0.03);
+  if (GAME) { box(0, -0.04, -1.42, 7.3, 0.2, 1.25, M.rubber, 0.08); box(0, -0.12, -1.42, 7, 0.12, 1, M.black, 0.04); } else { box(0, 0.16, 0.06, 7.3, 0.9, 0.2, M.rubber, 0.07); box(0, 0.16, 0.12, 7, 0.66, 0.1, M.black, 0.03); }
   for (let k = 0; k < 5; k++) { const x = (k - 2) * 1.38; for (const e of [-1, 1]) cyl([x + e * 0.4, RAILY, RAILZ], [x + e * 0.62, RAILY, RAILZ], 0.27, M.brass, 0.04); cyl([x - 0.42, RAILY, RAILZ], [x + 0.42, RAILY, RAILZ], 0.17, M.tube, 0.05, 24); }
   // copper jaws that the lever falls into
-  for (const s of [-1, 1]) box(s * 0.24, 2.75, 0.46, 0.1, 0.44, 0.66, M.brass, 0.04); box(0, 2.75, 0.2, 0.8, 0.56, 0.16, M.rubber, 0.05);
+  for (const y of GAME ? [2.75, 0.75] : [2.75]) { for (const s of [-1, 1]) box(s * 0.24, y, 0.46, 0.1, 0.44, 0.66, M.brass, 0.04); box(0, y, 0.2, 0.8, 0.56, 0.16, M.rubber, 0.05); }
 }
 function lever() { // upright at the origin, turned by its own matrix
   cyl([0, 0, 0], [0, 0, 0.5], 0.3, M.bolt, 0.08); box(0, 0, 1.25, 0.24, 0.15, 1.9, M.brass, 0.03); cyl([0, 0, 1.95], [0, 0, 2.1], 0.26, M.bolt, 0.04);
   lathe([[0.2, 2.08], [0.27, 2.14], [0.25, 2.3], [0.23, 2.55], [0.27, 2.8], [0.3, 2.9], [0.36, 3.02], [0.385, 3.2], [0.34, 3.4], [0.2, 3.53], [0, 3.57]], M.ivory, { n: 48, sub: 2 }); cyl([-0.34, 0, 0], [0.34, 0, 0], 0.15, M.bolt, 0.03);
 }
 // ------------------------------------------------------------------ the room, with its round window
-const WIN = { x: 0.5, y: 9, z: 1.5, r: 6.1 };
+const WIN = GAME ? { x: 0, y: 9, z: 0.9, r: 5.2 } : { x: 0.5, y: 9, z: 1.5, r: 6.1 };
 function room() {
   const { x: wx, y: wy, z: wz, r: wr } = WIN, at = (a, r, y) => [wx + Math.cos(a) * r, y, wz + Math.sin(a) * r], dR = [wr, wr + 0.5, wr + 1.2, wr + 2.2, wr + 3.6, wr + 5.5, wr + 8, wr + 12, wr + 17];
   G.sheet(128, dR.length, M.wall, (i, j) => [at(i / 128 * TAU, dR[j], wy), [0, -1, 0]], true);           // the wall around the hole

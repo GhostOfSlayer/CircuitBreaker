@@ -26,7 +26,7 @@ const Table = (() => {
     close(); o = opts; d = o.duel; who = o.lesson ? { ...o.who, hit: 1, slip: 0 } : o.who; /* the first lamp keeps its word about its light */ me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; d.page = d.page || blank(); /* older saves have none */ if (solo() && (!d.light || who.id === 'NYX')) { page(who.id); keep(); } Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
-    Life.load(who.id); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
+    Life.load(who.id); Scene.open(who.id); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
   }
   async function play() {
     const t = token;
@@ -42,7 +42,7 @@ const Table = (() => {
     const won = d.winner === me; if (solo() && !d.told && (!d.light || who.id === 'NYX')) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
     Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
     if (solo()) ui.say = quote(d.spared ? T(TEXT.begThanks) : line(won ? who.lose : who.win));
-    ui.mode = 'wait'; if (d.spared) { render(); await pause(1900); return o.done({ won, winner: d.winner }); } if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(1900); o.done({ won, winner: d.winner });
+    ui.mode = 'wait'; if (d.spared) { render(); await pause(1900); return o.done({ won, winner: d.winner }); } if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(won && solo() && Scene.out() || 1900); o.done({ won, winner: d.winner });
   }
   // Down to its last life, this one asks to be left lit.
   async function beg() {
@@ -226,7 +226,7 @@ const Table = (() => {
   function bubble(k, mine = false) { const x = TEXT.cheers[k]; if (!x) return; const b = $('box').open && document.querySelector('#said') || $('cheer'); b.classList.toggle('mine', mine); b.textContent = (b.id === 'said' ? `${T(mine ? TEXT.you : TEXT.friend)}: ` : '') + T(x); b.hidden = false; Sound.speak(mine ? 1.2 : 0.9); clearTimeout(cheerOff); cheerOff = setTimeout(() => { $('cheer').hidden = true; }, 2600); }
   let lineOff = 0; function line_(x) { const l = $('line'), was = l.dataset.bad; clearTimeout(lineOff); if (x) { l.dataset.bad = '1'; l.textContent = x; l.hidden = false; } else if (was) { delete l.dataset.bad; l.textContent = T(TEXT.lineBack); lineOff = setTimeout(() => { l.hidden = true; }, 2200); } }
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu, #talk, #cheers')) skip(); });
-  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); $('veil').innerHTML = ''; $('cheer').hidden = $('cheers').hidden = $('line').hidden = true; delete $('line').dataset.bad; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
+  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); Scene.close(); $('veil').innerHTML = ''; $('cheer').hidden = $('cheers').hidden = $('line').hidden = true; delete $('line').dataset.bad; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
   return { open, close, art, cheer, bubble, line: line_, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();

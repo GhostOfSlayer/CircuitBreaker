@@ -65,6 +65,9 @@ button:active:not(:disabled){transform:translateY(2px);filter:brightness(.8)}
 /* The living lamp (js/life.js): its portrait without eyes, and the eyes on their own. */
 #life{position:absolute;inset:0;animation:breathe 4.5s ease-in-out infinite alternate}#life:not([hidden])~#face{opacity:0}#lamp #face{transition:none}#life i{position:absolute;transition:translate .16s ease-out,scale .06s linear}.doubt #life{filter:brightness(.8)}
 #life[data-rail="4"]{animation:nerves .34s ease-in-out infinite alternate}#life[data-rail="5"]{animation:nerves .2s ease-in-out infinite alternate}@keyframes nerves{0%{transform:translate(-.35%,0)}50%{transform:translate(.1%,.3%)}100%{transform:translate(.35%,-.1%)}}
+/* The table in the light of the film (js/scene.js): one canvas draws the room, the lamp and the machine. What it replaces stays on the page, unseen, because the canvas reads from it. */
+#film{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;animation:film .5s both}@keyframes film{from{opacity:0}}
+.film #lamp>*,.film #lamp::before,.film #machine,.film #veil,.film #stage::after,.film #stage::before{visibility:hidden}.film .flash::after,.film.flash::after{opacity:0}.film #stage{background:#050505}.film .recoil{filter:none!important}
 /* How each boss comes in and goes out. */
 .in-CAGE:not(.still){animation:drop 1.3s cubic-bezier(.5,0,.9,.5) both}@keyframes drop{0%{transform:translate(-50%,-125%)}34%{transform:translate(-50%,3%);animation-timing-function:ease-out}42%{transform:translate(-50%,-6%)}50%{transform:translate(-50%,1%)}56%{transform:translate(-50%,-2%)}62%,100%{transform:translate(-50%,0)}}.in-CAGE:not(.still) #dark{animation:lights 1.3s both}.in-CAGE::before{animation:rise 1.3s both}
 @keyframes lights{0%,70%{opacity:1}100%{opacity:0}}@keyframes rise{0%,60%{opacity:0}100%{opacity:1}}
@@ -135,7 +138,7 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--dim);text-de
 #stage{background:none;overflow:visible}#stage>*{--w:min(100cqw,80cqh,860px);--lt:26px;--lh:calc(100% - var(--w)*.47 - 26px)}
 #veil{right:calc(var(--pan)*-1)}#stage::before{content:"";position:absolute;z-index:-1;inset:0 calc(var(--pan)*-1) 0 0;background:url(../assets/ui/room.webp) 50% 30%/cover}#stage::after{right:calc(var(--pan)*-1);background:radial-gradient(circle at 33% 45%,transparent 25%,#02070acc 85%)}
 #machine::before,#machine::after{content:"";position:absolute;top:13.2%;height:5.6%;width:60vw;background:linear-gradient(#121b1c,#1f2e32 45%,#0e1b1f 62%,#070e0e)}#machine::before{right:99.9%}#machine::after{left:99.9%}
-#desk{flex:none;align-self:center;width:calc(var(--pan) - 24px);margin-right:24px;min-height:0;padding:16px 16px 14px;border-radius:8px;box-shadow:0 0 0 1px #3a5259,0 18px 60px #000d,inset 0 1px 0 #ffffff1f}.glass{margin:0 -4px 10px;padding-bottom:12px}#msg{min-height:78px}#acts{min-height:112px;align-content:start}
+#film{width:100vw;height:100dvh}#desk{flex:none;align-self:center;width:calc(var(--pan) - 24px);margin-right:24px;min-height:0;padding:16px 16px 14px;border-radius:8px;box-shadow:0 0 0 1px #3a5259,0 18px 60px #000d,inset 0 1px 0 #ffffff1f}.glass{margin:0 -4px 10px;padding-bottom:12px}#msg{min-height:78px}#acts{min-height:112px;align-content:start}
 #leave{right:calc(var(--pan)*-1 + 8px)}#menu{right:calc(var(--pan)*-1 + 54px)}
 #who{left:28px;top:20px}#who h1{font-size:clamp(40px,5vw,72px)}#tag{font-size:18px}#who .bulbs i{width:22px;height:30px}#who .bulbs.many i{width:15px!important;height:24px}
 .say,.say.mood{right:auto;left:calc(50% + var(--lh)*.24);max-width:min(300px,28cqw);font-size:clamp(18px,1.9vw,28px)}.say.left{left:auto;right:calc(50% + var(--lh)*.3)}#say2{left:calc(50% + var(--lh)*.3);font-size:clamp(18px,1.9vw,28px)}.say.left{font-size:clamp(18px,1.9vw,28px)}
