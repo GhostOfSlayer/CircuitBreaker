@@ -48,6 +48,6 @@ def film(v):   # the tone curve of the film, for the plates: they are plain pict
 if have('plate-metal'):
     t=pic(film(raw('plate-metal')[...,:3])); q=Image.new('RGB',(720,1440)); q.paste(t,(0,0)); q.paste(t.transpose(Image.FLIP_TOP_BOTTOM),(0,720)); save(q.resize((640,1280),Image.LANCZOS),'metal',84)
     for n in('red','dark','hole'):
-        a=raw('plate-'+n); al=np.clip(a[...,3:],0,1); i=pic(np.concatenate([film(a[...,:3]/np.maximum(al,.05)),al],2)); i=i.resize((360,146) if n!='hole' else (330,330),Image.LANCZOS)
+        a=raw('plate-'+n); al=np.clip(a[...,3:],0,1); i=pic(np.concatenate([film(a[...,:3]/np.maximum(al,.05)*np.array([1.45,1.75,1.95] if n=='dark' else [1,1,1])),al],2)); i=i.resize((360,146) if n!='hole' else (330,330),Image.LANCZOS)
         if n=='hole': m=Image.new('L',i.size,0); m.paste(255,(9,9,i.width-9,i.height-9)); from PIL import ImageFilter; i.putalpha(m.filter(ImageFilter.GaussianBlur(4)))
         save(i,'plate-'+n,86)

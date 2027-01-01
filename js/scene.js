@@ -41,7 +41,7 @@ void main(){o=mix(at(uPick.x),at(uPick.y),uPick.z);}`;
   // Dust that floats in the light, and the stars.
   const VDUST = H + `uniform vec2 uRes;uniform vec4 uBox;uniform vec3 uF;uniform vec4 uOn;uniform float uT,uPx;out vec3 c;float h(float n){return fract(sin(n*78.233)*43758.5453);}void main(){float i=float(gl_VertexID)+1.,z=h(i*1.7),s=h(i*4.1);vec2 p=vec2(h(i),h(i*2.3))*vec2(1.2)-.1;p+=vec2(sin(uT*.21*(.5+s)+i),cos(uT*.17+i*1.7))*.02;p.y=fract(p.y-uT*.0035*(1.+2.*s)*(z+.4));vec2 q=p*uRes;gl_Position=vec4(q/uRes*2.-1.,0.,1.);gl_Position.y*=-1.;float near=pow(z,5.);float r=mix(.55,1.5,s*s)+near*7.;gl_PointSize=r*uPx*2.;
  vec2 d=(q-uBox.xy)/uBox.z;float g=1./(dot(d,d)+.5);c=(uF*g*.11+uOn.y*vec3(.55,.2,.06)*(.10+.5*smoothstep(4.5,1.,length(d)))+uOn.z*vec3(.02,.035,.06))*(.25+1.3*s*s)*(.6+.4*sin(uT*1.9*(1.+s)+i*3.))/(r*r)*16.;}`, FDUST = H + `in vec3 c;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(c*smoothstep(1.,.5,d),0.);}`;
-  const VSTAR = H + `uniform vec2 uRes;uniform vec4 uBox;uniform float uT,uPx,uK;out vec3 c;float h(float n){return fract(sin(n*12.9898)*43758.5453);}void main(){float i=float(gl_VertexID)+1.,m=pow(h(i*3.7),6.);vec2 p=(vec2(h(i),h(i*2.1))*2.-1.)*vec2(3.4,1.);p.y=-.75-1.75*abs(p.y);vec2 q=uBox.xy+p*uBox.z;gl_Position=vec4(q/uRes*2.-1.,0.,1.);gl_Position.y*=-1.;float r=.9+1.5*m;gl_PointSize=r*uPx*2.;if(length(p-vec2(0.,.05))>3.25)gl_Position=vec4(9.);c=mix(vec3(1.,.8,.6),vec3(.65,.82,1.),h(i*5.1))*(.16+1.6*m)*(1.+.35*sin(uT*(2.+4.*h(i*7.))+i))*smoothstep(0.,.25,uK*1.25-h(i*9.3));}`;
+  const VSTAR = H + `uniform vec2 uRes;uniform vec4 uBox;uniform float uT,uPx,uK;out vec3 c;float h(float n){return fract(sin(n*12.9898)*43758.5453);}void main(){float i=float(gl_VertexID)+1.,m=pow(h(i*3.7),6.);vec2 p=(vec2(h(i),h(i*2.1))*2.-1.)*vec2(3.4,1.);p.y=-.75-1.75*abs(p.y);vec2 q=uBox.xy+p*uBox.z;gl_Position=vec4(q/uRes*2.-1.,0.,1.);gl_Position.y*=-1.;float r=.9+1.5*m;gl_PointSize=r*uPx*2.;if(length(p-vec2(0.,.05))>3.25)gl_Position=vec4(9.);c=mix(vec3(1.,.8,.6),vec3(.65,.82,1.),h(i*5.1))*(.24+2.2*m)*(1.+.35*sin(uT*(2.+4.*h(i*7.))+i))*smoothstep(0.,.25,uK*1.25-h(i*9.3));}`;
   const FDOWN = H + `uniform sampler2D tX;uniform float uFirst;in vec2 v;out vec4 o;vec3 g(vec2 u){vec3 c=max(texture(tX,u).rgb,0.);return uFirst>.5?c/(1.+max(c.r,max(c.g,c.b))*.04):c;}void main(){vec2 p=1./vec2(textureSize(tX,0));vec3 c=g(v)*.25;c+=(g(v+p)+g(v-p)+g(v+p*vec2(1.,-1.))+g(v+p*vec2(-1.,1.)))*.125;c+=(g(v+p*vec2(2.,0.))+g(v-p*vec2(2.,0.))+g(v+p*vec2(0.,2.))+g(v-p*vec2(0.,2.)))*.0625;o=vec4(c,1.);}`;
   const FUP = H + `uniform sampler2D tX;in vec2 v;out vec4 o;void main(){vec2 p=1./vec2(textureSize(tX,0));vec3 c=texture(tX,v).rgb*4.;c+=(texture(tX,v+vec2(p.x,0.)).rgb+texture(tX,v-vec2(p.x,0.)).rgb+texture(tX,v+vec2(0.,p.y)).rgb+texture(tX,v-vec2(0.,p.y)).rgb)*2.;c+=texture(tX,v+p).rgb+texture(tX,v-p).rgb+texture(tX,v+p*vec2(1.,-1.)).rgb+texture(tX,v+p*vec2(-1.,1.)).rgb;o=vec4(c/16.*.9,1.);}`;
   // The same last step as the film: bloom, the tone curve, the corners, a little grain. uText: a shade behind the name of the lamp.
@@ -106,8 +106,8 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     const hush = body.contains('hush') ? 1 : 0, blown = body.contains('blown') ? 1 : 0; s.hush = follow(s.hush, Math.max(hush, blown), dt, 0.2);
     // A live lever pulls the current out of the city: street after street goes dark for a moment, and comes back.
     let clock = -0.2, night = 0, city = 1; const five = blown || s.hitAt > 0 && s.big; if (s.hitAt > 0 && hit < 0.1) s.big = blown || +$('stage').dataset.rail > 4; if (hit < 4) { const top = five ? 1.9 : 0.75; clock = mix(-0.2, top, ss(0.05, five ? 1 : 0.8, hit)) - (top + 0.2) * ss(five ? 1.9 : 1.1, five ? 3.9 : 2.6, hit); }
-    if (s.endAt) { const e = now - s.endAt; clock = mix(-0.2, 1.25, ss(0.35, 1.9, e)); night = ss(1.2, 2.6, e); }
-    s.clock = clock; city = 1 - 0.55 * ss(0, 1.25, clock) * (s.endAt ? 1.45 : 1); s.night = night; s.city = city * (1 - 0.8 * s.hush) * (s.endAt ? 1 - 0.55 * night : 1); s.arc = hit < 1 ? Math.exp(-hit * 6) * (calm ? 0.5 : 1) : 0;
+    if (s.endAt) { const e = now - s.endAt; clock = mix(-0.2, 1.75, ss(0.35, 2.2, e)); night = ss(1.2, 2.6, e); }
+    s.clock = clock; city = 1 - 0.55 * ss(0, 1.25, clock) * (s.endAt ? 1.45 : 1); s.night = night; s.city = city * (1 - 0.8 * s.hush) * (s.endAt ? 1 - 0.93 * night : 1); s.arc = hit < 1 ? Math.exp(-hit * 6) * (calm ? 0.5 : 1) : 0;
     const rail = +$('stage').dataset.rail || 0; for (let k = 0; k < 5; k++) s.rail[k] = follow(s.rail[k], k < rail && !s.endAt ? (rail > 4 && !calm ? 1 + 0.22 * Math.sin(now * 6.3 + k) : 0.9 + 0.1 * rail / 5) : 0, dt, k < rail ? 0.09 : 0.3);
     const smile = s.endAt ? ss(2.1, 3.1, now - s.endAt) : 0, src = $('face').src, want = [src.includes('-calm') ? 1 : 0, src.includes('-sly') ? 1 : 0, hurt ? 1 : 0, off ? 1 : 0]; for (let k = 0; k < 4; k++) s.pose[k] = follow(s.pose[k], want[k], dt, 0.045); s.ember = smile * (1 + 0.08 * Math.sin(now * 3));
     // It looks around only when js/life.js would let it: calm, and without a sign.
@@ -122,13 +122,13 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     const pivot = [lw / 2, lh * 0.54], breathe = [0, sway(2, 0.012) * unit, 1 + sway(1, 0.0025)]; // the lamp as the page moves it, and its breath
     const M = [m[0] * breathe[2], m[1] * breathe[2], m[2] * breathe[2], m[3] * breathe[2]], B = [cx + pivot[0] + m[4] * R - M[0] * pivot[0] - M[2] * pivot[1], cy + pivot[1] + m[5] * R + breathe[1] - M[1] * pivot[0] - M[3] * pivot[1]];
     const quadOf = (a, b, c, d) => ({ uA: [M[0] * (c - a), M[1] * (c - a), M[2] * (d - b), M[3] * (d - b)], uB: [B[0] + M[0] * a + M[2] * b, B[1] + M[1] * a + M[3] * b], uCut: [0, 0, 1, 1], uRes: res });
-    const lit = s.fil < 1.3 ? s.fil : 1.3 + (s.fil - 1.3) * 0.5, wc = wire(clamp(0.62 + 0.16 * lit, 0, 0.84)), fil = wc.map((c, k) => c / W0[k] * lit), ember = [0.07 * s.ember, 0.02 * s.ember, 0.009 * s.ember], uF = fil.map((c, k) => c * (1 + 0.15 * s.hush) + ember[k]), uOn = [0, s.city, s.night * 1.15, s.clock], far = uF.map((c) => c * (1 - 0.62 * s.hush)), arc = [s.arc, s.arc, s.arc];
+    const lit = s.fil < 1.3 ? s.fil : 1.3 + (s.fil - 1.3) * 0.5, wc = wire(clamp(0.62 + 0.16 * lit, 0, 0.84)), fil = wc.map((c, k) => c / W0[k] * lit), ember = [0.07 * s.ember, 0.02 * s.ember, 0.009 * s.ember], uF = fil.map((c, k) => c * (1 + 0.15 * s.hush) + ember[k]), uOn = [0, s.city, s.night * 1.5, s.clock], far = uF.map((c) => c * (1 - 0.62 * s.hush)), arc = [s.arc, s.arc, s.arc];
     // the room hangs on the place of the lamp, not on the lamp: it stays where it is when he moves
     const lx = cx - lw / 2, back = T.room === 'wide' ? [-10, -9, 17, 4.2] : [-5.4, -9, 5.4, 4.2], bx = lx + (3.1 + back[0]) * unit + sway(0, 0.02) * unit, by = cy + (3.1 - back[3]) * unit, bw = (back[2] - back[0]) * unit, bh = (back[3] - back[1]) * unit, N = T.noise, heart = [-back[0], back[3] - 0.55];
     const room = { tF: T.rF, tC: T.rC, tN: T.rN, tCity: T.rCity, tWhen: T.rWhen, tNoise: N, uF: far, uOn, uT: s.t, uSmoke: [heart[0], heart[1], back[2] - back[0], back[3] - back[1]] };
     to(F.main); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(P.vao || (P.vao = gl.createVertexArray()));
     use(P.room, { ...room, uA: [bw, 0, 0, bh], uB: [bx, by], uCut: [0, 0, 1, 1], uRes: res }); quad(); gl.enable(gl.BLEND);
-    const px = Math.max(1, R * 0.75), head = [lx + lw / 2, cy + lh * 0.37, unit]; if (s.night > 0.01) { gl.blendFunc(gl.ONE, gl.ONE); use(P.star, { uRes: res, uBox: [...head, 0], uT: s.t, uPx: px * 0.8, uK: s.night }); gl.drawArrays(gl.POINTS, 0, 90); }
+    const px = Math.max(1, R * 0.75), head = [lx + lw / 2, cy + lh * 0.37, unit]; if (s.night > 0.01) { gl.blendFunc(gl.ONE, gl.ONE); use(P.star, { uRes: res, uBox: [...head, 0], uT: s.t, uPx: px * 0.8, uK: s.night }); gl.drawArrays(gl.POINTS, 0, 150); }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const LH = lh * 8.4 / 6.9; /* his coat goes on below his place, behind the machine */ use(P.lamp, { ...room, ...quadOf(0, 0, lw, LH), uTF: T.lF, uTC: T.lC, uTN: T.lN, uTA: T.lA, uTM: T.lM, uTB: T.lB, uArc: arc, uBody: uF, uRoom: [(B[0] - bx) / bw, (B[1] - by) / bh, M[0] * lw / bw, M[3] * LH / bh] }); quad();
     const fx = (x) => (x + 3.1) / 6.2 * lw, fy = (z) => (3.1 - z) / 6.9 * lh, hot = wire(clamp(0.62 + 0.16 * s.face)).map((c, k) => c * 9 * s.face + [0.62, 0.085, 0.008][k] * s.ember); use(P.face, { ...quadOf(fx(-1.25), fy(1.35), fx(1.25), fy(-0.55)), tFace: T.face, uHot: hot, uCold: [0.055 * s.city + 0.02, 0.04 * s.city + 0.02, 0.03 * s.city + 0.025], uPose: s.pose, uEye: [...s.gaze, s.open, 0] }); quad();
     // the machine and the lever
@@ -140,16 +140,16 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     to(null); use(P.last, { tX: F.main.t, tB: F.b[0].t, uRes: res, uEnd: [1.25 + 0.5 * s.night, s.night, s.t, (lx + lw / 2) / cv.width], uText: [0.72, 150, R] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(ms) {
-    if (!live) return; raf = requestAnimationFrame(tick); const now = ms / 1000, dt = now - last; if (document.hidden) return;
+    if (!live) return; raf = requestAnimationFrame(tick); const now = ms / 1000, dt = now - last; if (document.hidden || dt <= 0) return; // the clock of a frame may be a little behind the one that started the scene
     const busy = S.was !== 'rest' || S.cls || S.endAt || S.hush > 0.02 || now - S.hitAt < 4; if (!busy && !(odd = !odd) && dt < 0.025) return; // nothing happens: half the pictures are enough, and the phone stays cool
     last = now; step(now, Math.min(dt, 0.1)); seen(dt, busy); draw();
   }
   // Too slow for this device? Fewer pixels, never other colours. If that does not help (a phone that saves its battery draws 30 a second whatever we do), the pixels come back.
-  let tried = 0, settled = false; const least = () => Math.min(1, 0.62 / Math.min(devicePixelRatio || 1, 2));
+  let tried = 0, settled = false; const least = () => Math.min(1, (wide.matches ? 0.45 : 0.62) / Math.min(devicePixelRatio || 1, 2));
   function seen(dt, busy) {
-    slow = mix(slow, Math.min(dt, 0.25) * 1000 / (busy ? 1 : 1.5), 0.06); if (last - seenAt < 1.2) return;
+    slow = mix(slow, Math.min(dt, 0.25) * 1000 / (busy ? 1 : 1.5), 0.06); if (last - seenAt < 1.2 || seenAt > 1e8) return;
     if (tried && !settled) { if (slow > tried * 0.9 && slow < 60) { scale = Math.min(1, scale / 0.8); settled = true; seenAt = last; return fit(); } tried = 0; }
-    if (slow > (settled ? 60 : 26) && scale > least()) { tried = slow; scale = Math.max(least(), scale * (slow > 60 ? 0.6 : 0.8)); seenAt = last; fit(); } else if (slow > 140 && scale <= least() && last - seenAt > 6) { dead = true; hide(); } // far too weak: the table of before is better than a stuttering one
+    if (slow > (settled ? 60 : 26) && scale > least()) { tried = slow; scale = Math.max(least(), scale * (slow > 60 ? 0.6 : 0.8)); seenAt = last; fit(); } else if (slow > 100 && scale <= least() && last - seenAt > 6) { dead = true; hide(); } // far too weak: the table of before is better than a stuttering one
   }
   function fit() { const r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2) * scale; if (r.width > 1 && r.height > 1) size(Math.round(r.width * k / 2) * 2, Math.round(r.height * k / 2) * 2); }
   function show() {
@@ -165,6 +165,6 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     open(x) { id = x; if (LAMPS.includes(x)) { if (got.startsWith(x)) show(); else load(x); } else hide(); }, close() { id = ''; hide(); },
     // The lamp has lost: it burns out, its streets follow, and its glass fills with stars. Returns how long that takes.
     out() { if (!live) return 0; S.endAt = S.t; return 3600; },
-    still: (t, f) => { cancelAnimationFrame(raf); scale = 1; fit(); if (f) f(S); step(t, 1); draw(); }, state: () => S // for tools/shots
+    still: (t, f) => { cancelAnimationFrame(raf); scale = 1; fit(); if (f) f(S); step(t, 1); draw(); }, state: () => S, sharp() { scale = 1; settled = true; slow = 16; fit(); seenAt = 1e9; } // for tools/shots and testers: every pixel, however slow
   };
 })();
