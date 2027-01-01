@@ -5,6 +5,7 @@ const Table = (() => {
   let d, o, who, me = 0, ui, token = 0, skip = null, decide = null; const notes = store.get('notes', {});
   const FRAME = { rest: 0, near: 3, far: 6, nearHot: 7, farHot: 8 };
   const art = (id, pose = 'calm') => `./assets/lamps/${id}-${pose}.webp?v=${APP_VERSION}`;
+  const room = (id) => `<i class="room" style="background-image:url('./assets/lamps/${id}-room.webp?v=${APP_VERSION}')"></i>`; // behind its portrait on the other screens
   const page = (id) => notes[id] || (notes[id] = { w: 0, l: 0 });
   const blank = () => ({ n: 0, lies: 0, live: 0, on: 0, onLies: 0, onLive: 0, a: [0, 0, 0, 0], L: [], T: [], left: -1 }); // what you saw at this table: signs change, so it goes with the duel
   const line = (a) => T(a[Math.random() * a.length | 0]);
@@ -227,6 +228,6 @@ const Table = (() => {
   let lineOff = 0; function line_(x) { const l = $('line'), was = l.dataset.bad; clearTimeout(lineOff); if (x) { l.dataset.bad = '1'; l.textContent = x; l.hidden = false; } else if (was) { delete l.dataset.bad; l.textContent = T(TEXT.lineBack); lineOff = setTimeout(() => { l.hidden = true; }, 2200); } }
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu, #talk, #cheers')) skip(); });
   function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); Scene.close(); $('veil').innerHTML = ''; $('cheer').hidden = $('cheers').hidden = $('line').hidden = true; delete $('line').dataset.bad; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
-  return { open, close, art, cheer, bubble, line: line_, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
+  return { open, close, art, room, cheer, bubble, line: line_, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();

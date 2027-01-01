@@ -6,7 +6,7 @@ const Card = (() => {
   // { day, score, lamps: [{ id, off } or null], streak }. Returns a canvas.
   async function draw({ day, score, lamps, streak = 0 }) {
     const c = document.createElement('canvas'), g = c.getContext('2d'), font = getComputedStyle($('name')).fontFamily; c.width = W; c.height = H;
-    const [room, ...faces] = await Promise.all([load('./assets/ui/room.webp'), ...lamps.map((l) => l && load(Table.art(l.id, l.off ? 'off' : 'calm')))]);
+    const [room, ...faces] = await Promise.all([load('./assets/ui/room.webp'), ...lamps.map((l) => l && load(Table.art(l.id, l.off ? 'rest' : 'calm')))]);
     g.fillStyle = '#050c0e'; g.fillRect(0, 0, W, H); if (room) g.drawImage(room, 0, room.height * 0.1, room.width, room.width * H / W, 0, 0, W, H); g.fillStyle = '#02070a8c'; g.fillRect(0, 0, W, H);
     const text = (s, y, size, color, x = W / 2, weight = 800) => { g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 14; g.fillText(s, x, y, W - 80); g.shadowBlur = 0; };
     text('CIRCUIT BREAKER', 130, 104, '#f3ead6'); text(`${T(TEXT.daily)} · ${day.split('-').reverse().join('/')}`, 200, 50, '#ffbe6a', W / 2, 600);

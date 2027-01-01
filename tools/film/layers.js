@@ -53,6 +53,7 @@ Film.layer = ({ what, lit = 'C', rect, w, h, N = 24, lens = 0, lever: ang = null
 // The plates that carry the words and the buttons: the same painted steel, close to us, under one warm light from above and the cool panes.
 const PLATE = prog(VS_MAIN, FS_MAIN.replace('uniform vec3 uWire,uOwn;', 'uniform vec3 uWire,uOwn,uPaint;').replace('vM==0?vec3(.062,.092,.098)', 'vM==0?uPaint').replace('float ch=smoothstep(.60,.64,', 'float ch=smoothstep(.63,.67,').replace('rust=smoothstep(.54,.72,', 'rust=.45*smoothstep(.54,.72,'));
 const PLATES = { metal() { box(0, 0.3, 0, 12, 0.6, 12, M.steel, 0.02, null, 0.4); }, red() { box(0, 0.35, 0, 4, 0.7, 1.6, M.steel, 0.15, null, 0.2); }, dark() { box(0, 0.35, 0, 4, 0.7, 1.6, M.steel, 0.15, null, 0.2); },
+  plaque() { box(0, 0.35, 0, 6.1, 0.7, 6.1, M.steel, 0.13, null, 0.3); for (const a of [-1, 1]) for (const b of [-1, 1]) ball(a * 2.66, 0.0, b * 2.66, 0.13, M.bolt, [1, 0.7, 1], 14); },
   hole() { const r = 0.40; box(0, 0.9, 0, 6, 0.2, 6, M.black, 0.01); for (const q of [-1, 1]) { box(q * 2.9, 0.25, 0, r * 2, 0.7, 6.9, M.steel, 0.1, null, 0.3); box(0, 0.25, q * 2.9, 6.9, 0.7, r * 2, M.steel, 0.1, null, 0.3); } } };
 Film.plate = ({ kind, w, h, hw, hh, N = 16, paint = [0.062, 0.092, 0.098], at = [0, 0, 0], key = 90, pane = 1 }) => {
   size(w, h); to(R.acc); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); const old = G; G = new Mesh(); PLATES[kind](); const mesh = upload(G); G = old; const mod = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...at, 1]), eye = [at[0], at[1] - 22, at[2]];

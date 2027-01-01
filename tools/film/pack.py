@@ -67,9 +67,11 @@ def film(v):   # the tone curve of the film, for the plates: they are plain pict
     v=v*1.25; A=np.array([[.842479,.0784336,.0792237],[.0423282,.878469,.0791661],[.0423757,.0784336,.879143]]); v=np.clip(np.log2(np.maximum(v@A.T,1e-10)),-12.47393,4.026069); v=(v+12.47393)/16.5; x2=v*v;x4=x2*x2
     v=15.5*x4*x2-40.14*x4*v+31.96*x4-6.868*x2*v+.4298*x2+.1191*v-.00232; l=(v@np.array([.2126,.7152,.0722]))[...,None]; v=np.maximum(v,0)**1.36; l=(v@np.array([.2126,.7152,.0722]))[...,None]; v=l*.985+(v-l)*1.32
     B=np.array([[1.196879,-.098021,-.09903],[-.0528969,1.151903,-.0989612],[-.0529716,-.0980435,1.1510737]]); return np.clip(v@B.T,0,1)
-if have('plate-metal'):
-    t=pic(film(raw('plate-metal')[...,:3])); q=Image.new('RGB',(720,1440)); q.paste(t,(0,0)); q.paste(t.transpose(Image.FLIP_TOP_BOTTOM),(0,720)); save(q.resize((640,1280),Image.LANCZOS),'metal',84)
-    for n in('red','dark','hole'):
-        a=raw('plate-'+n); al=np.clip(a[...,3:],0,1); i=pic(np.concatenate([film(a[...,:3]/np.maximum(al,.05)*np.array([1.45,1.75,1.95] if n=='dark' else [1,1,1])),al],2)); i=i.resize((360,146) if n!='hole' else (330,330),Image.LANCZOS)
+if have('plate-plaque') or have('plate-metal'):
+  if have('plate-metal'):
+    t=pic(film(raw('plate-metal')[...,:3])); q=Image.new('RGB',(720,1440)); q.paste(t,(0,0)); q.paste(t.transpose(Image.FLIP_TOP_BOTTOM),(0,720)); save(q.resize((640,1280),Image.LANCZOS),'../metal',84)
+  for n in('red','dark','hole','plaque'):
+        if not have('plate-'+n): continue
+        a=raw('plate-'+n); al=np.clip(a[...,3:],0,1); i=pic(np.concatenate([film(a[...,:3]/np.maximum(al,.05)*np.array([1.45,1.75,1.95] if n=='dark' else [1,1,1])),al],2)); i=i.resize((360,146) if n in('red','dark') else (330,330) if n=='hole' else (480,480),Image.LANCZOS)
         if n=='hole': m=Image.new('L',i.size,0); m.paste(255,(9,9,i.width-9,i.height-9)); from PIL import ImageFilter; i.putalpha(m.filter(ImageFilter.GaussianBlur(4)))
-        save(i,'plate-'+n,86)
+        save(i,'../'+{'red':'btn-red','dark':'btn-dark'}.get(n,n),86)

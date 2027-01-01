@@ -43,7 +43,7 @@ const App = (() => {
 
   function home() {
     show('home'); document.title = `CIRCUIT BREAKER v${APP_VERSION}`; const r = saved('night'), log = dayLog(), top = best(); if (r) Scene.soon(r.id);
-    $('home').innerHTML = `<div class="hero${top.won ? ' stars' : ''}" aria-hidden="true">${top.won ? starry(45, 70, 0) : ''}<img class="l" src="${Table.art('VERA', top.won ? 'off' : 'calm')}" alt=""><img class="r" src="${Table.art('AMPER', top.won ? 'off' : 'calm')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
+    $('home').innerHTML = `<div class="hero${top.won ? ' stars' : ''}" aria-hidden="true">${Table.room('FLICK')}${top.won ? starry(45, 70, 0) : ''}<img class="l" src="${Table.art('VERA', top.won ? 'rest' : 'calm')}" alt=""><img class="r" src="${Table.art('AMPER', top.won ? 'rest' : 'calm')}" alt=""><img class="c" src="${Table.art('FLICK', 'sly')}" alt=""></div><h1>Circuit Breaker</h1><p class="pitch">${T(TEXT.tag)}</p>
       <nav>${!learned() && !r ? btn('night', TEXT.play, T(TEXT.playSub), 'main') : r ? btn('cont', TEXT.cont, T(TEXT.contSub, r.at + 1, num(Run.score(r))), 'main') + btn('night', TEXT.night) : btn('night', TEXT.night, T(TEXT.nightSub), 'main')}
       <div class="pair">${btn('online', TEXT.online, T(TEXT.onlineSub))}${btn('pvp', TEXT.pvp, T(TEXT.pvpSub))}${btn('daily', TEXT.daily, [log.score === null ? streak() > 1 ? '' : T(TEXT.dailySub) : T(TEXT.dailyDone, log.score), streak() > 1 ? T(TEXT.streak, streak()) : ''].filter(Boolean).join(' · '))}${btn('list', TEXT.list, T(TEXT.listSub))}</div>${learned() || bank().coins ? `<div class="${keyed() ? 'pair' : 'one'}">${btn('shop', TEXT.shop, T(TEXT.shopSub, num(bank().coins), top.pot && !keyed() ? num(top.pot) : ''))}${keyed() ? btn('arc', TEXT.arc, T(TEXT.arcSub, saved('siege') ? saved('siege').at + 1 : 0, held().at)) : ''}</div>` : ''}</nav>
       <div class="foot">${[['how', TEXT.how], ['settings', TEXT.set], ['lang', TEXT.other], ['feedback', TEXT.fb], ...(Keys.can() ? [['full', TEXT.full]] : []), ...(Install.installed() ? [] : [['install', TEXT.install]])].map(([k, t]) => `<button class="plain" data-do="${k}">${T(t)}</button>`).join('')}</div><p class="tiny">v${APP_VERSION} · ${T(TEXT.aiNote)}</p>`;
@@ -87,16 +87,16 @@ const App = (() => {
     } });
   }
   const lit = (id) => Boolean(run.spared && run.spared.includes(id)); // you let this one stay lit
-  const trail = () => `<ol class="trail">${Run.plan(run).map((p, i) => { const boss = p.pool.every((id) => rivalById(id).boss), id = run.beat[i]; return `<li class="${i === run.at ? 'now' : ''}${boss ? ' boss' : ''}">${id ? `<img src="${Table.art(id, lit(id) ? 'calm' : 'off')}" alt="${id}">` : i + 1}</li>`; }).join('')}</ol>`;
+  const trail = () => `<ol class="trail">${Run.plan(run).map((p, i) => { const boss = p.pool.every((id) => rivalById(id).boss), id = run.beat[i]; return `<li class="${i === run.at ? 'now' : ''}${boss ? ' boss' : ''}">${id ? `<img src="${Table.art(id, lit(id) ? 'calm' : 'rest')}" alt="${id}">` : i + 1}</li>`; }).join('')}</ol>`;
   const kept = () => run.perks.length ? `<h3>${T(TEXT.kept)}</h3><ul class="notes">${run.perks.map((p) => `<li><b>${T(TEXT.perks[p][0])}</b> ${T(TEXT.perks[p][1])}</li>`).join('')}</ul>` : '';
   // The city: seven districts, lit or dark. Above a dark one there is a star.
   const cityRow = () => `<p class="city" role="img" aria-label="${T(TEXT.districts, run.city)}">${Array.from({ length: 7 }, (_, i) => `<i class="${i < run.city ? 'on' : ''}"></i>`).join('')}</p><p class="stat">${T(TEXT.arcLives, run.hp)} · ${T(TEXT.hold, run.hold, run.hold)}<br>${T(TEXT.districts, run.city)}</p>`;
   const arcCard = (p) => TEXT.arcCards[p] ? TEXT.arcCards[p].map((x) => T(x)) : [T(TEXT.aids[p][0]), T(TEXT.arcAid, T(TEXT.aids[p][1]))];
-  const lately = () => `<div class="face gone" aria-hidden="true"><img src="${Table.art(run.beat.at(-1), lit(run.beat.at(-1)) ? 'calm' : 'off')}" alt=""></div>`; // the lamp you have just put out: only on wide screens
+  const lately = () => `<div class="face gone${lit(run.beat.at(-1)) ? '' : ' rest'}" aria-hidden="true">${Table.room(run.beat.at(-1))}<img src="${Table.art(run.beat.at(-1), lit(run.beat.at(-1)) ? 'calm' : 'rest')}" alt=""></div>`; // the lamp you have just put out: only on wide screens
   function arcPath(bar) {
     const w = Run.rival(run), done = run.step === 'reward'; if (!done) Scene.load(w.id);
     $('path').innerHTML = done ? `${bar}${lately()}<h2>${T(TEXT.beatT, names(rivalById(run.beat.at(-1))))}</h2>${trail()}${cityRow()}<h3>${T(run.offer.includes('DARK') ? TEXT.arcLow : TEXT.arcTake)}</h3><div class="cards">${run.offer.map((p, i) => `<button class="card text" data-do="take" data-v="${i}"><b>${arcCard(p)[0]}</b><small>${arcCard(p)[1]}</small></button>`).join('')}</div>`
-      : `${bar}<h2>${T(TEXT.tableT, run.at + 1, 7)}</h2>${trail()}${run.at ? cityRow() : T(TEXT.arcP).map((x) => `<p class="law">${x}</p>`).join('')}<div class="face siege${run.at ? '' : ' first'}${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div><p class="law">${T(TEXT.reads[w.id])}</p>${run.at ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>`;
+      : `${bar}<h2>${T(TEXT.tableT, run.at + 1, 7)}</h2>${trail()}${run.at ? cityRow() : T(TEXT.arcP).map((x) => `<p class="law">${x}</p>`).join('')}<div class="face siege${run.at ? '' : ' first'}${w.boss ? ' boss' : ''}">${Table.room(w.id)}<img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div><p class="law">${T(TEXT.reads[w.id])}</p>${run.at ? `<p class="law">${Table.watch(w)}</p>` : ''}<button class="main" data-do="sit">${T(TEXT.sit)}</button>`;
   }
   function arcOver() {
     const r = run, won = r.over === 'won', b = held(), w = Run.rival(r), gain = Run.score(r), money = bank(), extra = [won ? T(TEXT.arcWonP, r.city) : w.id === 'NYX' ? T(TEXT.arcNight) : T(TEXT.arcHeld, r.at)];
@@ -117,7 +117,7 @@ const App = (() => {
     }
     Scene.load(run.id); // the pictures of the next table come while you read
     const w = Run.rival(run), ev = Run.event(run), rare = TEXT.events[ev];
-    $('path').innerHTML = `${bar}<h2>${T(TEXT.tableT, run.at + 1, n)}</h2>${trail()}<div class="face${w.boss ? ' boss' : ''}"><img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : run.signs && !run.at ? `<p class="law">${T(TEXT.newSigns)}</p>` : ''}${Table.watch(w) ? `<p class="law">${Table.watch(w)}</p>` : ''}${rare ? `<p class="rare"><b>${T(rare)[0]}</b> ${T(rare)[1]}</p>` : ''}${ev === 'DOUBLE' ? `<button data-do="bet">${T(TEXT.betYes)}</button>` : ''}<button class="main" data-do="sit">${T(ev === 'DOUBLE' ? TEXT.betNo : TEXT.sit)}</button>${kept()}`;
+    $('path').innerHTML = `${bar}<h2>${T(TEXT.tableT, run.at + 1, n)}</h2>${trail()}<div class="face${w.boss ? ' boss' : ''}">${Table.room(w.id)}<img src="${Table.art(w.id)}" alt=""><div><h1>${w.name}</h1><p>${T(w.tag)}</p></div></div>${w.law ? `<p class="law">${T(w.law)}</p>` : run.signs && !run.at ? `<p class="law">${T(TEXT.newSigns)}</p>` : ''}${Table.watch(w) ? `<p class="law">${Table.watch(w)}</p>` : ''}${rare ? `<p class="rare"><b>${T(rare)[0]}</b> ${T(rare)[1]}</p>` : ''}${ev === 'DOUBLE' ? `<button data-do="bet">${T(TEXT.betYes)}</button>` : ''}<button class="main" data-do="sit">${T(ev === 'DOUBLE' ? TEXT.betNo : TEXT.sit)}</button>${kept()}`;
   }
   $('path').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return; const k = b.dataset; Sound.start(); Sound.tick();
@@ -127,7 +127,7 @@ const App = (() => {
   let ended = () => {};
   function ending(go) {
     ended = go; show('path');
-    $('path').innerHTML = `<div class="end stars">${starry(70, 62, 1)}<img src="${Table.art('ARC', 'off')}" alt=""><h2>${T(TEXT.endT)}</h2><p class="tale">${quote(T(lastTale('ARC')))}</p>${T(TEXT.endP).map((x) => `<p>${x}</p>`).join('')}<button class="main" data-do="ended">${T(TEXT.endGo)}</button></div>`;
+    $('path').innerHTML = `<div class="end stars"><img src="./assets/ui/end.webp?v=${APP_VERSION}" alt=""><h2>${T(TEXT.endT)}</h2><p class="tale">${quote(T(lastTale('ARC')))}</p>${T(TEXT.endP).map((x) => `<p>${x}</p>`).join('')}<button class="main" data-do="ended">${T(TEXT.endGo)}</button></div>`;
   }
   function over() {
     if (run.arc) return arcOver();

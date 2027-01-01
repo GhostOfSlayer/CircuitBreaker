@@ -13,9 +13,9 @@ const Scene = (() => {
     AMPER: { kind: 2, top: 1.5, face: [-1.519, 1.38, 1.519, -1.069], eye: [0.233, 0.2295, 0.4901], shut: 0.15 },
     VERA: { kind: 3, top: 4, rim: [0.3, 0.17, 0.1], face: [-1.313, 1.224, 1.313, -0.893], eye: [0.227, 0.3809, 0.5596], shut: 0.5 },
     GLINT: { kind: 4, top: 0.5, rim: [0.1, 0.1, 0.1], face: [-1.225, 1.11, 1.225, -0.865], eye: [0.227, 0.2407, 0.495], shut: 0.3 },
-    NIXIE: { kind: 5, top: 1, face: [-1, 1, 1, -1], eye: [0.22, 0.27, 0.5], shut: 0.1 },
-    CAGE: { kind: 6, top: 1, warm: 0.75, cold: 0.35, face: [-1, 1, 1, -1], eye: [0.22, 0.27, 0.5], shut: 0.15 },
-    TWIN: { kind: 7, top: 1, heads: 2, face: [-2.55, 0.95, 2.55, -0.85], eye: [0.22, 0.27, 0.5], shut: 0.1 },
+    NIXIE: { kind: 5, top: 1, face: [-1.294, 1.572, 1.294, -0.514], eye: [0.215, 0.273, 0.5335], shut: 0.1 },
+    CAGE: { kind: 6, top: 1, warm: 0.75, cold: 0.35, face: [-1.333, 1.266, 1.333, -0.883], eye: [0.232, 0.2283, 0.4901], shut: 0.15 },
+    TWIN: { kind: 7, top: 1, heads: 2, face: [-2.55, 0.95, 2.55, -0.85], eye: [0.2, 0.3192, 0.5425], shut: 0.1 },
     ARC: { kind: 8, top: 1, warm: 0.85, cold: 0.3, face: [-1, 1, 1, -1], eye: [0.22, 0.27, 0.5], shut: 0.2 },
     NYX: { kind: 9, top: 1, warm: 0.1, cold: 1.1, face: [-1, 1, 1, -1], eye: [0.22, 0.27, 0.5], shut: 0.5 }
   }, DIR = './assets/ui/film/', wide = matchMedia('(min-width:760px) and (min-aspect-ratio:11/10)'), low = matchMedia('(max-height:720px)');
@@ -42,7 +42,7 @@ vec3 room(vec2 u){vec2 e=smoothstep(vec2(0.),vec2(.02),u)*smoothstep(vec2(1.),ve
   else if(uKind==4){vec3 d=normalize(vec3(p.x/.7097-3.6,3.4,(p.y-.05)/.7097-2.25));float la=asin(d.z)/.15,row=floor(la),lo=(atan(d.x,d.y)+uLive*.045)*cos((row+.5)*.15)/.17,k=h2(vec2(row,floor(lo)));vec2 g=vec2(fract(lo)-.5,fract(la)-.5);float s=smoothstep(.34,.17,length(g*vec2(1.,1.15)))*step(.35,k);o+=mix(vec3(1.,.62,.3),vec3(.5,.8,1.),step(.72,k))*s*(.35+k)*(f.r*2.6+.012)*uOwn.x*smoothstep(0.,.02,f.r)*1.3;if(length(p-vec2(2.87,1.84))<1.)o*=.5+2.2*smoothstep(.45,.75,texture(tNoise,p*1.7+vec2(uLive*.09,0.)).r);}
   else if(uKind==5){vec2 q=p-vec2(0.,.653);float h=max(hand(q,uOwn.y,1.95,.10),max(hand(q,uOwn.z,2.85,.065),.8*hand(q,uOwn.w,3.05,.018)));h=max(h,smoothstep(.27,.2,length(q)));o*=1.-.93*h;c*=1.-.9*h;city*=1.-.95*h;}
   else if(uKind==6){float b=(p.x-uOwn.y+(p.y-1.)*.16)/1.05;o*=exp(-b*b)*1.5+.05;}
-  else if(uKind==7)o*=cold;
+  else if(uKind==7)o*=cold*.32;
   else if(uKind==8){vec2 q=(p-uOwn.yz)/vec2(2.3,1.3);float k=texture(tNoise,p*vec2(.10,.17)+vec2(uLive*.006,0.)).g,l=texture(tNoise,p*vec2(.23,.41)+vec2(uLive*.011,3.)).g;o*=smoothstep(.25,.8,k*.6+l*.5)*(.16+uOwn.w*exp(-dot(q,q))*2.2);}
   else if(uKind==9){vec2 q=p-uOwn.yz;float in1=clamp(x.b*1.6,0.,1.),r=length(q),m=smoothstep(.60,.57,r),sp=texture(tNoise,q*.55+.3).g;vec3 mo=vec3(.95,.97,1.)*(.55+.9*smoothstep(.3,.62,sp))*(.75+.25*dot(normalize(vec3(q,sqrt(max(.37-r*r,0.)))),normalize(vec3(-.5,.4,.8))));o=((mo*m*1.9+vec3(.30,.42,.75)*(.05+.55*exp(-max(r-.55,0.)*1.5)*(1.-m)))*in1+x*(1.-in1))*uOwn.x;}
   c+=o;}
@@ -163,7 +163,7 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     const t = s.live = calm ? 3 : now, n = me.kind; let k = (1 - 0.75 * s.hush) * (s.endAt ? 1 - 0.9 * s.night : 1) * (1 - 0.5 * s.arc), a = 0, b = 0, c = 0;
     if (n === 1) k *= 0.78 + 0.22 * Math.sin(t * 0.9);
     if (n === 2 || n === 4) k *= 0.8 * (n === 2 ? s.city : 1);
-    if (n === 5) { const d = new Date(), q = d.getSeconds() + (calm ? 0 : ss(0, 180, d.getMilliseconds()) - 1), m = d.getMinutes() + d.getSeconds() / 60; a = (d.getHours() % 12 + m / 60) / 12 * Math.PI * 2; b = m / 60 * Math.PI * 2; c = q / 60 * Math.PI * 2; k *= 0.62 * s.city; }
+    if (n === 5) { const d = new Date(), q = d.getSeconds() + (calm ? 0 : ss(0, 180, d.getMilliseconds()) - 1), m = d.getMinutes() + d.getSeconds() / 60; a = (d.getHours() % 12 + m / 60) / 12 * Math.PI * 2; b = m / 60 * Math.PI * 2; c = q / 60 * Math.PI * 2; k *= 0.3 * s.city; }
     if (n === 6) { a = calm ? 2.6 : 5.6 * Math.sin(t * 0.33); k *= 0.95; }
     if (n === 8) { if (!calm && now > s.boltAt) { s.bolt = now; s.boltAt = now + 5 + Math.random() * 6; s.at = [(Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 1.6), 0.6 + Math.random() * 2]; } [a, b] = s.at; const u = now - s.bolt; c = u < 3 ? ss(0, 0.35, u) * Math.exp(-Math.max(0, u - 0.35) * 1.6) * (0.75 + 0.25 * Math.sin(u * 11)) : 0; }
     if (n === 9) { a = -2.05; b = 2.05; k = (1 - 0.7 * s.hush) * (/in-NYX/.test(s.cls) ? ss(0.2, 1.8, now - s.clsAt) : 1); }
