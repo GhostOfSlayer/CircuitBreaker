@@ -55,9 +55,11 @@ P=760/6.2; H=846
 for n in names:
     if 'portraits' in what:
         for name,pose,k in(('calm',0,{}),('sly',1,{}),('hurt',2,{}),('off',0,dict(F=0)),('rest',3,dict(F=0,C=0,N=1.7,star=1))):
-            L,a=body(n,P,pose,**k); L=L[:H]; a=a[:H]; t=tone(L,P,1.1 if not k else 1.5); al=np.maximum(a,np.clip(t.max(2,keepdims=True)*1.15-.03,0,1)); rgb=np.clip(t/np.maximum(al,.02),0,1)   # light alone hides nothing: it only shines
+            L,a=body(n,P,pose,**k); L=L[:H]; a=a[:H]; t=tone(L,P,1.1 if not k else 1.5); y,x=np.mgrid[0:a.shape[0],0:a.shape[1]]; rim=np.clip(np.minimum(np.minimum(x,a.shape[1]-1-x),y)/46,0,1)[...,None]; rim=rim*rim*(3-2*rim); al=np.maximum(a,np.clip(t.max(2,keepdims=True)*1.15-.03,0,1)*rim); rgb=np.clip(t/np.maximum(al,.02),0,1)   # light alone hides nothing: it only shines
             save(np.concatenate([rgb,al],2),f'assets/lamps/{n}-{name}.webp',80,alpha_quality=82)
     if 'rooms' in what:
         u=72; t=tone(room(n,u),u); t=t[:round(9.2*u)]; h,w=t.shape[:2]; x=np.linspace(-1,1,w); t=t*(1-np.clip((np.abs(x)-.72)/.28,0,1)**2*.85)[None,:,None]; save(t,f'assets/lamps/{n}-room.webp',74)
 if 'end' in what:
     u=92; R=room('ARC',u,F=0,C=0,N=1.6,star=1); t=tone(over(R,body('ARC',u,3,F=0,C=0,N=1.6,star=1),u),u,1.5); save(t[:round(8.6*u)],'assets/ui/end.webp',80)
+if 'page' in what:   # the wall behind everything: under the simpler look, the sides of a wide window, and the picture of the Daily
+    u=92; t=tone(room('DIM',u),u,.6); h,w=t.shape[:2]; c=round(h*.7/2); save(np.asarray(Image.fromarray((np.clip(t[:,w//2-c:w//2+c],0,1)*255).astype('uint8')).resize((700,1000),Image.LANCZOS),np.float32)/255,'assets/ui/room.webp',78)

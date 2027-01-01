@@ -167,7 +167,7 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     if (n === 5) { const d = new Date(), q = d.getSeconds() + (calm ? 0 : ss(0, 180, d.getMilliseconds()) - 1), m = d.getMinutes() + d.getSeconds() / 60; a = (d.getHours() % 12 + m / 60) / 12 * Math.PI * 2; b = m / 60 * Math.PI * 2; c = q / 60 * Math.PI * 2; k *= 0.3 * s.city; }
     if (n === 6) { a = calm ? 2.6 : 5.6 * Math.sin(t * 0.33); k *= 0.95; }
     if (n === 8) { if (!calm && now > s.boltAt) { s.bolt = now; s.boltAt = now + 5 + Math.random() * 6; s.at = [(Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 1.6), 0.6 + Math.random() * 2]; } [a, b] = s.at; const u = now - s.bolt; c = u < 3 ? ss(0, 0.35, u) * Math.exp(-Math.max(0, u - 0.35) * 1.6) * (0.75 + 0.25 * Math.sin(u * 11)) : 0; }
-    if (n === 9) { a = -2.05; b = 2.05; k = (1 - 0.7 * s.hush) * (/in-NYX/.test(s.cls) ? ss(0.2, 1.8, now - s.clsAt) : 1); }
+    if (n === 9) { a = -2.15; b = 0.35; k = (1 - 0.7 * s.hush) * (/in-NYX/.test(s.cls) ? ss(0.2, 1.8, now - s.clsAt) : 1); }
     s.own = [k, a, b, c];
     // a spark jumps between two points of the crown of ARC, more often when the danger is high
     const on = n === 8 && !calm && s.face > 0.25 && !s.endAt; if (on && now > s.jumpAt) { const r = +$('stage').dataset.rail || 1; s.jump = now; s.jumpAt = now + (0.5 + Math.random() * 1.6) / (0.6 + r * 0.25); s.tip = Math.random() * 7 | 0; s.span = Math.random() < 0.3 && s.tip < 6 ? 2 : 1; } const j = now - s.jump; s.crown = on && j < 0.34 ? [(1 - j / 0.34) * 0.8, s.tip, s.span, Math.floor(now * 22) * 0.37] : [0, 0, 1, 0];

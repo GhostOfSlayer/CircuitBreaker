@@ -23,7 +23,7 @@ button:active:not(:disabled){transform:translateY(2px);filter:brightness(.8)}
 [aria-pressed=true]{border-image:none;border:2px solid #fff7e0;border-radius:7px;background:linear-gradient(#f2e6cb,#c9b992);box-shadow:0 0 12px #ff9a3a59;color:#14100a;text-shadow:none}
 .hp{margin:0;display:flex;align-items:center;gap:8px}#hp1{flex-wrap:wrap;row-gap:0}#hp1 .bulbs,.hp em{flex:none}.hp b{font-size:calc(19px*var(--ts,1))}.hp em{font:600 14px Commissioner,sans-serif;color:var(--amber)}
 .bulbs{display:inline-flex}.bulbs i{width:19px;height:26px;background:url(../assets/ui/life.webp) 0 0/200% 100%}.bulbs .on{background-position-x:100%;filter:drop-shadow(0 0 5px #ff8a2a)}
-.bulbs.many i{width:12px!important;height:20px}
+.bulbs.many i{width:12px!important;height:20px}@media not all and (min-width:760px) and (min-aspect-ratio:11/10){#hp1 .many{flex-wrap:wrap;width:72px}}/* two rows: one long row would reach the lamp's eyes */
 
 /* ---- the table ----
    --w is how wide the machine is drawn (less on a low stage), --lt and --lh where the lamp begins and how tall it is. Its face ends at 54% of it: the
@@ -104,7 +104,7 @@ nav{padding:0 12px;display:grid;gap:4px}nav button{width:100%;text-align:left;pa
 .score.small{font-size:calc(26px*var(--ts,1));margin:0 0 8px}.card b i{float:right;font-style:normal;color:var(--amber)}
 .notes{list-style:none;padding:0;margin:0;font-size:calc(15px*var(--ts,1))}.notes li{margin-bottom:6px}.notes b{margin-right:5px;font-size:calc(18px*var(--ts,1));color:var(--amber)}
 .tale{margin:0 0 10px;font-size:calc(17px*var(--ts,1));font-style:italic}.end{flex:1;margin-bottom:-24px!important;display:flex;flex-direction:column;justify-content:flex-end;margin:0 -14px;padding:24px 20px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#02040a 40%,#060d1a)}.end>*:not(i){position:relative;z-index:1}.end h2{font-size:54px}
-.stars>i:not(.room){position:absolute;z-index:0;width:3px;height:3px;border-radius:50%;background:#fff6dc;box-shadow:0 0 6px #ffe9b0;animation:star 1.6s both}@keyframes star{from{opacity:0;transform:scale(0)}}.end img{position:absolute!important;z-index:0!important;left:50%;top:0;height:min(64dvh,560px);transform:translateX(-50%);mask-image:linear-gradient(#000 72%,transparent);animation:dusk 4s both}@keyframes dusk{from{filter:brightness(.1)}}
+.stars>i:not(.room){position:absolute;z-index:0;width:3px;height:3px;border-radius:50%;background:#fff6dc;box-shadow:0 0 6px #ffe9b0;animation:star 1.6s both}@keyframes star{from{opacity:0;transform:scale(0)}}.end img{position:absolute!important;z-index:0!important;left:50%;top:0;height:min(64dvh,560px);transform:translateX(-50%);mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent);mask-composite:intersect;animation:dusk 4s both}@keyframes dusk{from{filter:brightness(.1)}}
 
 /* ARC's night: the city, and your own light trembling. */
 .city{display:flex;gap:5px;margin:2px 0 6px}.city i{flex:1;height:34px;border-radius:2px;background:radial-gradient(circle at 50% 22%,#fff6dc 0 1.5px,transparent 2.5px),#060d14;border:1px solid #1d3138}.city .on{background:repeating-linear-gradient(90deg,#0a1518 0 4px,transparent 4px 9px),repeating-linear-gradient(#0a1518 0 4px,#ffbe6a 4px 9px);box-shadow:0 0 10px #ff8a2a70}.stat{margin:0 0 10px;font-size:calc(16px*var(--ts,1));color:var(--dim)}
@@ -144,13 +144,13 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--dim);text-de
 #leave{right:calc(var(--pan)*-1 + 8px)}#menu{right:calc(var(--pan)*-1 + 54px)}
 #who{left:28px;top:20px}#who h1{font-size:clamp(40px,5vw,72px)}#tag{font-size:18px}#who .bulbs i{width:22px;height:30px}#who .bulbs.many i{width:15px!important;height:24px}
 .say,.say.mood{right:auto;left:calc(50% + var(--lh)*.24);max-width:min(300px,28cqw);font-size:clamp(18px,1.9vw,28px)}.say.left{left:auto;right:calc(50% + var(--lh)*.3)}#say2{left:calc(50% + var(--lh)*.3);font-size:clamp(18px,1.9vw,28px)}.say.left{font-size:clamp(18px,1.9vw,28px)}
-#number{font-size:min(64px,8cqh)}
+#number{top:calc(var(--lt) + var(--lh)*.452);font-size:min(64px,6.6cqh)}@media(max-width:1180px){#hp0:has(.hold) b{display:none}}
 #home,#path{padding-left:calc(var(--left) + 14px);padding-right:14px;justify-content:safe center}
 #home .hero,#path .face{position:fixed;left:0;top:0;bottom:0;width:var(--left);height:auto;max-height:none;margin:0;display:block;box-shadow:12px 0 40px #000c}
 .hero .c{height:min(94%,800px)}.hero .room{height:min(125.3%,1067px);bottom:calc(-7% - min(16.3%,139px))}.face .room{height:min(128%,1093px);bottom:calc(-6% - min(16.7%,142.6px))}.hero .l,.hero .r{height:min(70%,560px)}.hero .l{left:-4%}.hero .r{right:-5%}
 #home h1{font-size:min(3.9vw,58px);padding-top:0}.pitch{font-size:calc(18px*var(--ts,1))}
 .face img{height:min(96%,820px)}.face div{left:32px;bottom:26px}.face h1{font-size:clamp(54px,8vw,120px)}.face p{font-size:22px}
-#path .top{position:absolute;top:0;right:12px}#path>h2{padding-right:92px}#path:has(.end){padding:0}.end{margin:0!important;padding:0 max(24px,calc(50vw - 330px)) 40px}
+#path .top{position:absolute;top:0;right:12px}#path>h2{padding-right:92px}#path:has(.end){padding:0}.end img{height:min(78dvh,900px)}.end{margin:0!important;padding:0 max(24px,calc(50vw - 330px)) 40px}
 dialog{max-width:520px}
 }
 @media(min-width:760px) and (min-aspect-ratio:11/10) and (max-height:720px){#stage>*{--w:min(100cqw,82cqh);--lt:16px;--lh:min(100% - var(--w)*.37 - 16px,(100% - var(--w)*.66 - 16px)/.54)}#who h1{font-size:44px}#acts{min-height:96px}#msg{min-height:66px}

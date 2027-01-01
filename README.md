@@ -52,7 +52,7 @@ No build step: `index.html`, `css/` and classic scripts in `js/` that share one 
 | `js/rivals.js`, `js/text.js` | The lamps and how each gives itself away, and every word on screen as `[Greek, English]` |
 | `js/run.js` | The night and the Daily |
 | `js/net.js` | Online play: encrypted moves over free public MQTT relays |
-| `js/scene.js` | DIM's table in the light of the film: pictures of each light, added up live (WebGL 2) |
+| `js/scene.js` | Every table in the light of the film: pictures of each light, added up live (WebGL 2), and the one live thing of each room |
 | `js/table-ui.js`, `js/main.js` | The duel on screen, and everything around it |
 | `js/sound.js`, `js/fx.js` | Sound, music and lightning |
 | `js/life.js` | The eyes of a lamp that waits. Never a sign |
@@ -68,7 +68,7 @@ npm run sync -- 20.0.1        # new version everywhere
 npm run balance               # how often each kind of player wins, after changing numbers
 ```
 
-All pictures are 3D renders made by the Blender scripts in `tools/render/` (see `common.py`), except `assets/ui/film/`, which comes from `tools/film/`.
+All pictures are 3D renders made by scripts: the small things by Blender in `tools/render/` (see `common.py`), the lamps, the rooms and the machine by `tools/film/`. There, `cast.py` renders the lamps (Blender), `layers.mjs` and `rooms.js` the rooms, `pack.py` turns both into the layers of `assets/ui/film/`, and `compose.py` adds the layers up into the portraits of `assets/lamps/` (`-calm`, `-sly`, `-hurt`, `-off`, `-rest` for a lamp that has gone out, `-room` behind it) and the last picture, `assets/ui/end.webp`. After new portraits run `tools/render/eyes.py`.
 
 **Online play** has no server of its own. Both players connect to public test relays (EMQX, HiveMQ, Mosquitto), which see only encrypted bytes; the key is in the part of the link that browsers never send. These relays are free and come with no promise that they stay up.
 
