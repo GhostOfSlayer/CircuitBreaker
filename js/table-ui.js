@@ -26,7 +26,7 @@ const Table = (() => {
     close(); o = opts; d = o.duel; who = o.lesson ? { ...o.who, hit: 1, slip: 0 } : o.who; /* the first lamp keeps its word about its light */ me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; d.page = d.page || blank(); /* older saves have none */ if (solo() && (!d.light || who.id === 'NYX')) { page(who.id); keep(); } Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
-    Life.load(who.id); Scene.open(who.id); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
+    Life.load(who.id); Scene.open(who.id, o.dark || 0); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
   }
   async function play() {
     const t = token;
