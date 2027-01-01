@@ -147,9 +147,9 @@ summary{min-height:44px;display:flex;align-items:center;color:var(--dim);text-de
 #number{top:calc(var(--lt) + var(--lh)*.452);font-size:min(64px,6.6cqh)}@media(max-width:1180px){#hp0:has(.hold) b{display:none}}
 #home,#path{padding-left:calc(var(--left) + 14px);padding-right:14px;justify-content:safe center}
 #home .hero,#path .face{position:fixed;left:0;top:0;bottom:0;width:var(--left);height:auto;max-height:none;margin:0;display:block;box-shadow:12px 0 40px #000c}
-.hero .c{height:min(94%,800px)}.hero .room{height:min(125.3%,1067px);bottom:calc(-7% - min(16.3%,139px))}.face .room{height:min(128%,1093px);bottom:calc(-6% - min(16.7%,142.6px))}.hero .l,.hero .r{height:min(70%,560px)}.hero .l{left:-4%}.hero .r{right:-5%}
+.hero .c{height:94%}.hero .room{height:125.3%;bottom:-23.3%}.face .room{height:128%;bottom:-22.7%}.hero .l,.hero .r{height:68%}.hero .l{left:-4%}.hero .r{right:-5%}
 #home h1{font-size:min(3.9vw,58px);padding-top:0}.pitch{font-size:calc(18px*var(--ts,1))}
-.face img{height:min(96%,820px)}.face div{left:32px;bottom:26px}.face h1{font-size:clamp(54px,8vw,120px)}.face p{font-size:22px}
+.face img{height:96%}.face div{left:32px;bottom:26px}.face h1{font-size:clamp(54px,8vw,120px)}.face p{font-size:22px}
 #path .top{position:absolute;top:0;right:12px}#path>h2{padding-right:92px}#path:has(.end){padding:0}.end img{height:min(78dvh,900px)}.end{margin:0!important;padding:0 max(24px,calc(50vw - 330px)) 40px}
 dialog{max-width:520px}
 }
