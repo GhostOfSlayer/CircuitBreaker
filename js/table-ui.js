@@ -168,7 +168,7 @@ const Table = (() => {
     if (d.cut && d.rounds === d.cut && d.phase !== 'over') { Sound.glow(); ui.msg = T(TEXT.cutEnd); render(); await pause(1500); }
   }
   function strike(r, hurtMe, hurtFoe) {
-    const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
+    const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (Scene.on ? r.who === me ? 0.7 : 0.24 : r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
     const head = [f.left + f.width / 2, f.top + f.height * 0.42], mine = $('hp0').getBoundingClientRect(), low = mine.left > s.right - 40 ? [mine.left + 30, mine.top + mine.height / 2] : [s.left + s.width / 2, innerHeight - 30], n = r.rail;
     for (const [hurt, end] of [[hurtMe || r.who === me && r.fused, low], [hurtFoe || r.who !== me && r.fused, head]]) if (hurt) { Fx.bolt([base, ball, end], n + 1, 0.7); Fx.bolt([base, ball, end], n, 0.5); setTimeout(() => Fx.bolt([base, ball, end], n, 0.4), 160); if (n > 2) for (const x of [-1, 1]) Fx.bolt([ball, [ball[0] + x * s.width * 0.3, ball[1] - 60], end], 1, 0.5); Fx.burst(...end, 14 + n * 9); }
     Fx.burst(...ball, 12); document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 170);

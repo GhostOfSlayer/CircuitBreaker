@@ -36,7 +36,7 @@ void main(){float a=texture(tM,v).r;if(a<.004)discard;vec2 u=(v-uShade.xy)/(uSha
  float x=(v.x-.5)/.0947+2.5,f=fract(x);int k=int(floor(x));float t=mix(tube(k),f<.5?tube(k-1):tube(k+1),.5*smoothstep(.42,.5,abs(f-.5)));c+=L(tR,v,4.6)*t;
  float e=smoothstep(0.,.03,v.x)*smoothstep(1.,.97,v.x)*smoothstep(0.,.03,v.y);o=vec4(c,a)*e;}`;
   const FLEV = H + `uniform sampler2D tF,tC,tM;uniform vec3 uF,uArc;uniform vec4 uOn;uniform vec3 uPick,uHotRod;in vec2 v;out vec4 o;` + DEC + `
-vec4 at(float k){vec2 u=(vec2(mod(k,5.),floor(k/5.))+clamp(v,.004,.996))/vec2(5.,3.);float a=texture(tM,u).r;vec3 c=L(tC,u,.8),f=L(tF,u,1.);vec3 r=f*uF+c*(uOn.y+uOn.z*vec3(.12,.3,.75)+uArc*1.2);float rod=smoothstep(.02,.10,f.r-f.b*3.2)*a;return vec4(r+uHotRod*rod,a);}
+vec4 at(float k){vec2 u=(vec2(mod(k,5.),floor(k/5.))+clamp(v,.004,.996))/vec2(5.,3.);float a=texture(tM,u).r;vec3 c=L(tC,u,.8),f=L(tF,u,1.);vec3 r=f*uF+c*(uOn.y+uOn.z*vec3(.12,.3,.75)+uArc*.6);float rod=smoothstep(.02,.10,f.r-f.b*3.2)*a;return vec4(r+uHotRod*rod,a);}
 void main(){o=mix(at(uPick.x),at(uPick.y),uPick.z);}`;
   // Dust that floats in the light, and the stars.
   const VDUST = H + `uniform vec2 uRes;uniform vec4 uBox;uniform vec3 uF;uniform vec4 uOn;uniform float uT,uPx;out vec3 c;float h(float n){return fract(sin(n*78.233)*43758.5453);}void main(){float i=float(gl_VertexID)+1.,z=h(i*1.7),s=h(i*4.1);vec2 p=vec2(h(i),h(i*2.3))*vec2(1.2)-.1;p+=vec2(sin(uT*.21*(.5+s)+i),cos(uT*.17+i*1.7))*.02;p.y=fract(p.y-uT*.0035*(1.+2.*s)*(z+.4));vec2 q=p*uRes;gl_Position=vec4(q/uRes*2.-1.,0.,1.);gl_Position.y*=-1.;float near=pow(z,5.);float r=mix(.55,1.5,s*s)+near*7.;gl_PointSize=r*uPx*2.;
@@ -92,23 +92,23 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
   function lever(now) {
     const at = $('lever').dataset.at || 'rest'; if (at !== S.was) { const live = /Hot/.test(at); if (live && !/Hot/.test(S.was)) S.hitAt = now; if (!(live && S.was === at.replace('Hot', ''))) { S.leverAt = now; S.from = S.ang; } S.was = at; }
     const u = now - S.leverAt, side = /^near/.test(at) ? 66 : /^far/.test(at) ? -52 : 0; if (!side) return S.ang = S.from * Math.exp(-u * 7) * Math.cos(u * 9);
-    const sh = Math.sin(now * 31) * 0.5; if (u < 0.28) return S.ang = side * 0.03 * sh; if (u < 0.5) return S.ang = side * 0.22 * ss(0.28, 0.42, u) + sh; if (u < 0.82) return S.ang = side * mix(0.22, 0.16, ss(0.5, 0.7, u)) + sh * 0.4;
-    const k = clamp((u - 0.82) / 0.22); return S.ang = k < 1 ? side * mix(0.16, 1, k * k * k) : side - Math.sign(side) * 3 * Math.exp(-(u - 1.04) * 9) * Math.abs(Math.sin((u - 1.04) * 24));
+    const sh = Math.sin(now * 31) * 0.5; const give = side > 0 ? 18 : -16; if (u < 0.28) return S.ang = sh; if (u < 0.82) return S.ang = give * ss(0.28, 0.40, u) + sh * (1 - ss(0.4, 0.6, u));
+    const k = clamp((u - 0.82) / 0.22); return S.ang = k < 1 ? mix(give, side, k * k * k) : side - Math.sign(side) * 3 * Math.exp(-(u - 1.04) * 9) * Math.abs(Math.sin((u - 1.04) * 24));
   }
-  const pick = (a) => { a = clamp(a, -52, 66); for (let k = 0; k < ORDER.length - 1; k++) if (a <= ORDER[k + 1][0]) return [ORDER[k][1], ORDER[k + 1][1], (a - ORDER[k][0]) / (ORDER[k + 1][0] - ORDER[k][0])]; return [7, 7, 0]; };
+  const pick = (a) => { a = clamp(a, -52, 66); for (let k = 0; k < ORDER.length - 1; k++) if (a <= ORDER[k + 1][0]) return [ORDER[k][1], ORDER[k + 1][1], ss(0.3, 0.7, (a - ORDER[k][0]) / (ORDER[k + 1][0] - ORDER[k][0]))]; return [7, 7, 0]; };
   const follow = (a, b, dt, tau) => b + (a - b) * Math.exp(-dt / tau);
   function step(now, dt) {
     const lamp = $('lamp'), cls = lamp.className, body = document.body.classList, calm = Prefs.calm(), s = S; s.t = now; if (cls !== s.cls) { s.cls = cls; s.clsAt = now; } const since = now - s.clsAt;
     // The page decides how bright the lamp is: its dark picture comes and goes there (`.flick`, `.dim`).
-    const off = $('face').src.includes('-off'), dark = off ? 1 : +getComputedStyle($('dark')).opacity, glow = /surge/.test(cls) ? 1.7 * (ss(0, 0.25, since) * (1 - ss(0.62, 1.1, since))) : 0, hurt = $('face').src.includes('-hurt');
+    const off = $('face').src.includes('-off'), dark = off ? 1 : +getComputedStyle($('dark')).opacity, glow = /surge/.test(cls) ? 2.5 * (ss(0, 0.25, since) * (1 - ss(0.62, 1.1, since))) : 0, hurt = $('face').src.includes('-hurt');
     let f = (1 - dark) * (/doubt/.test(cls) ? 0.5 : 1) * (1 + (calm ? 0 : 0.03 * Math.sin(now * 2.1))) + glow; const hit = now - s.hitAt, jolt = hit < 1.4 ? Math.exp(-hit * 3.2) : 0; if (hurt && jolt > 0.02) f *= 1 + 1.5 * jolt;
     s.face = follow(s.face, f, dt, 0.022); s.fil = follow(s.fil, f, dt, f < s.fil ? 0.11 : 0.07); // the room follows the wire slowly: the sign is in the lamp, never a flash of the whole screen
     const hush = body.contains('hush') ? 1 : 0, blown = body.contains('blown') ? 1 : 0; s.hush = follow(s.hush, Math.max(hush, blown), dt, 0.2);
     // A live lever pulls the current out of the city: street after street goes dark for a moment, and comes back.
     let clock = -0.2, night = 0, city = 1; const five = blown || s.hitAt > 0 && s.big; if (s.hitAt > 0 && hit < 0.1) s.big = blown || +$('stage').dataset.rail > 4; if (hit < 4) { const top = five ? 1.9 : 0.75; clock = mix(-0.2, top, ss(0.05, five ? 1 : 0.8, hit)) - (top + 0.2) * ss(five ? 1.9 : 1.1, five ? 3.9 : 2.6, hit); }
     if (s.endAt) { const e = now - s.endAt; clock = mix(-0.2, 1.25, ss(0.35, 1.9, e)); night = ss(1.2, 2.6, e); }
-    s.clock = clock; city = 1 - 0.55 * ss(0, 1.25, clock) * (s.endAt ? 1.45 : 1); s.night = night; s.city = city * (1 - 0.72 * s.hush); s.arc = hit < 1 ? Math.exp(-hit * 6) * (calm ? 0.5 : 1) : 0;
-    const rail = +$('stage').dataset.rail || 0; for (let k = 0; k < 5; k++) s.rail[k] = follow(s.rail[k], k < rail ? (rail > 4 && !calm ? 1 + 0.22 * Math.sin(now * 6.3 + k) : 0.9 + 0.1 * rail / 5) : 0, dt, k < rail ? 0.09 : 0.3);
+    s.clock = clock; city = 1 - 0.55 * ss(0, 1.25, clock) * (s.endAt ? 1.45 : 1); s.night = night; s.city = city * (1 - 0.8 * s.hush) * (s.endAt ? 1 - 0.55 * night : 1); s.arc = hit < 1 ? Math.exp(-hit * 6) * (calm ? 0.5 : 1) : 0;
+    const rail = +$('stage').dataset.rail || 0; for (let k = 0; k < 5; k++) s.rail[k] = follow(s.rail[k], k < rail && !s.endAt ? (rail > 4 && !calm ? 1 + 0.22 * Math.sin(now * 6.3 + k) : 0.9 + 0.1 * rail / 5) : 0, dt, k < rail ? 0.09 : 0.3);
     const smile = s.endAt ? ss(2.1, 3.1, now - s.endAt) : 0, src = $('face').src, want = [src.includes('-calm') ? 1 : 0, src.includes('-sly') ? 1 : 0, hurt ? 1 : 0, off ? 1 : 0]; for (let k = 0; k < 4; k++) s.pose[k] = follow(s.pose[k], want[k], dt, 0.045); s.ember = smile * (1 + 0.08 * Math.sin(now * 3));
     // It looks around only when js/life.js would let it: calm, and without a sign.
     const alive = !calm && !dark && s.pose[0] > 0.9 && /^(onto|glint|)$/.test(cls) && App.screen === 'table'; if (!alive) { s.look = [0, 0]; s.open = follow(s.open, 1, dt, 0.03); s.blinkAt = Math.max(s.blinkAt, now + 0.6); } else { const quick = 0.7 + rail * 0.3; if (now > s.lookAt) { s.lookAt = now + (0.7 + Math.random() * 1.6) / quick; const r = Math.random(); s.look = r < 0.45 ? [0, 0] : r < 0.7 ? [0, 0.045] : [r < 0.85 ? -0.03 : 0.03, Math.random() * 0.03 - 0.015]; } if (now > s.blinkAt) s.blinkAt = now + (2.2 + Math.random() * 3.6) / quick; const b = s.blinkAt - now; s.open = b < 0.16 ? Math.max(0.1, Math.abs(b - 0.08) / 0.08) : 1; }
@@ -122,30 +122,35 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
     const pivot = [lw / 2, lh * 0.54], breathe = [0, sway(2, 0.012) * unit, 1 + sway(1, 0.0025)]; // the lamp as the page moves it, and its breath
     const M = [m[0] * breathe[2], m[1] * breathe[2], m[2] * breathe[2], m[3] * breathe[2]], B = [cx + pivot[0] + m[4] * R - M[0] * pivot[0] - M[2] * pivot[1], cy + pivot[1] + m[5] * R + breathe[1] - M[1] * pivot[0] - M[3] * pivot[1]];
     const quadOf = (a, b, c, d) => ({ uA: [M[0] * (c - a), M[1] * (c - a), M[2] * (d - b), M[3] * (d - b)], uB: [B[0] + M[0] * a + M[2] * b, B[1] + M[1] * a + M[3] * b], uCut: [0, 0, 1, 1], uRes: res });
-    const wc = wire(clamp(0.62 + 0.16 * s.fil)), fil = wc.map((c, k) => c / W0[k] * s.fil), ember = [0.16 * s.ember, 0.045 * s.ember, 0.02 * s.ember], uF = fil.map((c, k) => c * (1 + 0.15 * s.hush) + ember[k]), uOn = [0, s.city, s.night * 0.8, s.clock], arc = [s.arc, s.arc, s.arc];
+    const lit = s.fil < 1.3 ? s.fil : 1.3 + (s.fil - 1.3) * 0.5, wc = wire(clamp(0.62 + 0.16 * lit, 0, 0.84)), fil = wc.map((c, k) => c / W0[k] * lit), ember = [0.07 * s.ember, 0.02 * s.ember, 0.009 * s.ember], uF = fil.map((c, k) => c * (1 + 0.15 * s.hush) + ember[k]), uOn = [0, s.city, s.night * 1.15, s.clock], far = uF.map((c) => c * (1 - 0.62 * s.hush)), arc = [s.arc, s.arc, s.arc];
     // the room hangs on the place of the lamp, not on the lamp: it stays where it is when he moves
     const lx = cx - lw / 2, back = T.room === 'wide' ? [-10, -9, 17, 4.2] : [-5.4, -9, 5.4, 4.2], bx = lx + (3.1 + back[0]) * unit + sway(0, 0.02) * unit, by = cy + (3.1 - back[3]) * unit, bw = (back[2] - back[0]) * unit, bh = (back[3] - back[1]) * unit, N = T.noise, heart = [-back[0], back[3] - 0.55];
-    const room = { tF: T.rF, tC: T.rC, tN: T.rN, tCity: T.rCity, tWhen: T.rWhen, tNoise: N, uF, uOn, uT: s.t, uSmoke: [heart[0], heart[1], back[2] - back[0], back[3] - back[1]] };
+    const room = { tF: T.rF, tC: T.rC, tN: T.rN, tCity: T.rCity, tWhen: T.rWhen, tNoise: N, uF: far, uOn, uT: s.t, uSmoke: [heart[0], heart[1], back[2] - back[0], back[3] - back[1]] };
     to(F.main); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); const quad = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(P.vao || (P.vao = gl.createVertexArray()));
     use(P.room, { ...room, uA: [bw, 0, 0, bh], uB: [bx, by], uCut: [0, 0, 1, 1], uRes: res }); quad(); gl.enable(gl.BLEND);
     const px = Math.max(1, R * 0.75), head = [lx + lw / 2, cy + lh * 0.37, unit]; if (s.night > 0.01) { gl.blendFunc(gl.ONE, gl.ONE); use(P.star, { uRes: res, uBox: [...head, 0], uT: s.t, uPx: px * 0.8, uK: s.night }); gl.drawArrays(gl.POINTS, 0, 90); }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const LH = lh * 8.4 / 6.9; /* his coat goes on below his place, behind the machine */ use(P.lamp, { ...room, ...quadOf(0, 0, lw, LH), uTF: T.lF, uTC: T.lC, uTN: T.lN, uTA: T.lA, uTM: T.lM, uTB: T.lB, uArc: arc, uBody: uF, uRoom: [(B[0] - bx) / bw, (B[1] - by) / bh, M[0] * lw / bw, M[3] * LH / bh] }); quad();
-    const fx = (x) => (x + 3.1) / 6.2 * lw, fy = (z) => (3.1 - z) / 6.9 * lh, hot = wire(clamp(0.62 + 0.16 * s.face)).map((c, k) => c * 9 * s.face + (k ? k > 1 ? 0.004 : 0.055 : 0.85) * 1.6 * s.ember); use(P.face, { ...quadOf(fx(-1.25), fy(1.35), fx(1.25), fy(-0.55)), tFace: T.face, uHot: hot, uCold: [0.055 * s.city + 0.02, 0.04 * s.city + 0.02, 0.03 * s.city + 0.025], uPose: s.pose, uEye: [...s.gaze, s.open, 0] }); quad();
+    const fx = (x) => (x + 3.1) / 6.2 * lw, fy = (z) => (3.1 - z) / 6.9 * lh, hot = wire(clamp(0.62 + 0.16 * s.face)).map((c, k) => c * 9 * s.face + [0.62, 0.085, 0.008][k] * s.ember); use(P.face, { ...quadOf(fx(-1.25), fy(1.35), fx(1.25), fy(-0.55)), tFace: T.face, uHot: hot, uCold: [0.055 * s.city + 0.02, 0.04 * s.city + 0.02, 0.03 * s.city + 0.025], uPose: s.pose, uEye: [...s.gaze, s.open, 0] }); quad();
     // the machine and the lever
-    const mc = $('machine'), mw = mc.offsetWidth * R, mh = mc.offsetHeight * R, mx = ox + mc.offsetLeft * R - sway(0, 0.01) * unit, my = oy + mc.offsetTop * R, p = pick(s.ang), dimR = 1 - 0.55 * s.hush, short = low.matches ? 0.8 : 1; // on low screens the lever is a little smaller and never reaches the face
-    use(P.mach, { uA: [mw * 1.8, 0, 0, mh * 1.2], uB: [mx - 0.4 * mw, my - 0.2 * mh], uCut: [0, 0, 1, 1], uRes: res, tF: T.mF, tC: T.mC, tN: T.mN, tR: T.mR, tA: T.mA, tM: T.mM, tS: T.vS, uF: uF.map((c) => c * (1 - 0.3 * s.hush)), uOn, uArc: arc, 'uRail[0]': s.rail.map((x) => x * dimR), uShade: [0.65 / 1.8, 0.45 / 1.2, 1.15 / 1.8, 1.05 / 1.2], uPick: p }); quad();
+    const mc = $('machine'), mw = mc.offsetWidth * R, mh = mc.offsetHeight * R, mx = ox + mc.offsetLeft * R - sway(0, 0.01) * unit, my = oy + mc.offsetTop * R, p = pick(s.ang), dimR = 1 - 0.7 * s.hush, short = low.matches ? 0.72 : 0.955; // on low screens the lever is a little smaller and never reaches the face
+    use(P.mach, { uA: [mw * 1.8, 0, 0, mh * 1.2], uB: [mx - 0.4 * mw, my - 0.2 * mh], uCut: [0, 0, 1, 1], uRes: res, tF: T.mF, tC: T.mC, tN: T.mN, tR: T.mR, tA: T.mA, tM: T.mM, tS: T.vS, uF: far, uOn, uArc: arc, 'uRail[0]': s.rail.map((x) => x * dimR), uShade: [0.65 / 1.8, 0.45 / 1.2, 1.15 / 1.8, 1.05 / 1.2], uPick: p }); quad();
     const hotRod = /Hot/.test(s.was) ? [3.4, 1, 0.16].map((c) => c * (0.35 + 2 * s.arc)) : [0, 0, 0], foot = [0.5, 0.505], q = (x, y) => [mx + (foot[0] + (x - foot[0]) * short) * mw, my + (foot[1] + (y - foot[1]) * short) * mh], a = q(0.3, -0.03), b = q(0.7, 0.72); use(P.lev, { uA: [b[0] - a[0], 0, 0, b[1] - a[1]], uB: a, uCut: [0, 0, 1, 1], uRes: res, tF: T.vF, tC: T.vC, tM: T.vM, uF, uOn, uArc: arc, uPick: p, uHotRod: hotRod }); quad();
     gl.blendFunc(gl.ONE, gl.ONE); use(P.dust, { uRes: res, uBox: [...head, 0], uF: fil.map((c, k) => c * W0[k]), uOn, uT: Prefs.calm() ? 0 : s.t, uPx: px }); gl.drawArrays(gl.POINTS, 0, wide.matches ? 260 : 130);
     gl.disable(gl.BLEND); let src = F.main; F.b.forEach((x, k) => { to(x); use(P.down, { tX: src.t, uFirst: k ? 0 : 1 }); gl.drawArrays(gl.TRIANGLES, 0, 3); src = x; }); gl.enable(gl.BLEND); for (let k = F.b.length - 1; k > 0; k--) { to(F.b[k - 1]); use(P.up, { tX: F.b[k].t }); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.BLEND);
-    to(null); use(P.last, { tX: F.main.t, tB: F.b[0].t, uRes: res, uEnd: [1.25 + 0.3 * s.night, s.night, s.t, (lx + lw / 2) / cv.width], uText: [0.72, 150, R] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    to(null); use(P.last, { tX: F.main.t, tB: F.b[0].t, uRes: res, uEnd: [1.25 + 0.5 * s.night, s.night, s.t, (lx + lw / 2) / cv.width], uText: [0.72, 150, R] }); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(ms) {
     if (!live) return; raf = requestAnimationFrame(tick); const now = ms / 1000, dt = now - last; if (document.hidden) return;
     const busy = S.was !== 'rest' || S.cls || S.endAt || S.hush > 0.02 || now - S.hitAt < 4; if (!busy && !(odd = !odd) && dt < 0.025) return; // nothing happens: half the pictures are enough, and the phone stays cool
     last = now; step(now, Math.min(dt, 0.1)); seen(dt, busy); draw();
   }
-  // Too slow for this device? Fewer pixels, never other colours.
-  function seen(dt, busy) { slow = mix(slow, Math.min(dt, 0.25) * 1000 / (busy ? 1 : 2), 0.06); if (slow > 26 && scale > 0.4 && last - seenAt > 1) { scale *= 0.8; seenAt = last; slow = 16; fit(); } }
+  // Too slow for this device? Fewer pixels, never other colours. If that does not help (a phone that saves its battery draws 30 a second whatever we do), the pixels come back.
+  let tried = 0, settled = false; const least = () => Math.min(1, 0.62 / Math.min(devicePixelRatio || 1, 2));
+  function seen(dt, busy) {
+    slow = mix(slow, Math.min(dt, 0.25) * 1000 / (busy ? 1 : 1.5), 0.06); if (last - seenAt < 1.2) return;
+    if (tried && !settled) { if (slow > tried * 0.9 && slow < 60) { scale = Math.min(1, scale / 0.8); settled = true; seenAt = last; return fit(); } tried = 0; }
+    if (slow > (settled ? 60 : 26) && scale > least()) { tried = slow; scale = Math.max(least(), scale * (slow > 60 ? 0.6 : 0.8)); seenAt = last; fit(); } else if (slow > 140 && scale <= least() && last - seenAt > 6) { dead = true; hide(); } // far too weak: the table of before is better than a stuttering one
+  }
   function fit() { const r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2) * scale; if (r.width > 1 && r.height > 1) size(Math.round(r.width * k / 2) * 2, Math.round(r.height * k / 2) * 2); }
   function show() {
     if (live || got.slice(0, id.length) !== id || App.screen !== 'table') return; if (!cv.isConnected) $('stage').prepend(cv); document.body.classList.add('film'); S = fresh(); last = seenAt = performance.now() / 1000; fit(); if (!F) { document.body.classList.remove('film'); return; }
@@ -156,7 +161,7 @@ void main(){vec2 c=v-vec2(uEnd.w,.56);float a=uRes.x/uRes.y,r=length(c*vec2(a,1.
   // The first touch on the page is early enough: the first load stays as small as it was.
   const early = () => load('DIM'); for (const e of ['pointerdown', 'keydown']) addEventListener(e, early, { once: true, passive: true });
   return {
-    load, get on() { return live; },
+    load, has: (x) => !dead && LAMPS.includes(x), get on() { return live; },
     open(x) { id = x; if (LAMPS.includes(x)) { if (got.startsWith(x)) show(); else load(x); } else hide(); }, close() { id = ''; hide(); },
     // The lamp has lost: it burns out, its streets follow, and its glass fills with stars. Returns how long that takes.
     out() { if (!live) return 0; S.endAt = S.t; return 3600; },
