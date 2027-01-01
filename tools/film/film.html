@@ -177,7 +177,7 @@ float sunSh(vec3 p,float soft,float rnd,int k){vec3 v=(uSunM*vec4(p,1.)).xyz*.5+
 // what a shiny thing sees around it: the round window, and two tall panes behind the camera
 vec3 env(vec3 P,vec3 R,float ro,float bars){vec3 c=uAmb*(.55+.45*R.z);
  if(R.y>.01){float t=(9.-P.y)/R.y;vec2 h=(P+R*t).xz-uWin.xy;float e=.12+ro*t*.55,m=smoothstep(e,-e,length(h)-uWin.z);vec2 b=abs(abs(h)-2.55);m*=mix(1.,smoothstep(.1-e*.3,.1+e*.5,min(b.x,b.y)),bars);c+=m*mix(uCityC,uSkyC,smoothstep(-.06-ro*.5,.1+ro*.5,R.z))*1.15;}
- if(R.x<-.01){float t=(-17.-P.x)/R.x;vec3 h=P+R*t;float e=.5+ro*t*.5;vec2 k=vec2(h.y+1.,h.z-11.);vec2 q=abs(k)-vec2(5.,5.);vec2 g=abs(k-vec2(0.,1.));float m=smoothstep(e,-e,max(q.x,q.y))*mix(1.,smoothstep(.1,.5,min(g.x,g.y)),bars);c+=m*uPane;}
+ if(R.x<-.01){float t=(-17.-P.x)/R.x;vec3 h=P+R*t;float e=.5+ro*t*.5;vec2 k=vec2(h.y+1.,h.z-13.5);vec2 q=abs(k)-vec2(4.,6.);vec2 g=abs(k-vec2(0.,1.));float m=smoothstep(e,-e,max(q.x,q.y))*mix(1.,smoothstep(.1,.5,min(g.x,g.y)),bars);c+=m*uPane;}
  return c;}
 `, SKY = `
 uniform float uStars,uSmog,uFine;
@@ -411,7 +411,7 @@ function frame(t, N, w, h, taps, steps) { // the picture at time t, made of N pi
     set({ uWire: V.add(V.mul(fc, 9 * s.fil), V.mul(ec, 0.85 * s.ember)) }); draw(faceOf(s));
     use(PG.city, L); gl.bindVertexArray(O.box.vao); gl.drawElementsInstanced(gl.TRIANGLES, O.box.n, gl.UNSIGNED_INT, 0, citizens); use(PG.sky, L); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); use(PG.pane, L); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendFunc(gl.ONE, gl.ONE); sparks(tt, PIN);
-    use(PG.glass, L); set({ uMod: dm, uSide: 1, uPane: V.mul(L.uPane, 5) }); draw(O.glass); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.scene); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.copy); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); to(R.scene); bind('uCol', R.copy.t); set({ uSide: 0 }); draw(O.glass);
+    use(PG.glass, L); set({ uMod: dm, uSide: 1, uPane: V.mul(L.uPane, lerp(1.5, 5, s.dark)) }); draw(O.glass); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.scene); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.copy); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); to(R.scene); bind('uCol', R.copy.t); set({ uSide: 0 }); draw(O.glass);
     gl.disable(gl.DEPTH_TEST); to(R.vol); bind('uDep', R.z); use(PG.vol, L); set({ uSteps: steps }); quad(); to(R.comp); bind('uCol', R.scene.t); bind('uVol', R.vol.t); use(PG.comp); quad();
     to(R.acc); gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE); gl.blendColor(0, 0, 0, 1 / N); bind('uCol', R.comp.t); use(PG.dof, L); set({ uTaps: taps }); quad(); use(PG.dust, L); set({ uVP: PIN, uLens: [s.lens * th * h / 2, s.focus, 0.5, 1500] }); gl.drawArrays(gl.POINTS, 0, 1100); gl.disable(gl.BLEND); gl.depthMask(true);
   }
