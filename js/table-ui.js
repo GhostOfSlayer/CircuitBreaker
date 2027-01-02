@@ -5,6 +5,7 @@ const Table = (() => {
   let d, o, who, me = 0, ui, token = 0, skip = null, decide = null; const notes = store.get('notes', {});
   const FRAME = { rest: 0, near: 3, far: 6, nearHot: 7, farHot: 8 };
   const art = (id, pose = 'calm') => `./assets/lamps/${id}-${pose}.webp?v=${APP_VERSION}`;
+  const room = (id) => `<i class="room" style="background-image:url('./assets/lamps/${id}-room.webp?v=${APP_VERSION}')"></i>`; // behind its portrait on the other screens
   const page = (id) => notes[id] || (notes[id] = { w: 0, l: 0 });
   const blank = () => ({ n: 0, lies: 0, live: 0, on: 0, onLies: 0, onLive: 0, a: [0, 0, 0, 0], L: [], T: [], left: -1 }); // what you saw at this table: signs change, so it goes with the duel
   const line = (a) => T(a[Math.random() * a.length | 0]);
@@ -26,7 +27,7 @@ const Table = (() => {
     close(); o = opts; d = o.duel; who = o.lesson ? { ...o.who, hit: 1, slip: 0 } : o.who; /* the first lamp keeps its word about its light */ me = o.me || 0; decide = null; delete d.known; d.put = d.put || [0, 0]; d.page = d.page || blank(); /* older saves have none */ if (solo() && (!d.light || who.id === 'NYX')) { page(who.id); keep(); } Feedback.log.length = 0;
     ui = { mode: 'wait', msg: '', say: '', say2: '', pose: 'calm', lever: 'rest', show: null, item: '', number: '', live: false, known: null };
     for (const p of ['calm', 'sly', 'hurt', 'off']) new Image().src = art(who.id, p); // a strike must not wait for a picture
-    Life.load(who.id); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
+    Life.load(who.id); Scene.open(who.id, o.dark || 0); fxClass(); Sound.start(); Music.hush(false); Sound.setHum(d.rail); render(); play();
   }
   async function play() {
     const t = token;
@@ -42,7 +43,7 @@ const Table = (() => {
     const won = d.winner === me; if (solo() && !d.told && (!d.light || who.id === 'NYX')) { d.told = true; page(who.id)[won ? 'w' : 'l']++; keep(); } save(); // counted once, also when the game is closed right here
     Sound.setHum(1, false); Sound.end(won || Boolean(o.pvp));
     if (solo()) ui.say = quote(d.spared ? T(TEXT.begThanks) : line(won ? who.lose : who.win));
-    ui.mode = 'wait'; if (d.spared) { render(); await pause(1900); return o.done({ won, winner: d.winner }); } if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(1900); o.done({ won, winner: d.winner });
+    ui.mode = 'wait'; if (d.spared) { render(); await pause(1900); return o.done({ won, winner: d.winner }); } if (won && solo() && who.boss) await leaves(); if (won) ui.pose = 'off'; render(); await pause(won && solo() && Scene.out() || 1900); o.done({ won, winner: d.winner });
   }
   // Down to its last life, this one asks to be left lit.
   async function beg() {
@@ -168,7 +169,7 @@ const Table = (() => {
     if (d.cut && d.rounds === d.cut && d.phase !== 'over') { Sound.glow(); ui.msg = T(TEXT.cutEnd); render(); await pause(1500); }
   }
   function strike(r, hurtMe, hurtFoe) {
-    const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
+    const s = $('stage').getBoundingClientRect(), k = $('lever').getBoundingClientRect(), f = $('lamp').getBoundingClientRect(), ball = [k.left + k.width / 2, k.top + k.height * (Scene.on ? r.who === me ? 0.7 : 0.24 : r.who === me ? 0.5 : 0.45)], base = [k.left + k.width / 2, k.top + k.height * 0.85];
     const head = [f.left + f.width / 2, f.top + f.height * 0.42], mine = $('hp0').getBoundingClientRect(), low = mine.left > s.right - 40 ? [mine.left + 30, mine.top + mine.height / 2] : [s.left + s.width / 2, innerHeight - 30], n = r.rail;
     for (const [hurt, end] of [[hurtMe || r.who === me && r.fused, low], [hurtFoe || r.who !== me && r.fused, head]]) if (hurt) { Fx.bolt([base, ball, end], n + 1, 0.7); Fx.bolt([base, ball, end], n, 0.5); setTimeout(() => Fx.bolt([base, ball, end], n, 0.4), 160); if (n > 2) for (const x of [-1, 1]) Fx.bolt([ball, [ball[0] + x * s.width * 0.3, ball[1] - 60], end], 1, 0.5); Fx.burst(...end, 14 + n * 9); }
     Fx.burst(...ball, 12); document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 170);
@@ -226,7 +227,7 @@ const Table = (() => {
   function bubble(k, mine = false) { const x = TEXT.cheers[k]; if (!x) return; const b = $('box').open && document.querySelector('#said') || $('cheer'); b.classList.toggle('mine', mine); b.textContent = (b.id === 'said' ? `${T(mine ? TEXT.you : TEXT.friend)}: ` : '') + T(x); b.hidden = false; Sound.speak(mine ? 1.2 : 0.9); clearTimeout(cheerOff); cheerOff = setTimeout(() => { $('cheer').hidden = true; }, 2600); }
   let lineOff = 0; function line_(x) { const l = $('line'), was = l.dataset.bad; clearTimeout(lineOff); if (x) { l.dataset.bad = '1'; l.textContent = x; l.hidden = false; } else if (was) { delete l.dataset.bad; l.textContent = T(TEXT.lineBack); lineOff = setTimeout(() => { l.hidden = true; }, 2200); } }
   $('table').addEventListener('click', (e) => { if (ui && ui.mode === 'wait' && skip && !e.target.closest('#leave, #menu, #talk, #cheers')) skip(); });
-  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); $('veil').innerHTML = ''; $('cheer').hidden = $('cheers').hidden = $('line').hidden = true; delete $('line').dataset.bad; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
-  return { open, close, art, cheer, bubble, line: line_, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
+  function close() { token++; skip = decide = null; Sound.setHum(1, false); Music.hush(false); Life.stop(); Scene.close(); $('veil').innerHTML = ''; $('cheer').hidden = $('cheers').hidden = $('line').hidden = true; delete $('line').dataset.bad; document.body.classList.remove('hush', 'five', 'blown', 'enter', 'leave', 'hit', 'flash'); }
+  return { open, close, art, room, cheer, bubble, line: line_, skip() { if (ui && ui.mode === 'wait' && skip) skip(); }, noteLine, watch, notes, message(m) { if (ui && ui.waits) { // only while the friend is thinking, never over a result
       ui.msg = m; render(); } }, get duel() { return d; }, get mode() { return ui ? ui.mode : ''; } };
 })();

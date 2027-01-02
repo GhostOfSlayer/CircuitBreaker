@@ -1,3 +1,15 @@
+# CHANGELOG — CIRCUIT BREAKER v21.0.0 (The film)
+
+- **Every table looks like a film.** The lamp, the lever and the city behind them are lit live, by the lamp's own wire. When the current hits, the light of the whole room follows.
+- **Every lamp has a room of its own:** neon for FLICK, a boiler room for AMPER, curtains for VERA, bars and a searchlight for CAGE, two windows for TWIN, a mirror ball for GLINT, a tower clock that shows the real time for NIXIE, sparks for ARC, the moon for NYX. None of it is a sign.
+- **The city goes dark** street by street as you win.
+- New portraits, home screen, path, dialogs, ending and Daily card in the same light. Lamps that are out sleep with stars in their glass.
+- Long lists always show the way out. The lives of a lamp never reach its eyes on phones.
+- Phones without WebGL 2, and very weak ones, get a simpler look.
+- The rules, the words and the saves are the same. Cache `circuit-breaker-v21-0-0`; assets `?v=21.0.0`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v20.0.3 (Lamps in Safari)
 
 - Fixed: in WebKit, the engine Safari uses, a lamp that was looking around could lose its body, and only its eyes were left. The portrait is now shown as a picture instead of a canvas.

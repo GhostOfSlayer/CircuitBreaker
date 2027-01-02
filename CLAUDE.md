@@ -13,7 +13,7 @@ The owner, Dimitrios, writes in Greek. Answer in simple Greek, briefly. What the
 - **ΕΙΛΙΚΡΙΝΕΙΑ:** μη λες «δοκιμάστηκε» για κάτι που είδες μόνο στον κώδικα. Ήχο, αίσθηση στο χέρι και αληθινό κινητό τα κρίνει ο ίδιος, γι' αυτό γράφε του πάντα τι πρέπει να δοκιμάσει.
 
 ## Before you start
-- Version 20 is live; its plan is finished (`docs/PLANO_20.md`). If a newer `docs/PLANO_*.md` is running, go on from its own branch.
+- Version 21 is live; its plan is finished (`docs/PLANO_OMORFIA.md`). If a newer `docs/PLANO_*.md` is running, go on from its own branch.
 - **A merge to `main` that changes the game needs his OK for that merge: `main` is the live site.** Do not touch the GitHub Pages settings.
 
 ## What stays as it is
@@ -38,7 +38,7 @@ The owner, Dimitrios, writes in Greek. Answer in simple Greek, briefly. What the
 - A lamp's decisions use only `Duel.luck`: the Daily is the same for everyone, and reloading changes nothing.
 - The mood a lamp shows is never a lie: what it shows is what it acts on.
 - "Less motion" (`Prefs.calm()`, `.calm` in the CSS) holds everywhere.
-- Pictures are 3D renders from `tools/render/`; nothing is drawn by hand.
+- Pictures are 3D renders from `tools/render/` and `tools/film/`; nothing is drawn by hand.
 
 ## Checking
 - Tools in `.claude/skills/` (players never get them; where they disagree with this file or a plan, ours win): `playtest-lab` (player testers) and `web-game-playtest` (play and screenshots through Playwright).
