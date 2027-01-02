@@ -165,7 +165,7 @@ const App = (() => {
   function single(lamp) {
     const w = Run.dress(lamp, Run.deal(Math.random() * 2 ** 32 >>> 0));
     run = null; playing = 'duel ' + w.id; show('table');
-    Table.open({ duel: Duel.create({ floor: w.floor, rule: w.rule }), who: w, done: ({ won }) => box(`<h2>${won ? T(TEXT.duelWon, names(w)) : T(TEXT.duelLost)}</h2><p>${w.sign === 'pair' ? '' : T(TEXT.meant, w.sign, w.mean)}</p><p>${Table.noteLine()}</p><button class="main" data-go>${T(TEXT.again)}</button><button class="plain" data-do="list">${T(TEXT.list)}</button>${homeBtn()}`, () => single(lamp), { list, home: () => goHome() }) });
+    Table.open({ duel: Duel.create({ floor: w.floor, rule: w.rule }), who: w, done: ({ won }) => box(`<h2>${won ? T(TEXT.duelWon, names(w)) : T(TEXT.duelLost)}</h2><p>${w.sign === 'pair' ? '' : T(TEXT.meant, w.sign, w.mean)}</p><p class="pre">${Table.noteLine()}</p><button class="main" data-go>${T(TEXT.again)}</button><button class="plain" data-do="list">${T(TEXT.list)}</button>${homeBtn()}`, () => single(lamp), { list, home: () => goHome() }) });
   }
   function pvp() {
     run = null; playing = 'pvp'; show('table'); Analytics.send('duel_1v1');

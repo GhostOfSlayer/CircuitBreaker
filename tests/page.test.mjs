@@ -112,7 +112,7 @@ test('the shop: what you walked away with buys a reward once, and the next night
 test('at a boss too, your notes are on the table', async () => {
   const run = { v: 3, seed: 1, day: '', hard: 0, at: 2, perks: ['WHISPER'], beat: ['DIM', 'FLICK'], bag: [], left: 3, step: 'path', id: 'CAGE', duel: null, offer: null, over: '', own: [], signs: { CAGE: ['glow', 'live'] } };
   const p = await g.open({ w: 360, ls: { ...learned, 'panel-night': JSON.stringify(run) } }); await p.click('[data-do=cont]'); await p.click('[data-do=sit]'); await p.waitForSelector('#acts [data-do=me]'); assert.match(await p.innerText('#note'), /Φήμη.*η λάμψη.*δύο φορές/s);
-  await p.click('#acts [data-do=me]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#note'), /ψέμα \d, ρεύμα \d/); await fits(p); clean(p);
+  await p.click('#acts [data-do=me]'); await p.waitForSelector('#acts [data-do=live]'); assert.match(await p.innerText('#note'), /ψέμα \d\/\d · ρεύμα \d\/\d/); await fits(p); clean(p);
 });
 test('TWIN shows whether they swapped when current ran, and the notes keep it', async () => {
   const run = { v: 3, seed: 1, day: '', hard: 0, at: 4, perks: [], beat: ['DIM', 'FLICK', 'CAGE', 'VERA'], bag: [], left: 3, step: 'path', id: 'TWIN', duel: null, offer: null, over: '', own: [], signs: {} };

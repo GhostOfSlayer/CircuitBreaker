@@ -8,16 +8,38 @@
 
 [![PLAY NOW](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-ghostofslayer.github.io-ff5a3c?style=for-the-badge&labelColor=061a1f)](https://ghostofslayer.github.io/CircuitBreaker/)
 
-[![Version](https://img.shields.io/badge/version-21.0.0-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-21.0.1-ffc56b?style=flat-square&labelColor=061a1f)](CHANGELOG.md)
 [![Tests](https://img.shields.io/github/actions/workflow/status/GhostOfSlayer/CircuitBreaker/tests.yml?branch=main&label=tests&style=flat-square&labelColor=061a1f)](https://github.com/GhostOfSlayer/CircuitBreaker/actions/workflows/tests.yml)
 
 </div>
 
-Free, in your browser, on phone or desktop, in Greek and English. No account, no ads.
+Free, in your browser, on phone or desktop, in Greek and English. No account, no ads. You can install it and play offline.
+
+*Οι λάμπες λένε ψέματα. Το φως τους όχι. Παίζεται και στα ελληνικά.*
 
 <table><tr>
 <td><img src="assets/readme/phone-duel.jpg" alt="VERA says the lever is dead"></td><td><img src="assets/readme/phone-hit.jpg" alt="The current hits FLICK"></td><td><img src="assets/readme/phone-pot.jpg" alt="Leave with the pot or stay"></td><td><img src="assets/readme/phone-home.jpg" alt="Home screen"></td>
 </tr></table>
+
+On a computer the room fills the window:
+
+<img src="assets/readme/desktop-duel.jpg" alt="TWIN on a computer screen: one of them believes you, the other does not" width="100%">
+
+## The lamps
+
+<table><tr>
+<td align="center"><img src="assets/lamps/DIM-sly.webp" alt="DIM" width="100"><br><b>DIM</b></td>
+<td align="center"><img src="assets/lamps/FLICK-sly.webp" alt="FLICK" width="100"><br><b>FLICK</b></td>
+<td align="center"><img src="assets/lamps/AMPER-sly.webp" alt="AMPER" width="100"><br><b>AMPER</b></td>
+<td align="center"><img src="assets/lamps/CAGE-sly.webp" alt="CAGE" width="100"><br><b>CAGE</b></td>
+</tr><tr>
+<td align="center"><img src="assets/lamps/VERA-sly.webp" alt="VERA" width="100"><br><b>VERA</b></td>
+<td align="center"><img src="assets/lamps/TWIN-sly.webp" alt="TWIN" width="100"><br><b>TWIN</b></td>
+<td align="center"><img src="assets/lamps/GLINT-sly.webp" alt="GLINT" width="100"><br><b>GLINT</b></td>
+<td align="center"><img src="assets/lamps/NIXIE-sly.webp" alt="NIXIE" width="100"><br><b>NIXIE</b></td>
+</tr></table>
+
+Each has its own room, its own way of lying and its own way of reading you.
 
 ## How to play
 
@@ -32,7 +54,7 @@ When you hide, the lamp shows whether it believes you. It remembers your lies: e
 
 Most nights hold one rare event: a power cut, a double bet, or a lamp that begs for mercy.
 
-**On a computer** the room fills the window. The number on each button plays it; arrows and Enter work everywhere, Esc pauses, F is full screen. With a gamepad: X and Y for the two answers, the cross and A for the rest, B back, Start to pause.
+**Controls on a computer:** the number on each button plays it; arrows and Enter work everywhere, Esc pauses, F is full screen. With a gamepad: X and Y for the two answers, the cross and A for the rest, B back, Start to pause.
 
 ## Modes
 

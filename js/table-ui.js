@@ -185,7 +185,7 @@ const Table = (() => {
   }
   function noteLine() {
     const p = d.page; if (who.sign === 'pair' && (p.n || (p.ran || []).length)) { const n = (p.ran || []).length, t = (p.ran || []).filter(Boolean).length; return [p.left < 0 ? '' : T(TEXT.nPair, p.left), n ? T(TEXT.nRan, t, n - t) : ''].filter(Boolean).join(' '); } if (!p.n) return ''; if (who.sign === 'copy') return p.a[0] + p.a[2] ? T(TEXT.nCopy, ...p.a) : ''; if (who.sign === 'number') return T(TEXT.nNumber, p.L.slice(-5).join(' '), p.T.slice(-5).join(' '));
-    const off = p.n - p.on; return [p.on ? T(TEXT.nSign, who.sign, p.on, p.onLies, p.onLive) : '', off ? T(TEXT.nCalm, off, p.lies - p.onLies, p.live - p.onLive) : ''].filter(Boolean).join(' · ');
+    const off = p.n - p.on; return [p.on ? T(TEXT.nSign, who.sign, p.on, p.onLies, p.onLive) : '', off ? T(TEXT.nCalm, off, p.lies - p.onLies, p.live - p.onLive, p.on > 0) : ''].filter(Boolean).join('\n');
   }
   // Which sign to look for, never what it means. TWIN and ARC say it in their rule; on a hard night you are on your own.
   const watch = (w) => w.sign === 'pair' || w.id === 'ARC' || w.blind ? '' : T(TEXT.watch, w.sign);
