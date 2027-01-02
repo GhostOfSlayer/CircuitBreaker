@@ -33,10 +33,10 @@ test('a lost picture card or a lost duel never stops the game, and a won one end
   assert.ok(await p.evaluate(() => window.end) > 0); assert.equal(await p.evaluate(() => Scene.on || document.body.classList.contains('film')), false); assert.deepEqual(p.errors, []); await p.context().close();
 });
 test('every lamp has its room and sits in it: the pictures are there for phones and computers, and nothing breaks', async () => {
-  const p = await g.open({ w: 320, h: 568, ls: old('DIM') }), ids = await p.evaluate(() => [...RIVALS, ...BOSSES, GUEST].map((x) => x.id)); assert.equal(ids.length, 10);
+  const p = await g.open({ w: 320, h: 568, ls: old('DIM') }), ids = await p.evaluate(() => [...RIVALS, ...BOSSES, GUEST].map((x) => x.id)); assert.equal(ids.length, 10); await STATES.answer(p);
   for (const id of ids) {
     const q = `room-${id === 'DIM' ? '' : id + '-'}`; for (const f of [...['F', 'C', 'N', 'A', 'mask', 'bend', 'face'].map((x) => `ui/film/${id}-${x}`), ...['tall', 'wide'].flatMap((r) => ['F', 'C', 'N', 'city', 'when', ...(id === 'DIM' ? [] : ['X'])].map((x) => `ui/film/${q}${r}-${x}`)), ...['calm', 'sly', 'hurt', 'off', 'rest', 'room', 'eyes'].map((x) => `lamps/${id}-${x}`)]) assert.ok(existsSync(new URL(`../assets/${f}.webp`, import.meta.url)), f);
-    await p.evaluate((id) => { show('table'); Table.open({ duel: Duel.create({}), who: rivalById(id), dark: 0.5, done() {} }); }, id); await p.waitForFunction((id) => Scene.on && $('name').textContent === id, id, { timeout: 60000 });
+    await p.evaluate((id) => { Table.close(); Table.open({ duel: Duel.create({}), who: rivalById(id), dark: 0.5, save() {}, done() {} }); }, id); await p.waitForFunction((id) => Scene.on && $('name').textContent === id, id, { timeout: 60000 });
     const light = await p.evaluate(() => { $('lamp').className = ''; $('face').src = $('face').src.replace(/-\w+\.webp/, '-calm.webp'); Scene.still(performance.now() / 1000 + 9); const s = Scene.state(); return [s.own.every(Number.isFinite), s.rail.every(Number.isFinite), document.getElementById('film').getContext('webgl2').getError()]; }); assert.deepEqual(light, [true, true, 0], id);
   }
   assert.deepEqual(p.errors, []); await p.context().close();
