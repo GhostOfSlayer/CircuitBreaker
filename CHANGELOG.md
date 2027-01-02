@@ -1,3 +1,11 @@
+# CHANGELOG — CIRCUIT BREAKER v21.0.1 (Easier to read)
+
+- The notes about a lamp's sign are brighter and shorter: "Flickered: lied 3/3 · live 2/3".
+- The button that closes Settings, "How to play" and other long windows stays on screen on phones.
+- The rules and the saves are the same. Cache `circuit-breaker-v21-0-1`; assets `?v=21.0.1`.
+
+---
+
 # CHANGELOG — CIRCUIT BREAKER v21.0.0 (The film)
 
 - **Every table looks like a film.** The lamp, the lever and the city behind them are lit live, by the lamp's own wire. When the current hits, the light of the whole room follows.
